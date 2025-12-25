@@ -1,6 +1,6 @@
 @tool
 class_name SeparateXYZModule
-extends ShaderModule
+extends BaseModule
 
 func _init() -> void:
 	super._init()

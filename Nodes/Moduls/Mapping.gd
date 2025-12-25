@@ -3,7 +3,7 @@
 
 @tool
 class_name MappingModule
-extends ShaderModule
+extends BaseModule
 
 enum MappingType { POINT, TEXTURE, VECTOR, NORMAL }
 

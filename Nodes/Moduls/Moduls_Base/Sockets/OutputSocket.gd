@@ -17,7 +17,7 @@ const TYPE_NAMES = {
 var name: String
 var type: SocketType
 var description: String
-var parent_module: ShaderModule
+var parent_module: BaseModule
 
 
 func _init(socket_name: String, type: SocketType, desc: String = "") -> void:
@@ -31,5 +31,5 @@ func type_name() -> String:
 func declaration(var_name: String) -> String:
 	return "%s %s" % [type_name(), var_name]
 
-func set_parent_module(module: ShaderModule) -> void:
+func set_parent_module(module: BaseModule) -> void:
 	parent_module = module

@@ -1,6 +1,6 @@
 @tool
 class_name CombineColorModule
-extends ShaderModule
+extends BaseModule
 
 enum Mode { RGB, HSV, HSL }
 @export_enum("RGB", "HSV", "HSL") var mode: int = Mode.RGB

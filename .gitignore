@@ -13,6 +13,7 @@ mono/
 logs/
 Assets/test_tcn/
 Nodes/Node_Shaders/
+docs/
 
 # Временные файлы редактора
 *.tmp

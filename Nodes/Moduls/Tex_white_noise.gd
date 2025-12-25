@@ -1,6 +1,6 @@
 @tool
 class_name TexWhiteNoiseModule
-extends ShaderModule
+extends BaseModule
 
 
 enum DimensionType { D1, D2, D3, D4 }

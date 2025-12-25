@@ -1,9 +1,6 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
-
 @tool
 class_name BumpModule
-extends ShaderModule
+extends BaseModule
 
 func _init() -> void:
 	super._init()
@@ -67,6 +64,16 @@ func get_required_shared_varyings() -> Array[int]:
 		req.append(ShaderSpec.SharedVar.WORLD_NORMAL)
 	return req
 
+func get_eval_requests() -> Array[Dictionary]:
+	var idx_height := 3
+	if input_sockets[idx_height].source == null:
+		return []
+	return [{
+		"input_socket_index": idx_height,
+		"result_type": "float",
+		"function_prefix": "eval_height",
+	}]
+
 func get_code_blocks() -> Dictionary:
 	var outputs = get_output_vars()
 	var inputs  = get_input_args()
@@ -98,6 +105,8 @@ func get_code_blocks() -> Dictionary:
 		var gen_src := ""
 		if has_meta("eval_src_generated"):
 			gen_src = str(get_meta("eval_src_generated"))
+		if gen_src == "":
+			gen_src = "v_generated"
 		var obj_src := ""
 		if has_meta("eval_src_object"):
 			obj_src = str(get_meta("eval_src_object"))

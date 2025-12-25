@@ -4,18 +4,18 @@
 @tool
 class_name Mapper
 
-var current_chain: Array[ShaderModule] = []
+var current_chain: Array[BaseModule] = []
 var original_modules: Dictionary = {}
 var module_links: Dictionary = {}
 var logger: GslLogger = GslLogger.get_logger()
-func get_active_modules() -> Array[ShaderModule]:
-	return current_chain.duplicate() as Array[ShaderModule]
 
-func add_module(module: ShaderModule, params: Dictionary = {}) -> void:
+
+func get_active_modules() -> Array[BaseModule]:
+	return current_chain.duplicate() as Array[BaseModule]
+
+func add_module(module: BaseModule, params: Dictionary = {}) -> void:
 	for pname in params.keys():
-		if has_property(module, pname):
-			module.set(pname, params[pname])
-		elif module.has_method("set_%s" % pname):
+		if module.has_method("set_%s" % pname):
 			module.call("set_%s" % pname, params[pname])
 		else:
 			if pname in module.get_uniform_definitions():
@@ -45,8 +45,8 @@ func add_module(module: ShaderModule, params: Dictionary = {}) -> void:
 					#mod.dependencies.append(original)
 
 
-func build_final_chain() -> Array[ShaderModule]:
-	var final_chain: Array[ShaderModule] = []
+func build_final_chain() -> Array[BaseModule]:
+	var final_chain: Array[BaseModule] = []
 	for module in current_chain:
 		if not module_links.has(module.unique_id):
 			final_chain.append(module)
@@ -59,10 +59,4 @@ func clear_chain(collector : Collector) -> void:
 	original_modules.clear()
 	module_links.clear()
 	collector.registered_modules.clear()
-
-func has_property(obj: Object, name: String) -> bool:
-	for prop in obj.get_property_list():
-		if prop.name == name:
-			return true
-	return false
 

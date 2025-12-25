@@ -1,8 +1,5 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
-
 @tool
-class_name ShaderModule
+class_name BaseModule
 extends Resource
 
 const PATHS = preload("res://addons/godot_shader_linker_(gsl)/Nodes/Moduls/Moduls_Base/path.gd")
@@ -13,7 +10,7 @@ const PATHS = preload("res://addons/godot_shader_linker_(gsl)/Nodes/Moduls/Modul
 
 
 var unique_id: String
-var dependencies: Array[ShaderModule] = []
+var dependencies: Array[BaseModule] = []
 var input_sockets: Array[InputSocket] = []
 var output_sockets: Array[OutputSocket] = []
 var active_output_sockets: Array[String] = []
@@ -32,7 +29,7 @@ func get_uniform_definitions() -> Dictionary:
 func get_include_files() -> Array[String]:
 	return []
 
-func get_dependency() -> Array[ShaderModule]:
+func get_dependency() -> Array[BaseModule]:
 	return dependencies
 
 func get_code_blocks() -> Dictionary:
@@ -80,7 +77,7 @@ func get_uniform_override(name: String):
 func set_uniform_override(name: String, value) -> void:
 	uniform_overrides[name] = value
 
-func add_dependency(module: ShaderModule) -> void:
+func add_dependency(module: BaseModule) -> void:
 	if not module in dependencies:
 		dependencies.append(module)
 
@@ -93,6 +90,9 @@ func get_required_shared_varyings() -> Array[int]:
 	return []
 
 func get_required_instance_uniforms() -> Array[int]:
+	return []
+
+func get_eval_requests() -> Array[Dictionary]:
 	return []
 
 ##unused

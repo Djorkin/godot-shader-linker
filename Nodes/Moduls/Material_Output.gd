@@ -3,7 +3,7 @@
 
 @tool
 class_name OutputModule
-extends ShaderModule
+extends BaseModule
 
 func _init() -> void:
 	super._init()

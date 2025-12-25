@@ -3,7 +3,7 @@
 
 @tool
 class_name TextureImageModule
-extends ShaderModule
+extends BaseModule
 
 enum InterpolationType { LINEAR, CLOSEST, CUBIC }
 enum ProjectionType { FLAT, BOX, SPHERE, TUBE }

@@ -3,7 +3,7 @@
 
 @tool
 class_name NormalMapModule
-extends ShaderModule
+extends BaseModule
 
 
 # Only Tangent Space is implemented. The rest work as stubs.

@@ -3,7 +3,7 @@
 
 @tool
 class_name VectorMathModule
-extends ShaderModule
+extends BaseModule
 
 
 enum Operation {

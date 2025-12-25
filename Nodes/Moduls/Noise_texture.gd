@@ -3,7 +3,7 @@
 
 @tool
 class_name NoiseTextureModule
-extends ShaderModule
+extends BaseModule
 
 
 enum DimensionType { D1, D2, D3, D4 }

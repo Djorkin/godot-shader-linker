@@ -3,7 +3,7 @@
 
 @tool
 class_name MathModule
-extends ShaderModule
+extends BaseModule
 
 
 enum Operation {

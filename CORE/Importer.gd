@@ -42,7 +42,7 @@ func instantiate_modules(data: Dictionary) -> Dictionary:
 		if cls == null:
 			logger.log_warning("Blender node '%s' not supported" % node_type)
 			continue
-		var module: ShaderModule = cls.new()
+		var module: BaseModule = cls.new()
 		node_table[node_dict.get("id")] = module
 	return node_table
 
@@ -51,7 +51,7 @@ func add_modules_to_mapper(node_table: Dictionary, data: Dictionary) -> void:
 		var id = node_dict.get("id")
 		if not node_table.has(id):
 			continue
-		var module: ShaderModule = node_table[id]
+		var module: BaseModule = node_table[id]
 		# Pass parameters
 		if node_dict.has("params") and typeof(node_dict["params"]) == TYPE_DICTIONARY:
 			for p in node_dict["params"]:
@@ -70,7 +70,7 @@ func add_modules_to_mapper(node_table: Dictionary, data: Dictionary) -> void:
 		Mapper_inst.add_module(module)
 
 func register_in_collector() -> void:
-	var final_chain: Array[ShaderModule] = Mapper_inst.build_final_chain()
+	var final_chain: Array[BaseModule] = Mapper_inst.build_final_chain()
 	Collector_inst.registered_modules.clear()
 	for mod in final_chain:
 		Collector_inst.register_module(mod) 
@@ -97,8 +97,8 @@ func link_modules(data: Dictionary, node_table: Dictionary) -> void:
 			to_socket = int(parts[3])
 		else:
 			continue
-		var from_mod: ShaderModule = node_table.get(from_id, null)
-		var to_mod: ShaderModule = node_table.get(to_id, null)
+		var from_mod: BaseModule = node_table.get(from_id, null)
+		var to_mod: BaseModule = node_table.get(to_id, null)
 		if from_mod == null or to_mod == null:
 			continue
 		Linker_inst.link_modules(from_mod, from_socket, to_mod, to_socket)

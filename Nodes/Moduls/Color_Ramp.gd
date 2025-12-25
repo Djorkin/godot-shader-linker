@@ -3,7 +3,7 @@
 
 @tool
 class_name ColorRampModule
-extends ShaderModule
+extends BaseModule
 
 enum Mode { CONST, LINEAR }
 

@@ -3,7 +3,7 @@
 
 @tool
 class_name MixModule
-extends ShaderModule
+extends BaseModule
 
 enum DataType { FLOAT_TYPE, VECTOR_TYPE, COLOR_TYPE }
 enum BlendType {

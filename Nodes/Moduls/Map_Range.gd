@@ -1,6 +1,6 @@
 @tool
 class_name MapRangeModule
-extends ShaderModule
+extends BaseModule
 
 
 enum DataType { FLOAT, VECTOR }

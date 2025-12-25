@@ -7,9 +7,9 @@ class_name Linker
 var logger: GslLogger = GslLogger.get_logger()
 
 func link_modules(
-	source_module: ShaderModule, 
+	source_module: BaseModule, 
 	socket_out_id: int,
-	target_module: ShaderModule, 
+	target_module: BaseModule, 
 	socket_in_id: int) -> void:
 	
 	var output_sockets = source_module.get_output_sockets()

@@ -1,10 +1,11 @@
 @tool
 extends Control
 
-var Parser_inst : Parser = Parser.new()
+var Importer_inst : Importer = Importer.new()
+var pipeline: ShaderPipeline = ShaderPipeline.new()
 var SSL_inst : ServerStatusListener = ServerStatusListener.new()
 var Saver_inst : ShaderSaver = ShaderSaver.new()
-var GSL_logger : GslLogger = GslLogger.get_logger()
+var logger: GslLogger = GslLogger.get_logger()
 
 @onready var action_panel = %Action_Panel
 @onready var status_module = %Status_Panel
@@ -22,8 +23,9 @@ func _ready() -> void:
 	SSL_inst.check_server()
 	status_module.refresh_status.connect(_on_refresh_status)
 	SSL_inst.material_data_received.connect(_on_material_data_received)
-	Parser_inst.builder_ready.connect(builder_ready)
-	GSL_logger.message_emitted.connect(_on_log_message)
+	Importer_inst.graph_ready.connect(_on_graph_ready)
+	pipeline.builder_ready.connect(builder_ready)
+	logger.message_emitted.connect(_on_log_message)
 	action_panel.create_shader.connect(_on_create_shader_pressed)
 	action_panel.create_material.connect(_on_create_material_pressed)
 	action_panel.bake_aabb.connect(_on_bake_aabb_pressed)
@@ -54,7 +56,7 @@ func _on_log_message(text: String) -> void:
 func _on_refresh_status() -> void:
 	if not SSL_inst:
 		return
-	GSL_logger.log_info("Refreshing server status")
+	logger.log_info("Refreshing server status")
 	SSL_inst.check_server()
 
 func _on_create_shader_pressed() -> void:
@@ -69,7 +71,7 @@ func _on_create_material_pressed() -> void:
 
 func _on_bake_aabb_pressed() -> void:
 	AabbBake.bake_subtree(get_tree().get_edited_scene_root())
-	GSL_logger.log_success("AABB baked")
+	logger.log_success("AABB baked")
 
 func builder_ready(builder: ShaderBuilder) -> void:
 	if save_mode == SaveMode.SHADER:
@@ -80,19 +82,19 @@ func builder_ready(builder: ShaderBuilder) -> void:
 
 
 func _on_debug_logging_changed(enabled: bool) -> void:
-	GSL_logger.debug_logging = enabled
+	logger.debug_logging = enabled
 	ProjectSettings.set_setting("gsl/debug_logging", enabled)
 	ProjectSettings.save()
 
 
 func _on_json_debug_changed(enabled: bool) -> void:
-	Parser_inst.json_debug_enabled = enabled
+	Importer_inst.json_debug_enabled = enabled
 	ProjectSettings.set_setting("gsl/json_debug_enabled", enabled)
 	ProjectSettings.save()
 
 
 func _on_json_dir_path_changed(path: String) -> void:
-	Parser_inst.set_json_dir_path(path)
+	Importer_inst.set_json_dir_path(path)
 	ProjectSettings.set_setting("gsl/json_dir_path", path)
 	ProjectSettings.save()
 
@@ -106,9 +108,9 @@ func load_gsl_settings() -> void:
 	if Saver_inst:
 		Saver_inst.texture_base_dir = base_dir
 
-	GSL_logger.debug_logging = debug_enabled
-	Parser_inst.json_debug_enabled = json_enabled
-	Parser_inst.set_json_dir_path(json_path)
+	logger.debug_logging = debug_enabled
+	Importer_inst.json_debug_enabled = json_enabled
+	Importer_inst.set_json_dir_path(json_path)
 
 	if settings_ui:
 		settings_ui.set_debug_logging_enabled(debug_enabled)
@@ -132,7 +134,10 @@ func _on_save_tex_path_changed(path: String) -> void:
 		Saver_inst.texture_base_dir = cleaned
 
 func _on_material_data_received(data: Dictionary) -> void:
-	Parser_inst.data_transfer(data)
+	Importer_inst.data_transfer(data)
+
+func _on_graph_ready(data: Dictionary) -> void:
+	pipeline.data_transfer(data)
 
 
 func _can_request_material() -> bool:
@@ -142,9 +147,9 @@ func _can_request_material() -> bool:
 		ServerStatusListener.Status.CONNECTED:
 			return true
 		ServerStatusListener.Status.DISCONNECTED:
-			GSL_logger.log_warning("Cannot link material: Blender server is disconnected")
+			logger.log_warning("Cannot link material: Blender server is disconnected")
 		ServerStatusListener.Status.CHECKING_PORT:
-			GSL_logger.log_warning("Still checking Blender server status, please wait")
+			logger.log_warning("Still checking Blender server status, please wait")
 		ServerStatusListener.Status.ERROR:
-			GSL_logger.log_error("Cannot link material: Blender server is in error state")
+			logger.log_error("Cannot link material: Blender server is in error state")
 	return false

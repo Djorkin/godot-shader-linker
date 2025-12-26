@@ -126,4 +126,3 @@ func add_module_code_blocks(builder: ShaderBuilder, module: BaseModule) -> void:
 func add_module_render_modes(builder: ShaderBuilder, module: BaseModule) -> void:
 	for mode in module.get_render_modes():
 		builder.add_render_mode(mode)
-

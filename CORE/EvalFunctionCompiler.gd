@@ -80,19 +80,11 @@ func build_eval_function_code(all_modules: Array[BaseModule], target_module: Bas
 	if root_mod == null:
 		return ""
 
-	var subgraph: Array = []
-	var visited := {}
-	collect_upstream_modules(root_mod, visited, subgraph)
-
-	# Filter global topological order to preserve correct sequence
-	var topo: Array = graph_reflection.get_execution_order(all_modules)
-	var need := {}
-	for module in subgraph:
-		need[module] = true
-	var ordered: Array[BaseModule] = []
-	for module in topo:
-		if need.has(module):
-			ordered.append(module)
+	# Use ModuleGraph as the single source of truth for upstream ordering.
+	# This relies on dependency edges created by Linker when sockets are connected.
+	var graph := ModuleGraph.new()
+	graph.modules = all_modules
+	var ordered: Array[BaseModule] = graph.upstream_modules(root_mod, true)
 
 	# Concatenate fragment code of the subgraph
 	var merged_code := ""
@@ -137,17 +129,6 @@ func build_eval_function_code(all_modules: Array[BaseModule], target_module: Bas
 		"ret": expr,
 	}).strip_edges()
 	return func_code
-
-func collect_upstream_modules(module: BaseModule, visited: Dictionary, acc: Array) -> void:
-	if module == null:
-		return
-	if visited.has(module):
-		return
-	visited[module] = true
-	for s in module.get_input_sockets():
-		if s.source != null and s.source.parent_module != null:
-			collect_upstream_modules(s.source.parent_module, visited, acc)
-	acc.append(module)
 
 func replace_identifiers(code: String, repl: Dictionary) -> String:
 	var out := code

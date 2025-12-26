@@ -1,7 +1,6 @@
 @tool
 class_name ChainBuilder
 
-var mapper_inst: Mapper = Mapper.new()
 var linker_inst: Linker = Linker.new()
 var collector_inst: Collector = Collector.new()
 var builder_inst: ShaderBuilder = ShaderBuilder.new()
@@ -10,7 +9,6 @@ var nodes: Dictionary = {} # uid -> BaseModule
 
 
 func clear() -> void:
-	mapper_inst.clear_chain(collector_inst)
 	builder_inst = ShaderBuilder.new()
 	nodes.clear()
 
@@ -20,9 +18,18 @@ func add_module(module: BaseModule, params: Dictionary = {}) -> String:
 		logger.log_error("add_module: module is null")
 		return ""
 	var uid := String(module.unique_id)
-	mapper_inst.add_module(module, params)
+	apply_params(module, params)
 	nodes[uid] = module
 	return uid
+
+func apply_params(module: BaseModule, params: Dictionary) -> void:
+	for pname in params.keys():
+		if module.has_method("set_%s" % pname):
+			module.call("set_%s" % pname, params[pname])
+		elif pname in module.get_uniform_definitions():
+			module.set_uniform_override(pname, params[pname])
+		else:
+			logger.log_warning("ChainBuilder: parameter '%s' not found in module %s" % [pname, module.module_name])
 
 
 func set_param(node_id: String, name, value) -> void:
@@ -70,8 +77,7 @@ func link(from_id: String, from_socket: int, to_id: String, to_socket: int) -> v
 func build(shader_type: String = "spatial") -> ShaderBuilder:
 	builder_inst = ShaderBuilder.new()
 	collector_inst.registered_modules.clear()
-	var chain: Array[BaseModule] = mapper_inst.build_final_chain()
-	for mod in chain:
+	for mod in nodes.values():
 		collector_inst.register_module(mod)
 	collector_inst.configure(builder_inst, shader_type)
 	return builder_inst
@@ -82,7 +88,11 @@ func get_module(id: String) -> BaseModule:
 
 
 func get_active_modules() -> Array[BaseModule]:
-	return mapper_inst.get_active_modules()
+	var out: Array[BaseModule] = []
+	for v in nodes.values():
+		if v is BaseModule:
+			out.append(v)
+	return out
 
 
 # helpers

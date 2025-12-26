@@ -1,24 +1,66 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
-
 @tool
-class_name Parser
+class_name Importer 
 
 
+signal graph_ready(data: Dictionary)
 
-signal builder_ready(builder)
 var json_dir_path := "user://gsl_logs"
-
-var logger: GslLogger = GslLogger.get_logger()
 var json_debug_enabled: bool = false
+var logger: GslLogger = GslLogger.get_logger()
+
+
+func sanitize_graph_data(data: Dictionary) -> Dictionary:
+	if typeof(data) != TYPE_DICTIONARY:
+		return {}
+	if not data.has("nodes") or typeof(data["nodes"]) != TYPE_ARRAY:
+		return {}
+	if not data.has("links") or typeof(data["links"]) != TYPE_ARRAY:
+		return {}
+
+	var out := data.duplicate(true)
+
+	# Sanitize node params values
+	for i in range(out["nodes"].size()):
+		var node_dict = out["nodes"][i]
+		if typeof(node_dict) != TYPE_DICTIONARY:
+			continue
+		if not node_dict.has("params") or typeof(node_dict["params"]) != TYPE_DICTIONARY:
+			continue
+		var params: Dictionary = node_dict["params"]
+		for k in params.keys():
+			params[k] = sanitize_param_value(params[k])
+		node_dict["params"] = params
+		out["nodes"][i] = node_dict
+
+	return out
+
+func sanitize_param_value(val):
+	match typeof(val):
+		TYPE_ARRAY:
+			if val.size() == 3 and array_is_numeric(val):
+				return Vector3(val[0], val[1], val[2])
+			elif val.size() == 4 and array_is_numeric(val):
+				return Vector4(val[0], val[1], val[2], val[3])
+			return val
+		TYPE_FLOAT:
+			if int(val) == val:
+				return int(val)
+			return val
+		_:
+			return val
+
+func array_is_numeric(arr: Array) -> bool:
+	for e in arr:
+		if typeof(e) not in [TYPE_FLOAT, TYPE_INT]:
+			return false
+	return true 
+
 
 func data_transfer(data: Dictionary) -> void:
-	var Importer_inst := Importer.new()
-	var Builder_inst : ShaderBuilder = Importer_inst.build_chain(data)
-	if Builder_inst:
-		builder_ready.emit(Builder_inst)
+	var cleaned_data := sanitize_graph_data(data)
+	graph_ready.emit(cleaned_data)
 	if json_debug_enabled:
-		save_json(data, json_dir_path)
+		save_json(cleaned_data, json_dir_path)
 
 
 #region JSON debug

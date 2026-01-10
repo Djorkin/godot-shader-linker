@@ -2,7 +2,7 @@
 extends Control
 
 var Importer_inst : Importer = Importer.new()
-var pipeline: ShaderPipeline = ShaderPipeline.new()
+var Pipeline_inst: ShaderPipeline = ShaderPipeline.new()
 var SSL_inst : ServerStatusListener = ServerStatusListener.new()
 var Saver_inst : ShaderSaver = ShaderSaver.new()
 var logger: GslLogger = GslLogger.get_logger()
@@ -24,7 +24,7 @@ func _ready() -> void:
 	status_module.refresh_status.connect(_on_refresh_status)
 	SSL_inst.material_data_received.connect(_on_material_data_received)
 	Importer_inst.graph_ready.connect(_on_graph_ready)
-	pipeline.builder_ready.connect(builder_ready)
+	Pipeline_inst.builder_ready.connect(builder_ready)
 	logger.message_emitted.connect(_on_log_message)
 	action_panel.create_shader.connect(_on_create_shader_pressed)
 	action_panel.create_material.connect(_on_create_material_pressed)
@@ -137,7 +137,7 @@ func _on_material_data_received(data: Dictionary) -> void:
 	Importer_inst.data_transfer(data)
 
 func _on_graph_ready(data: Dictionary) -> void:
-	pipeline.data_transfer(data)
+	Pipeline_inst.data_transfer(data)
 
 
 func _can_request_material() -> bool:

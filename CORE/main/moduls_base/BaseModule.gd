@@ -2,7 +2,7 @@
 class_name BaseModule
 extends Resource
 
-static var registry: LibraryRegistry
+var registry: LibraryRegistry
 
 
 @export_category("Module Settings")
@@ -21,17 +21,15 @@ func _init() -> void:
 	unique_id = generate_uuid()
 
 
-static func set_registry(value: LibraryRegistry) -> void:
+func set_registry(value: LibraryRegistry) -> void:
 	registry = value
 
 
-static func get_registry() -> LibraryRegistry:
+func get_registry() -> LibraryRegistry:
 	return registry
 
 
-static func inc(key: String) -> String:
-	if registry == null:
-		return ""
+func inc(key: String) -> String:
 	return registry.get_include(key)
 
 func get_active_output_sockets() -> Array[String]:
@@ -68,8 +66,6 @@ func get_output_vars() -> Dictionary:
 		outputs[socket.name] = "output_%s_%s" % [unique_id.replace("-", "_"), socket.name.to_lower()]
 	return outputs
 
-func get_prefixed_name(param: String) -> String:
-	return "u_%s_%s" % [unique_id.replace("-", "_"), param]
 
 func get_input_args() -> Array:
 	var args = []
@@ -95,13 +91,11 @@ func add_dependency(module: BaseModule) -> void:
 	if not module in dependencies:
 		dependencies.append(module)
 
-func generate_uuid() -> String:
-	var rng = RandomNumberGenerator.new()
-	rng.randomize()
-	return "%08x" % rng.randi()
-
 func get_required_shared_varyings() -> Array[int]:
 	return []
+
+func get_prefixed_name(param: String) -> String:
+	return "u_%s_%s" % [unique_id.replace("-", "_"), param]
 
 func get_required_instance_uniforms() -> Array[int]:
 	return []
@@ -111,3 +105,8 @@ func get_eval_requests() -> Array[Dictionary]:
 
 func generate_code_block(stage: String, template: String, args: Dictionary) -> String:
 	return template.format(args).strip_edges()
+
+func generate_uuid() -> String:
+	var rng = RandomNumberGenerator.new()
+	rng.randomize()
+	return "%08x" % rng.randi()

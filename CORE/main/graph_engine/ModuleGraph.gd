@@ -8,17 +8,13 @@ var logger: GslLogger = GslLogger.get_logger()
 var modules_by_node_id: Dictionary = {}
 var node_id_by_module: Dictionary = {}
 var modules_by_unique_id: Dictionary = {}
-
-# All modules created for this graph (deduped)
-var modules: Array[BaseModule] = []
-
-# Raw link records (normalized)
+var modules: Array[BaseModule] = [] # All modules created for this graph (deduped)
 var links: Array[Dictionary] = []
-
 var uniform_resource_paths: Dictionary = {}
-
 var cached_signature: int = 0
 var cached_dep_graph: GraphData = null
+
+
 
 func add_module(node_id: String, module: BaseModule) -> void:
 	if node_id == "" or module == null:

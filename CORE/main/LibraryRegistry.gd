@@ -7,7 +7,6 @@ var factories_by_type: Dictionary = {}
 var nodes_by_ref: Dictionary = {}
 var includes_by_key: Dictionary = {}
 var includes_by_scoped_key: Dictionary = {}
-var base_path : String = "res://addons/godot_shader_linker_(gsl)/lib/"
 
 func register_type(type_name: String, cls: Variant) -> void:
 	var key := type_name.strip_edges()
@@ -16,7 +15,7 @@ func register_type(type_name: String, cls: Variant) -> void:
 	factories_by_type[key] = cls
 
 
-func _node_ref_key(lib_id: String, node_id: String, version: String) -> String:
+func node_ref_key(lib_id: String, node_id: String, version: String) -> String:
 	return "%s:%s@%s" % [lib_id.strip_edges(), node_id.strip_edges(), version.strip_edges()]
 
 
@@ -26,18 +25,20 @@ func register_node(lib_id: String, node_id: String, version: String, cls: Varian
 	var ver := version.strip_edges()
 	if lib == "" or node == "" or ver == "" or cls == null:
 		return
-	var key := _node_ref_key(lib, node, ver)
+	var key := node_ref_key(lib, node, ver)
 	nodes_by_ref[key] = cls
+	logger.log_info("LibraryRegistry: node registered lib=%s node=%s ver=%s class=%s legacy=%s" % [
+		lib, node, ver, String(cls), str(legacy_type_names)])
 	for legacy in legacy_type_names:
 		register_type(String(legacy), cls)
 
 
 func has_node(lib_id: String, node_id: String, version: String) -> bool:
-	return nodes_by_ref.has(_node_ref_key(lib_id, node_id, version))
+	return nodes_by_ref.has(node_ref_key(lib_id, node_id, version))
 
 
 func create_node(lib_id: String, node_id: String, version: String) -> BaseModule:
-	var key := _node_ref_key(lib_id, node_id, version)
+	var key := node_ref_key(lib_id, node_id, version)
 	var cls: Variant = nodes_by_ref.get(key, null)
 	if cls == null:
 		logger.log_error("LibraryRegistry: node not found: %s" % key)
@@ -66,14 +67,14 @@ func register_includes(lib_id: String, items: Array) -> void:
 	for item in items:
 		if typeof(item) != TYPE_DICTIONARY:
 			continue
-		var k := String(item.get("key", ""))
-		var p := String(item.get("path", ""))
-		register_include(lib_id, k, p)
+		var key := String(item.get("key", ""))
+		var path := String(item.get("path", ""))
+		register_include(lib_id, key, path)
 
 
 func get_include(include_key: String) -> String:
-	var k := include_key.strip_edges()
-	return String(includes_by_key.get(k, ""))
+	var key := include_key.strip_edges()
+	return String(includes_by_key.get(key, ""))
 
 func has_type(type_name: String) -> bool:
 	return factories_by_type.has(type_name)
@@ -85,47 +86,3 @@ func create(type_name: String) -> BaseModule:
 		return null
 	var module: BaseModule = cls.new()
 	return module
-
-
-func register_from(init_path: String) -> void:
-	var script: Script = load(init_path)
-	if script == null:
-		logger.log_warning("LibraryRegistry: init not found: %s" % init_path)
-		return
-	if not script.has_method("register"):
-		logger.log_warning("LibraryRegistry: init has no register() method: %s" % init_path)
-		return
-	# Static register(registry: LibraryRegistry)
-	script.call("register", self)
-	if script.has_method("register_includes"):
-		script.call("register_includes", self)
-
-
-func register_all() -> void:
-	var dir := DirAccess.open(base_path)
-	if dir == null:
-		logger.log_warning("LibraryRegistry: base_path not found: %s" % base_path)
-		return
-	var err := dir.list_dir_begin()
-	if err != OK:
-		logger.log_warning("LibraryRegistry: failed to list dir: %s (err %d)" % [base_path, err])
-		return
-	while true:
-		var name := dir.get_next()
-		if name == "":
-			break
-		if name.begins_with("."):
-			continue
-		if dir.current_is_dir():
-			var init_path := base_path + name + "/init.gd"
-			register_from(init_path)
-	dir.list_dir_end()
-
-func ensure_default_types() -> void:
-	if not factories_by_type.is_empty():
-		return
-
-	register_all()
-	return
-
-

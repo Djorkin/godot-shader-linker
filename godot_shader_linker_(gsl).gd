@@ -1,18 +1,16 @@
 @tool
 extends EditorPlugin
 
-var my_ui = preload("res://addons/godot_shader_linker_(gsl)/UI/GSL_Editor.tscn")
-var bottom_button
-
+var bottom_button = preload("res://addons/godot_shader_linker_(gsl)/CORE/frontend/UI/GSL_Editor.tscn")
 
 func _enter_tree():
-	my_ui = my_ui.instantiate()
-	bottom_button = add_control_to_bottom_panel(my_ui, "Shader Linker")
+	bottom_button = bottom_button.instantiate()
+	add_control_to_bottom_panel(bottom_button, "Shader Linker")
 
 func _exit_tree():
-	if my_ui:
-		remove_control_from_bottom_panel(my_ui)
-		my_ui.queue_free()
+	if bottom_button:
+		remove_control_from_bottom_panel(bottom_button)
+		bottom_button.queue_free()
 
 func _get_plugin_name():
 	return "Shader Linker"

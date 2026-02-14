@@ -1,11 +1,14 @@
 @tool
 extends Control
 
+var logger: GslLogger = GslLogger.get_logger()
+
 var Importer_inst : Importer = Importer.new()
-var Pipeline_inst: ShaderPipeline = ShaderPipeline.new()
 var SSL_inst : ServerStatusListener = ServerStatusListener.new()
 var Saver_inst : ShaderSaver = ShaderSaver.new()
-var logger: GslLogger = GslLogger.get_logger()
+
+var Registry_inst: LibraryRegistry = LibraryRegistry.new()
+var Pipeline_inst: ShaderPipeline = ShaderPipeline.new(Registry_inst)
 
 @onready var action_panel = %Action_Panel
 @onready var status_module = %Status_Panel
@@ -17,15 +20,16 @@ var save_mode: int = SaveMode.NONE
 
 
 func _ready() -> void:
+	logger.message_emitted.connect(_on_log_message)
 	add_child(Saver_inst)
 	load_gsl_settings()
+	Registry_inst.load_libraries()
 	SSL_inst.server_status_changed.connect(_on_server_status_changed)
 	SSL_inst.check_server()
 	status_module.refresh_status.connect(_on_refresh_status)
 	SSL_inst.material_data_received.connect(_on_material_data_received)
 	Importer_inst.graph_ready.connect(_on_graph_ready)
 	Pipeline_inst.builder_ready.connect(builder_ready)
-	logger.message_emitted.connect(_on_log_message)
 	action_panel.create_shader.connect(_on_create_shader_pressed)
 	action_panel.create_material.connect(_on_create_material_pressed)
 	action_panel.bake_aabb.connect(_on_bake_aabb_pressed)

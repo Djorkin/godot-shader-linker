@@ -2,10 +2,10 @@
 extends Resource
 
 const LIB_ID := "gsl.main"
-const VERSION := "1.0"
+
 
 static func register(registry: LibraryRegistry) -> void:
-	registry.register_node(LIB_ID, "material_output", VERSION, OutputModule, ["OutputMaterialModule"])
+	registry.register_node(LIB_ID, "material_output", OutputModule, ["OutputMaterialModule"])
 
 
 static func register_includes(registry: LibraryRegistry) -> void:

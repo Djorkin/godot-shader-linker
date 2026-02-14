@@ -51,7 +51,7 @@ func _init() -> void:
 
 
 func get_include_files() -> Array[String]:
-	return [BaseModule.inc("PHYSICAL"), BaseModule.inc("MATH"), BaseModule.inc("MATERIAL"), BaseModule.inc("BSDF_PRINCIPLED")]
+	return [super.inc("PHYSICAL"), super.inc("MATH"), super.inc("MATERIAL"), super.inc("BSDF_PRINCIPLED")]
 
 
 func get_uniform_definitions() -> Dictionary:

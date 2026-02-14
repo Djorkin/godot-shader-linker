@@ -4,34 +4,36 @@ extends RefCounted
 
 var logger: GslLogger = GslLogger.get_logger()
 var Linker_inst: Linker = Linker.new()
-var Registry_inst: LibraryRegistry = LibraryRegistry.new()
+
 
 var pending_uniform_resources: Dictionary = {}
 
 
-func assemble(data: Dictionary) -> ModuleGraph:
-	Registry_inst.ensure_default_types()
-	BaseModule.set_registry(Registry_inst)
-
-	if typeof(data) != TYPE_DICTIONARY:
-		return ModuleGraph.new()
+func assemble(data: Dictionary, registry: LibraryRegistry = null) -> ModuleGraph:
 	if not (data.has("nodes") and data.has("links")):
 		logger.log_error("GraphAssembler: missing nodes/links")
 		return ModuleGraph.new()
 
 	var Graph_inst: ModuleGraph = ModuleGraph.new()
 	pending_uniform_resources.clear()
+
 	for node_dict in data["nodes"]:
-		if typeof(node_dict) != TYPE_DICTIONARY:
-			continue
+		var lib_id := String(node_dict.get("lib_id", ""))
 		var node_id := str(node_dict.get("id", ""))
-		if node_id == "":
-			continue
-		var node_type: String = node_dict.get("type", node_dict.get("class", ""))
-		var module: BaseModule = Registry_inst.create(node_type)
+		var module: BaseModule = null
+		
+		if node_dict.has("lib_id") and node_dict.has("node_id"):
+			module = registry.create_node(lib_id, node_id)
+			module.set_registry(registry)
+		else:
+			var node_type: String = node_dict.get("type", node_dict.get("class", ""))
+			module = registry.create(node_type)
+			module.set_registry(registry)
+		
 		if module == null:
-			logger.log_warning("GraphAssembler: node type not supported: %s" % node_type)
+			logger.log_warning("GraphAssembler: node type not supported")
 			continue
+		
 		Graph_inst.add_module(node_id, module)
 
 	# Apply params
@@ -49,6 +51,7 @@ func assemble(data: Dictionary) -> ModuleGraph:
 
 	# Link sockets based on links
 	Graph_inst.set_links(data["links"])
+
 	for link_item in Graph_inst.links:
 		var from_id := str(link_item.get("from_node", ""))
 		var to_id := str(link_item.get("to_node", ""))
@@ -59,10 +62,40 @@ func assemble(data: Dictionary) -> ModuleGraph:
 		var b: BaseModule = Graph_inst.get_module(to_id)
 		if a == null or b == null:
 			continue
+
+		if link_item.has("from_socket_name"):
+			from_socket = resolve_output_socket_index(a, String(link_item.get("from_socket_name", "")))
+		if link_item.has("to_socket_name"):
+			to_socket = resolve_input_socket_index(b, String(link_item.get("to_socket_name", "")))
+		if from_socket < 0 or to_socket < 0:
+			continue
+		
 		Linker_inst.link_modules(a, from_socket, b, to_socket)
 
 	Graph_inst.uniform_resource_paths = pending_uniform_resources.duplicate(true)
 	return Graph_inst
+
+
+func resolve_input_socket_index(module: BaseModule, socket_name: String) -> int:
+	var name := socket_name.strip_edges()
+	if name == "":
+		return -1
+	var sockets := module.get_input_sockets()
+	for i in range(sockets.size()):
+		if sockets[i] and String(sockets[i].name) == name:
+			return i
+	return -1
+
+
+func resolve_output_socket_index(module: BaseModule, socket_name: String) -> int:
+	var name := socket_name.strip_edges()
+	if name == "":
+		return -1
+	var sockets := module.get_output_sockets()
+	for i in range(sockets.size()):
+		if sockets[i] and String(sockets[i].name) == name:
+			return i
+	return -1
 
 
 func apply_params(module: BaseModule, params: Dictionary) -> void:

@@ -29,7 +29,7 @@ func emit_all(builder: ShaderBuilder, modules: Array[BaseModule]) -> void:
 		return
 
 	# Ensure EvalCtx struct exists (shared include)
-	builder.add_include(BaseModule.inc("EVAL_CTX"))
+	# builder.add_include(BaseModule.inc("EVAL_CTX"))
 
 	# Emit eval functions last, so all GEN functions they call are already defined
 	for request in requests:
@@ -194,5 +194,3 @@ func detect_sources_from_output(out_socket, result: Dictionary, visited_mods: Di
 	for s in mod.get_input_sockets():
 		if s.source != null:
 			detect_sources_from_output(s.source, result, visited_mods)
-
-

@@ -21,7 +21,7 @@ func _init() -> void:
 		socket.set_parent_module(self)
 
 func get_include_files() -> Array[String]:
-	return [BaseModule.inc("COORDS"), BaseModule.inc("BUMP")]
+	return [super.inc("COORDS"), super.inc("BUMP")]
 
 func get_uniform_definitions() -> Dictionary:
 	var u = {}

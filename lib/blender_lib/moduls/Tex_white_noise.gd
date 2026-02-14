@@ -24,9 +24,9 @@ func _init() -> void:
 
 func get_include_files() -> Array[String]:
 	return [
-		BaseModule.inc("COORDS"),
-		BaseModule.inc("TEX_COORD"),
-		BaseModule.inc("BLENDER_HASH"),
+		super.inc("COORDS"),
+		super.inc("TEX_COORD"),
+		super.inc("BLENDER_HASH"),
 	]
 
 

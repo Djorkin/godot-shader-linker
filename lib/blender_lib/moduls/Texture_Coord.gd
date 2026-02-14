@@ -23,7 +23,7 @@ func _init() -> void:
 		socket.set_parent_module(self)
 
 func get_include_files() -> Array[String]:
-	return [BaseModule.inc("COORDS"), BaseModule.inc("TEX_COORD")]
+	return [super.inc("COORDS"), super.inc("TEX_COORD")]
 
 func get_required_shared_varyings() -> Array[int]:
 	var active: Array[String] = get_active_output_sockets()

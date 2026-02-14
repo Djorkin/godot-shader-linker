@@ -26,7 +26,7 @@ func configure_output_sockets() -> void:
 		s.set_parent_module(self)
 
 func get_include_files() -> Array[String]:
-	return [BaseModule.inc("COLOR_CONVERSIONS")]
+	return [super.inc("COLOR_CONVERSIONS")]
 
 func get_uniform_definitions() -> Dictionary:
 	var u := {}

@@ -2,12 +2,10 @@
 class_name BaseModule
 extends Resource
 
-var registry: LibraryRegistry
-
 
 @export_category("Module Settings")
 @export var module_name: String = "Unnamed"
-
+var registry : LibraryRegistry
 
 var unique_id: String
 var dependencies: Array[BaseModule] = []
@@ -20,16 +18,12 @@ var uniform_overrides: Dictionary = {}
 func _init() -> void:
 	unique_id = generate_uuid()
 
-
-func set_registry(value: LibraryRegistry) -> void:
-	registry = value
-
-
-func get_registry() -> LibraryRegistry:
-	return registry
-
+func set_registry(reg: LibraryRegistry) -> void:
+	registry = reg
 
 func inc(key: String) -> String:
+	if registry == null:
+		return ""
 	return registry.get_include(key)
 
 func get_active_output_sockets() -> Array[String]:

@@ -5,7 +5,7 @@ extends MarginContainer
 @onready var color_rect: TextureRect = %ColorRect
 @onready var info: Label = %Info
 @onready var button: Button = %Button
-@onready var shader = preload("res://addons/godot_shader_linker_(gsl)/UI/status_dot.gdshader")
+@onready var shader = preload("res://addons/godot_shader_linker_(gsl)/CORE/frontend/UI/status_dot.gdshader")
 
 signal refresh_status
 

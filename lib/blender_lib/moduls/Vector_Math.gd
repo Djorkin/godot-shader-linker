@@ -151,7 +151,7 @@ func configure_output_sockets() -> void:
 
 
 func get_include_files() -> Array[String]:
-	return [BaseModule.inc("MATH")]
+	return [super.inc("MATH")]
 
 
 func get_uniform_definitions() -> Dictionary:

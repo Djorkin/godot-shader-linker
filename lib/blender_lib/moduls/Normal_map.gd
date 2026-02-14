@@ -41,7 +41,7 @@ func _init() -> void:
 		socket.set_parent_module(self)
 
 func get_include_files() -> Array[String]:
-	return [BaseModule.inc("NORMAL_MAP")]
+	return [super.inc("NORMAL_MAP")]
 
 func get_uniform_definitions() -> Dictionary:
 	var u = {}

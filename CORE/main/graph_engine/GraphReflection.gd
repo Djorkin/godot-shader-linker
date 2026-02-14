@@ -2,10 +2,10 @@
 extends RefCounted
 class_name GraphReflection
 
-var GSL_logger: GslLogger = GslLogger.get_logger()
+var logger: GslLogger = GslLogger.get_logger()
 
-func build(modules: Array):
-	var data = GraphData.new()
+func build(modules: Array) -> GraphData:
+	var data: GraphData = GraphData.new()
 
 	for module in modules:
 		if not (module is BaseModule):
@@ -37,14 +37,14 @@ func build(modules: Array):
 func get_execution_order(modules: Array) -> Array:
 	var graph = build(modules)
 	if graph == null:
-		GSL_logger.log_error("GraphReflection -> returned null graph")
+		logger.log_error("GraphReflection -> returned null graph")
 		return modules.duplicate()
 
 	var cycles: Array = graph.find_cycles()
 	if not cycles.is_empty():
-		GSL_logger.log_error("Cycle dependency detected!")
+		logger.log_error("Cycle dependency detected!")
 		for cycle in cycles:
-			GSL_logger.log_error("Cycle: %s" % [cycle])
+			logger.log_error("Cycle: %s" % [cycle])
 
 	var order_ids: Array[String] = graph.topo_sort()
 	var order: Array[BaseModule] = []
@@ -97,7 +97,6 @@ func get_path_modules(modules: Array, from_module: BaseModule, to_module: BaseMo
 		if module != null:
 			out.append(module)
 	return out
-
 
 func add_dependency_edges(data: GraphData, module: BaseModule, to_id: String) -> void:
 	if not module.has_method("get_dependency"):

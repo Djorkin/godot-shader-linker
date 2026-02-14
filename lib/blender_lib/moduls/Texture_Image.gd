@@ -36,10 +36,10 @@ func _init() -> void:
 
 func get_include_files() -> Array[String]:
 	return [
-		BaseModule.inc("COORDS"), 
-		BaseModule.inc("COLOR_CONVERSIONS"), 
-		BaseModule.inc("STRUCT_TEX_IMG"), 
-		BaseModule.inc("TEX_IMAGE"),
+		super.inc("COORDS"), 
+		super.inc("COLOR_CONVERSIONS"), 
+		super.inc("STRUCT_TEX_IMG"), 
+		super.inc("TEX_IMAGE"),
 	]
 
 func get_required_shared_varyings() -> Array[int]:

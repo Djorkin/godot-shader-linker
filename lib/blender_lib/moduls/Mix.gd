@@ -83,9 +83,9 @@ func configure_input_sockets() -> void:
 
 func get_include_files() -> Array[String]:
 	if mix_data_type == DataType.COLOR_TYPE:
-		return [BaseModule.inc("COLOR_CONVERSIONS"), BaseModule.inc("MIX_MODES")]
+		return [super.inc("COLOR_CONVERSIONS"), super.inc("MIX_MODES")]
 	else:
-		return [BaseModule.inc("MIX_FUNCTIONS")]
+		return [super.inc("MIX_FUNCTIONS")]
 
 
 func get_uniform_definitions() -> Dictionary:

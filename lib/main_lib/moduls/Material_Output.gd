@@ -14,7 +14,7 @@ func _init() -> void:
 	]
 
 func get_include_files() -> Array[String]:
-	return [BaseModule.inc("MATERIAL"), BaseModule.inc("MATERIAL_OUT")]
+	return [super.inc("MATERIAL"), super.inc("MATERIAL_OUT")]
 
 func get_uniform_definitions() -> Dictionary:
 	var uniforms = {}

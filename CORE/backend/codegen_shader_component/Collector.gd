@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name Collector
 
+var GSL_logger: GslLogger = GslLogger.get_logger()
 
 var SV_inst: SharedVaryings = SharedVaryings.new()
 var GR_inst: GraphReflection = GraphReflection.new()
 var EF_inst: EvalFunction = EvalFunction.new()
-var GSL_logger: GslLogger = GslLogger.get_logger()
 var IU_inst: InstanceUniforms = InstanceUniforms.new()
 
 var requested_vars: Array = []
@@ -54,7 +54,7 @@ func configure(builder: ShaderBuilder, shader_type : String = "spatial") -> void
 	# Emit eval functions last, so all GEN functions they call are already defined
 	EF_inst.emit_all(builder, modules)
 
-func configure_shared_varyings(builder: ShaderBuilder, modules: Array) -> void:
+func configure_shared_varyings(builder: ShaderBuilder, modules: Array[BaseModule]) -> void:
 	requested_vars.clear()
 	for m in modules:
 		if m.has_method("get_required_shared_varyings"):
@@ -81,7 +81,7 @@ func configure_shared_varyings(builder: ShaderBuilder, modules: Array) -> void:
 			builder.add_code(fragment_code, "fragment")
 
 
-func configure_includes(builder: ShaderBuilder, modules: Array) -> void:
+func configure_includes(builder: ShaderBuilder, modules: Array[BaseModule]) -> void:
 	for module in modules:
 		for inc in module.get_include_files():
 			builder.add_include(inc)

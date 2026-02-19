@@ -1,8 +1,9 @@
 @tool
+extends RefCounted
 class_name ServerStatusListener
 
 
-const SERVER_URL := "http://127.0.0.1:5050/link"
+const SERVER_URL : String = "http://127.0.0.1:5050/link"
 
 
 enum Status {
@@ -19,7 +20,7 @@ var logger: GslLogger = GslLogger.get_logger()
 var current_status: Status = Status.DISCONNECTED
 
 signal server_status_changed(status: Status)
-signal material_data_received(data: Dictionary)
+signal material_data_received(raw_data: Dictionary)
 
 
 func set_status(status: Status) -> void:
@@ -27,35 +28,6 @@ func set_status(status: Status) -> void:
 		return
 	current_status = status
 	server_status_changed.emit(current_status)
-
-
-static func get_status_color(status: Status) -> Color:
-	match status:
-		Status.CONNECTED:
-			return Color.GREEN
-		Status.CHECKING_PORT:
-			return Color.YELLOW
-		Status.DISCONNECTED:
-			return Color.GRAY
-		Status.ERROR:
-			return Color.RED
-		_:
-			return Color.GRAY
-
-
-static func get_status_message(status: Status) -> String:
-	match status:
-		Status.CONNECTED:
-			return "Connected to Blender"
-		Status.CHECKING_PORT:
-			return "Checking port"
-		Status.DISCONNECTED:
-			return "Disconnected from Blender"
-		Status.ERROR:
-			return "Error"
-		_:
-			return "Unknown status"
-
 
 func check_server() -> void:
 	set_status(Status.CHECKING_PORT)
@@ -108,6 +80,7 @@ func request_material() -> void:
 		logger.log_error("Failed to send material request (%s)" % err)
 		set_status(Status.DISCONNECTED)
 		http.queue_free()
+
 
 func _on_material_request_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest) -> void:
 	if is_instance_valid(http):

@@ -18,22 +18,24 @@ func assemble(data: Dictionary, registry: LibraryRegistry = null) -> ModuleGraph
 	pending_uniform_resources.clear()
 
 	for node_dict in data["nodes"]:
-		var lib_id := String(node_dict.get("lib_id", ""))
+		if typeof(node_dict) != TYPE_DICTIONARY:
+			continue
 		var node_id := str(node_dict.get("id", ""))
+		if node_id == "":
+			continue
 		var module: BaseModule = null
-		
 		if node_dict.has("lib_id") and node_dict.has("node_id"):
-			module = registry.create_node(lib_id, node_id)
-			module.set_registry(registry)
+			module = registry.create_node(String(node_dict.get("lib_id", "")), String(node_dict.get("node_id", "")))
+			if module != null:
+				module.set_registry(registry)
 		else:
 			var node_type: String = node_dict.get("type", node_dict.get("class", ""))
 			module = registry.create(node_type)
-			module.set_registry(registry)
+			if module != null:
+				module.set_registry(registry)
 		
 		if module == null:
-			logger.log_warning("GraphAssembler: node type not supported")
 			continue
-		
 		Graph_inst.add_module(node_id, module)
 
 	# Apply params

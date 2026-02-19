@@ -26,15 +26,15 @@ func log_(message: String, level: LogLevel = LogLevel.INFO) -> void:
 	match level:
 		LogLevel.SUCCESS: 
 			prefix = "[SUCCESS]"
-			color = Color.GREEN
+			color = Color(0.104, 0.879, 0.34, 1.0)
 		LogLevel.WARNING: 
 			prefix = "[WARNING]"
-			color = Color.YELLOW
+			color = Color(103.926, 99.482, 0.0, 1.0)
 		LogLevel.ERROR: 
 			prefix = "[ERROR]"
-			color = Color.RED
+			color = Color(93.127, 0.163, 0.056, 1.0)
 		LogLevel.DEBUG: 
-			color = Color.WEB_GRAY
+			color = Color(0.41, 0.413, 0.409, 1.0)
 		_: 
 			color = Color.WHITE
 	var formatted := "[color=#%s]%s %s[/color]" % [color.to_html(), prefix, message]

@@ -14,8 +14,8 @@ var loaded: bool = false
 func load_libraries(base_dir: String = "res://addons/godot_shader_linker_(gsl)/lib") -> void:
 	if loaded:
 		return
-	loaded = true
 	register_all_libs(base_dir)
+	loaded = true
 
 
 func register_all_libs(base_dir: String) -> void:

@@ -4,12 +4,10 @@ class_name GraphReflection
 
 var logger: GslLogger = GslLogger.get_logger()
 
-func build(modules: Array) -> GraphData:
+func build(modules: Array[BaseModule]) -> GraphData:
 	var data: GraphData = GraphData.new()
 
 	for module in modules:
-		if not (module is BaseModule):
-			continue
 		var base_module: BaseModule = module
 		var id := String(base_module.unique_id)
 		if id == "":
@@ -34,7 +32,7 @@ func build(modules: Array) -> GraphData:
 
 	return data
 
-func get_execution_order(modules: Array) -> Array:
+func get_execution_order(modules: Array[BaseModule]) -> Array[BaseModule]:
 	var graph = build(modules)
 	if graph == null:
 		logger.log_error("GraphReflection -> returned null graph")
@@ -54,7 +52,7 @@ func get_execution_order(modules: Array) -> Array:
 			order.append(module)
 	return order
 
-func get_upstream_modules(modules: Array, root_module: BaseModule, include_root: bool = true) -> Array[BaseModule]:
+func get_upstream_modules(modules: Array[BaseModule], root_module: BaseModule, include_root: bool = true) -> Array[BaseModule]:
 	var graph: GraphData = build(modules)
 	if graph == null or root_module == null:
 		return []
@@ -69,7 +67,7 @@ func get_upstream_modules(modules: Array, root_module: BaseModule, include_root:
 			out.append(module)
 	return out
 
-func get_downstream_modules(modules: Array, root_module: BaseModule, include_root: bool = true) -> Array[BaseModule]:
+func get_downstream_modules(modules: Array[BaseModule], root_module: BaseModule, include_root: bool = true) -> Array[BaseModule]:
 	var graph: GraphData = build(modules)
 	if graph == null or root_module == null:
 		return []
@@ -84,7 +82,7 @@ func get_downstream_modules(modules: Array, root_module: BaseModule, include_roo
 			out.append(module)
 	return out
 
-func get_path_modules(modules: Array, from_module: BaseModule, to_module: BaseModule) -> Array[BaseModule]:
+func get_path_modules(modules: Array[BaseModule], from_module: BaseModule, to_module: BaseModule) -> Array[BaseModule]:
 	var graph: GraphData = build(modules)
 	if graph == null or from_module == null or to_module == null:
 		return []

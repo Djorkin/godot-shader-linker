@@ -2,14 +2,12 @@
 class_name Importer 
 
 
-signal graph_ready(data: Dictionary)
-
 var json_dir_path := "user://gsl_logs"
 var json_debug_enabled: bool = false
 var logger: GslLogger = GslLogger.get_logger()
 
 
-func sanitize_graph_data(data: Dictionary) -> Dictionary:
+func sanitize_data(data: Dictionary) -> Dictionary:
 	if typeof(data) != TYPE_DICTIONARY:
 		return {}
 	if not data.has("nodes") or typeof(data["nodes"]) != TYPE_ARRAY:
@@ -53,15 +51,16 @@ func array_is_numeric(arr: Array) -> bool:
 	for e in arr:
 		if typeof(e) not in [TYPE_FLOAT, TYPE_INT]:
 			return false
-	return true 
+	return true
 
 
-func data_transfer(data: Dictionary) -> void:
-	var cleaned_data := sanitize_graph_data(data)
-	graph_ready.emit(cleaned_data)
+func data_transfer(data: Dictionary) -> Dictionary:
+	var cleaned_data : Dictionary = sanitize_data(data)
 	
 	if json_debug_enabled:
 		save_json(cleaned_data, json_dir_path)
+	
+	return cleaned_data
 
 
 #region JSON debug

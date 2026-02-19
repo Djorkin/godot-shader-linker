@@ -3,15 +3,12 @@ extends Control
 
 var logger: GslLogger = GslLogger.get_logger()
 
-var Importer_inst : Importer = Importer.new()
-var SSL_inst : ServerStatusListener = ServerStatusListener.new()
 var Saver_inst : ShaderSaver = ShaderSaver.new()
 
-var Registry_inst: LibraryRegistry = LibraryRegistry.new()
-var Pipeline_inst: ShaderPipeline = ShaderPipeline.new(Registry_inst)
+var LR_inst: LibraryRegistry = LibraryRegistry.new()
+var Pipeline_inst: ShaderPipeline = ShaderPipeline.new(LR_inst)
 
 @onready var action_panel = %Action_Panel
-@onready var status_module = %Status_Panel
 @onready var log_module = %LOG
 @onready var settings_ui = %Settings
 
@@ -19,16 +16,145 @@ enum SaveMode { NONE, SHADER, MATERIAL }
 var save_mode: int = SaveMode.NONE
 
 
+signal update_json_dir_path(path: String)
+signal update_json_debug_enabled(enabled: bool)
+signal update_debug_logging_enabled(enabled: bool)
+signal request_material_data()
+
+var modules_by_id: Dictionary[String, Object] = {}
+var modules_ui: Dictionary[String, Control] = {}
+var modules_connections: Dictionary[String, Dictionary] = {}
+
+enum Slot { TAB_BAR, MAIN_TAB, MAIN_VBOX_CONTAINER }
+
+@onready var tab_bar: TabContainer = %TabBar
+@onready var main_tab: Control = %MainTab
+@onready var main_vbox: Control = %MainVboxContainer
+
+func get_editor_slot(slot: Slot) -> Control:
+	match slot:
+		Slot.TAB_BAR:
+			return tab_bar
+		Slot.MAIN_TAB:
+			return main_tab
+		Slot.MAIN_VBOX_CONTAINER:
+			return main_vbox
+		_:
+			return main_vbox
+
+
+# Подключение модуля с использованием duck-typing
+func attach_module(module: Object = null, id: String = "", editor_slot: Slot = Slot.TAB_BAR) -> void:
+	if module == null:
+		return 
+		
+	if not is_node_ready():
+		call_deferred("attach_module", module, id, editor_slot)
+		return
+	
+	var module_id := id.strip_edges()
+	if module_id.is_empty():
+		logger.log_error("attach_module: missing module id")
+		return 
+	
+	# Пока что, подключаем модуль только один раз (без замены)
+	if modules_by_id.has(module_id):
+		logger.log_warning("attach_module(%s): id already attached, skipping" % module_id)
+		return
+	
+	if not module.has_method("get_ui"):
+		logger.log_error("attach_module(%s): missing get_ui()" % module_id)
+		return
+	var ui = module.call("get_ui")
+	if not (ui is Control):
+		logger.log_error("attach_module(%s): get_ui() must return Control" % module_id)
+		return
+	
+	var slot: Control = get_editor_slot(editor_slot)
+	slot.add_child(ui)
+	
+	modules_by_id[module_id] = module
+	modules_ui[module_id] = ui
+	
+	bind_module(module_id, module)
+
+
+func detach_module(id: String) -> void:
+	var module_id := id.strip_edges()
+	if module_id.is_empty():
+		return
+
+	unbind_module(module_id)
+
+	var ui: Control = modules_ui.get(module_id, null)
+	if ui != null and is_instance_valid(ui):
+		ui.queue_free()
+	modules_ui.erase(module_id)
+	modules_by_id.erase(module_id)
+
+
+# Подключение сигналов
+# Редактор <-- Модуль
+# Модуль --> Редактор
+func bind_module(module_id: String, module: Object) -> void:
+	var connections: Dictionary = {}
+
+	# <--
+	if module.has_method("request_material_data"):
+		signal_connect_safe(request_material_data, Callable(module, "request_material_data"))
+		connections["request_material_data"] = Callable(module, "request_material_data")
+
+	# -->
+	if module.has_signal("material_data_received"):
+		object_signal_connect_safe(module, "material_data_received", Callable(self, "_on_transfer_data"))
+		connections["material_data_received"] = Callable(self, "_on_transfer_data")
+
+	modules_connections[module_id] = connections
+	logger.log_debug("modules_connections: " + str(modules_connections))
+
+
+func unbind_module(module_id: String) -> void:
+	var module: Object = modules_by_id.get(module_id, null)
+	var connections: Dictionary = modules_connections.get(module_id, {})
+
+	if module != null and is_instance_valid(module):
+		if connections.has("material_data_received") and module.has_signal("material_data_received"):
+			var data_callable: Callable = connections["material_data_received"]
+			object_signal_disconnect_safe(module, "material_data_received", data_callable)
+
+	if connections.has("request_material_data"):
+		var req_callable: Callable = connections["request_material_data"]
+		signal_disconnect_safe(request_material_data, req_callable)
+
+	modules_connections.erase(module_id)
+	logger.log_debug("modules_connections after erase: " + str(modules_connections))
+
+
+func signal_connect_safe(_signal: Signal, callable: Callable) -> void:
+	if not _signal.is_connected(callable):
+		_signal.connect(callable)
+
+
+func signal_disconnect_safe(_signal: Signal, callable: Callable) -> void:
+	if _signal.is_connected(callable):
+		_signal.disconnect(callable)
+
+
+func object_signal_connect_safe(obj: Object, signal_name: String, callable: Callable) -> void:
+	if not obj.is_connected(signal_name, callable):
+		obj.connect(signal_name, callable)
+
+
+func object_signal_disconnect_safe(obj: Object, signal_name: String, callable: Callable) -> void:
+	if obj.is_connected(signal_name, callable):
+		obj.disconnect(signal_name, callable)
+
+
 func _ready() -> void:
 	logger.message_emitted.connect(_on_log_message)
 	add_child(Saver_inst)
 	load_gsl_settings()
-	Registry_inst.load_libraries()
-	SSL_inst.server_status_changed.connect(_on_server_status_changed)
-	SSL_inst.check_server()
-	status_module.refresh_status.connect(_on_refresh_status)
-	SSL_inst.material_data_received.connect(_on_material_data_received)
-	Importer_inst.graph_ready.connect(_on_graph_ready)
+	LR_inst.load_libraries()
 	Pipeline_inst.builder_ready.connect(builder_ready)
 	action_panel.create_shader.connect(_on_create_shader_pressed)
 	action_panel.create_material.connect(_on_create_material_pressed)
@@ -38,40 +164,16 @@ func _ready() -> void:
 	settings_ui.json_dir_path_changed.connect(_on_json_dir_path_changed)
 	settings_ui.save_tex_path_changed.connect(_on_save_tex_path_changed)
 
-func _exit_tree() -> void:
-	if SSL_inst:
-		SSL_inst.shutdown()
-		SSL_inst = null
-
-
-func _process(_delta: float) -> void:
-	if SSL_inst:
-		SSL_inst.poll_udp()
-
-func _on_server_status_changed(status: ServerStatusListener.Status) -> void:
-	call_deferred("update_server_status", status)
-
-func update_server_status(status: ServerStatusListener.Status) -> void:
-	status_module.set_status(status)
-
 func _on_log_message(text: String) -> void:
 	log_module.append_line(text)
 
-func _on_refresh_status() -> void:
-	if not SSL_inst:
-		return
-	logger.log_info("Refreshing server status")
-	SSL_inst.check_server()
-
 func _on_create_shader_pressed() -> void:
 	save_mode = SaveMode.SHADER
-	if _can_request_material():
-		SSL_inst.request_material()
+	request_material_data.emit()
 
 func _on_create_material_pressed() -> void:
 	save_mode = SaveMode.MATERIAL
-	if _can_request_material():
-		SSL_inst.request_material()
+	request_material_data.emit()
 
 func _on_bake_aabb_pressed() -> void:
 	AabbBake.bake_subtree(get_tree().get_edited_scene_root())
@@ -84,24 +186,20 @@ func builder_ready(builder: ShaderBuilder) -> void:
 		Saver_inst.save_material_dialog(builder)
 	save_mode = SaveMode.NONE
 
-
 func _on_debug_logging_changed(enabled: bool) -> void:
-	logger.debug_logging = enabled
+	update_debug_logging_enabled.emit(enabled)
 	ProjectSettings.set_setting("gsl/debug_logging", enabled)
 	ProjectSettings.save()
 
-
 func _on_json_debug_changed(enabled: bool) -> void:
-	Importer_inst.json_debug_enabled = enabled
+	update_json_debug_enabled.emit(enabled)
 	ProjectSettings.set_setting("gsl/json_debug_enabled", enabled)
 	ProjectSettings.save()
 
-
 func _on_json_dir_path_changed(path: String) -> void:
-	Importer_inst.set_json_dir_path(path)
+	update_json_dir_path.emit(path)
 	ProjectSettings.set_setting("gsl/json_dir_path", path)
 	ProjectSettings.save()
-
 
 func load_gsl_settings() -> void:
 	var debug_enabled := ProjectSettings.get_setting("gsl/debug_logging", false)
@@ -112,17 +210,15 @@ func load_gsl_settings() -> void:
 	if Saver_inst:
 		Saver_inst.texture_base_dir = base_dir
 
-	logger.debug_logging = debug_enabled
-	Importer_inst.json_debug_enabled = json_enabled
-	Importer_inst.set_json_dir_path(json_path)
+	update_debug_logging_enabled.emit(debug_enabled)
+	update_json_debug_enabled.emit(json_enabled)
+	update_json_dir_path.emit(json_path)
 
 	if settings_ui:
 		settings_ui.set_debug_logging_enabled(debug_enabled)
 		settings_ui.set_json_debug_enabled(json_enabled)
 		settings_ui.set_json_dir_path(json_path)
 		settings_ui.set_tex_dir_path(base_dir)
-
-
 
 func _on_save_tex_path_changed(path: String) -> void:
 	var cleaned := path.strip_edges()
@@ -137,23 +233,5 @@ func _on_save_tex_path_changed(path: String) -> void:
 	if Saver_inst:
 		Saver_inst.texture_base_dir = cleaned
 
-func _on_material_data_received(data: Dictionary) -> void:
-	Importer_inst.data_transfer(data)
-
-func _on_graph_ready(data: Dictionary) -> void:
+func _on_transfer_data(data: Dictionary) -> void:
 	Pipeline_inst.data_transfer(data)
-
-
-func _can_request_material() -> bool:
-	if not SSL_inst:
-		return false
-	match SSL_inst.current_status:
-		ServerStatusListener.Status.CONNECTED:
-			return true
-		ServerStatusListener.Status.DISCONNECTED:
-			logger.log_warning("Cannot link material: Blender server is disconnected")
-		ServerStatusListener.Status.CHECKING_PORT:
-			logger.log_warning("Still checking Blender server status, please wait")
-		ServerStatusListener.Status.ERROR:
-			logger.log_error("Cannot link material: Blender server is in error state")
-	return false

@@ -1,8 +1,6 @@
 # Godot-specific игноры
 *.import/*
-.import/
 icon.png.import
-Assets/Mat/
 .godot/
 export_presets.cfg
 export/
@@ -11,8 +9,6 @@ release/
 debug/
 mono/
 logs/
-Assets/
-Nodes/Node_Shaders/
 docs/
 
 # Временные файлы редактора
@@ -40,8 +36,7 @@ override.cfg
 .cache/
 *.log
 *.txt
-server_GSL_component/Blender_side/addons/GSL_blender_exp/__pycache__/
-server_GSL_component/Blender_side/addons/GSL_blender_exp/handlers/__pycache__/
+**/__pycache__/
 
 # Исключения (не игнорировать основные файлы проекта)
 !project.godot

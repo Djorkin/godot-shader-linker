@@ -10,7 +10,6 @@ const SETTING_DEBUG_LOGGING: StringName = &"setting/debug_logging"
 
 
 func _init() -> void:
-	# Держим источник правды в ProjectSettings, а UI генерируется через get_settings
 	logger.debug_logging = bool(ProjectSettings.get_setting("gsl/debug_logging", false))
 
 	var scene := load_scene()
@@ -30,7 +29,6 @@ func get_settings() -> Dictionary:
 	}
 
 func get_actions() -> Dictionary:
-	# Регистрируем кнопку только если инструмент реально присутствует в сборке
 	var rel := script_relative_path("AABBBake.gd")
 	if rel.is_empty() or not ResourceLoader.exists(rel):
 		return {}

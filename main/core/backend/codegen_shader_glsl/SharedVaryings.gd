@@ -4,7 +4,7 @@
 @tool
 class_name SharedVaryings
 
-# Centralized shared varyings for the build session: fixed names, no UID.
+# Централизованные общие переменные для сеанса сборки - фиксированные имена, без UID
 
 var requested := {}
 var decl_lines: Array[String] = []

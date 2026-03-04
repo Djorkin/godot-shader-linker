@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2025 D.Jorkin
 # SPDX-License-Identifier: GPL-3.0-or-later
-
+@tool
 class_name ShaderSpec
 
 enum ShaderType { INT, FLOAT, BOOL, VEC3, VEC4, SAMPLER2D }

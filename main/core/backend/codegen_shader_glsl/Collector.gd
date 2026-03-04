@@ -1,31 +1,25 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
+@tool
 class_name Collector
 
 var GSL_logger: GslLogger = GslLogger.get_logger()
 
 var SV_inst: SharedVaryings = SharedVaryings.new()
-var GR_inst: GraphReflection = GraphReflection.new()
 var EF_inst: EvalFunction = EvalFunction.new()
 var IU_inst: InstanceUniforms = InstanceUniforms.new()
 
 var requested_vars: Array = []
-var registered_modules: Dictionary = {}
 
 
-func get_all_input_sockets() -> Array[InputSocket]:
+func get_all_input_sockets(modules: Array[BaseModule]) -> Array[InputSocket]:
 	var sockets: Array[InputSocket] = []
-	for module in registered_modules.values():
+	for module in modules:
 		sockets.append_array(module.get_input_sockets())
 	return sockets
 
-func register_module(module: BaseModule) -> void:
-	if not registered_modules.has(module.unique_id):
-		registered_modules[module.unique_id] = module
 
 func recompute_active_output_sockets(modules: Array) -> void:
 	var active_set: Dictionary = {}
-	for input_socket in get_all_input_sockets():
+	for input_socket in get_all_input_sockets(modules):
 		if input_socket.source != null:
 			active_set[input_socket.source] = true
 	for module in modules:
@@ -34,25 +28,30 @@ func recompute_active_output_sockets(modules: Array) -> void:
 			if active_set.has(socket):
 				module.active_output_sockets.append(socket.name)
 
-func configure(builder: ShaderBuilder, shader_type : String = "spatial") -> void:
+
+func configure(builder: ShaderBuilder, graph: ModuleGraph, shader_type : String = "spatial") -> void:
 	builder.shader_type(shader_type)
 
 	var modules: Array[BaseModule] = []
-	for v in registered_modules.values():
-		if v is BaseModule:
-			modules.append(v)
+	if graph != null:
+		for v in graph.modules:
+			if v is BaseModule:
+				modules.append(v)
 
 	recompute_active_output_sockets(modules)
 	IU_inst.apply(builder, modules)
 	configure_shared_varyings(builder, modules)
 	configure_includes(builder, modules)
 
-	var execution_order = GR_inst.get_execution_order(modules)
+	var execution_order: Array[BaseModule] = modules
+	if graph != null:
+		execution_order = graph.execution_order()
 	for module: BaseModule in execution_order:
 		apply_module(builder, module)
 
-	# Emit eval functions last, so all GEN functions they call are already defined
-	EF_inst.emit_all(builder, modules)
+	# Функции emit eval вызываются в последнюю очередь, поэтому все функции GEN, которые они вызывают, уже определены
+	EF_inst.emit_all(builder, graph)
+
 
 func configure_shared_varyings(builder: ShaderBuilder, modules: Array[BaseModule]) -> void:
 	requested_vars.clear()
@@ -62,7 +61,7 @@ func configure_shared_varyings(builder: ShaderBuilder, modules: Array[BaseModule
 			if typeof(arr) == TYPE_ARRAY and arr.size() > 0:
 				requested_vars.append_array(arr)
 
-	# Local deduplication of shared-variable keys
+	# Локальная дедупликация ключей для общих переменных
 	var unique: Dictionary = {}
 	for v in requested_vars:
 		unique[v] = true
@@ -86,15 +85,18 @@ func configure_includes(builder: ShaderBuilder, modules: Array[BaseModule]) -> v
 		for inc in module.get_include_files():
 			builder.add_include(inc)
 
+
 func apply_module(builder: ShaderBuilder, module: BaseModule) -> void:
 	add_module_defines(builder, module)
 	add_module_uniforms(builder, module)
 	add_module_code_blocks(builder, module)
 	add_module_render_modes(builder, module)
 
+
 func add_module_defines(builder: ShaderBuilder, module: BaseModule) -> void:
 	for define_name in module.get_compile_defines():
 		builder.add_define(define_name)
+
 
 func add_module_uniforms(builder: ShaderBuilder, module: BaseModule) -> void:
 	var inputs = module.get_uniform_definitions()
@@ -117,11 +119,13 @@ func add_module_uniforms(builder: ShaderBuilder, module: BaseModule) -> void:
 			input_def.get("hint_params", null)
 		)
 
+
 func add_module_code_blocks(builder: ShaderBuilder, module: BaseModule) -> void:
 	var code_blocks = module.get_code_blocks()
 	for block_name in code_blocks:
 		var block = code_blocks[block_name]
 		builder.add_code(block["code"], block["stage"])
+
 
 func add_module_render_modes(builder: ShaderBuilder, module: BaseModule) -> void:
 	for mode in module.get_render_modes():

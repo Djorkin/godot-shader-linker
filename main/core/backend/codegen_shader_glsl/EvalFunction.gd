@@ -3,7 +3,7 @@ class_name EvalFunction
 extends RefCounted
 
 var logger: GslLogger = GslLogger.get_logger()
-var graph_reflection: GraphReflection = GraphReflection.new()
+
 
 func collect_requests(modules: Array[BaseModule]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -23,19 +23,31 @@ func collect_requests(modules: Array[BaseModule]) -> Array[Dictionary]:
 			out.append(item)
 	return out
 
-func emit_all(builder: ShaderBuilder, modules: Array[BaseModule]) -> void:
+
+func emit_all(builder: ShaderBuilder, graph: ModuleGraph) -> void:
+	if graph == null:
+		return
+	var modules: Array[BaseModule] = graph.modules
 	var requests := collect_requests(modules)
 	if requests.is_empty():
 		return
 
-	# Ensure EvalCtx struct exists (shared include)
-	# builder.add_include(BaseModule.inc("EVAL_CTX"))
+# TODO: Пересмотреть подход к добавлению includes
+	var inc := ""
+	for module in modules:
+		if module != null:
+			inc = module.inc("EVAL_CTX")
+			if inc != "":
+				break
+	if inc != "":
+		builder.add_include(inc)
 
 	# Emit eval functions last, so all GEN functions they call are already defined
 	for request in requests:
-		emit_one(builder, modules, request)
+		emit_one(builder, graph, request)
 
-func emit_one(builder: ShaderBuilder, modules: Array[BaseModule], request: Dictionary) -> void:
+
+func emit_one(builder: ShaderBuilder, graph: ModuleGraph, request: Dictionary) -> void:
 	var module: BaseModule = request.get("module", null)
 	if module == null:
 		return
@@ -55,9 +67,10 @@ func emit_one(builder: ShaderBuilder, modules: Array[BaseModule], request: Dicti
 	var srcs := detect_eval_sources(module, idx)
 	apply_eval_meta(module, srcs)
 
-	var code := build_eval_function_code(modules, module, idx, fn_name, srcs)
+	var code := build_eval_function_code(graph, module, idx, fn_name, srcs)
 	if code != "":
 		builder.add_code(code, "functions")
+
 
 func apply_eval_meta(module: BaseModule, srcs: Dictionary) -> void:
 	if srcs.get("generated", "") != "":
@@ -69,7 +82,8 @@ func apply_eval_meta(module: BaseModule, srcs: Dictionary) -> void:
 	if srcs.get("screen_uv", "") != "":
 		module.set_meta("eval_src_screen_uv", srcs["screen_uv"])
 
-func build_eval_function_code(all_modules: Array[BaseModule], target_module: BaseModule, input_idx: int, fn_name: String, srcs: Dictionary) -> String:
+
+func build_eval_function_code(graph: ModuleGraph, target_module: BaseModule, input_idx: int, fn_name: String, srcs: Dictionary) -> String:
 	# Collect upstream modules subgraph from input source
 	var src_socket = target_module.get_input_sockets()[input_idx].source
 	if src_socket == null:
@@ -78,10 +92,6 @@ func build_eval_function_code(all_modules: Array[BaseModule], target_module: Bas
 	if root_mod == null:
 		return ""
 
-	# Use ModuleGraph as the single source of truth for upstream ordering.
-	# This relies on dependency edges created by Linker when sockets are connected.
-	var graph := ModuleGraph.new()
-	graph.modules = all_modules
 	var ordered: Array[BaseModule] = graph.upstream_modules(root_mod, true)
 
 	# Concatenate fragment code of the subgraph
@@ -128,6 +138,7 @@ func build_eval_function_code(all_modules: Array[BaseModule], target_module: Bas
 	}).strip_edges()
 	return func_code
 
+
 func replace_identifiers(code: String, repl: Dictionary) -> String:
 	var out := code
 	for key in repl.keys():
@@ -139,6 +150,7 @@ func replace_identifiers(code: String, repl: Dictionary) -> String:
 		else:
 			out = out.replace(String(key), String(repl[key]))
 	return out
+
 
 func detect_eval_sources(target_module: BaseModule, input_idx: int) -> Dictionary:
 	var result := {
@@ -153,6 +165,7 @@ func detect_eval_sources(target_module: BaseModule, input_idx: int) -> Dictionar
 	var visited_mods := {}
 	detect_sources_from_output(src, result, visited_mods)
 	return result
+
 
 func detect_sources_from_output(out_socket, result: Dictionary, visited_mods: Dictionary) -> void:
 	if out_socket == null:

@@ -4,16 +4,11 @@ extends RefCounted
 
 var logger: GslLogger = GslLogger.get_logger()
 
-# Node id from input data -> module instance
 var modules_by_node_id: Dictionary = {}
 var node_id_by_module: Dictionary = {}
-var modules_by_unique_id: Dictionary = {}
-var modules: Array[BaseModule] = [] # All modules created for this graph (deduped)
-var links: Array[Dictionary] = []
-var uniform_resource_paths: Dictionary = {}
-var cached_signature: int = 0
-var cached_dep_graph: GraphData = null
 
+var modules: Array[BaseModule] = []
+var links: Array[Dictionary] = []
 
 
 func add_module(node_id: String, module: BaseModule) -> void:
@@ -21,13 +16,13 @@ func add_module(node_id: String, module: BaseModule) -> void:
 		return
 	modules_by_node_id[node_id] = module
 	node_id_by_module[module] = node_id
-	modules_by_unique_id[String(module.unique_id)] = module
 	if not modules.has(module):
 		modules.append(module)
-	_cached_invalidate()
+
 
 func get_module(node_id: String) -> BaseModule:
 	return modules_by_node_id.get(node_id, null)
+
 
 func set_links(new_links: Array) -> void:
 	links.clear()
@@ -44,48 +39,9 @@ func set_links(new_links: Array) -> void:
 				"to_node": parts[2],
 				"to_socket": int(parts[3]),
 			})
-	_cached_invalidate()
 
-func _cached_invalidate() -> void:
-	cached_signature = 0
-	cached_dep_graph = null
-
-func compute_signature() -> int:
-	# signature based on unique ids and their dependency ids
-	var ids: Array[String] = []
-	var deps_map: Dictionary = {}
-
-	for module in modules:
-		if module == null:
-			continue
-		var id := String(module.unique_id)
-		if id == "":
-			continue
-		ids.append(id)
-
-		var dep_ids: Array[String] = []
-		var deps: Array[BaseModule] = module.get_dependency()
-		for dep in deps:
-			if dep == null:
-				continue
-			var did := String(dep.unique_id)
-			if did != "":
-				dep_ids.append(did)
-		dep_ids.sort()
-		deps_map[id] = dep_ids
-
-	ids.sort()
-	var parts: Array[String] = []
-	for id in ids:
-		var dep_ids: Array = deps_map.get(id, [])
-		parts.append(id + "->" + ",".join(dep_ids))
-	return "|".join(parts).hash()
 
 func dependency_graph() -> GraphData:
-	var sig := compute_signature()
-	if cached_dep_graph != null and cached_signature == sig:
-		return cached_dep_graph
-
 	var data := GraphData.new()
 	for module in modules:
 		if module == null:
@@ -102,23 +58,26 @@ func dependency_graph() -> GraphData:
 		data.outgoing[id] = []
 		data.incoming[id] = []
 
-	for module in modules:
-		if module == null:
+	for edge in links:
+		if typeof(edge) != TYPE_DICTIONARY:
 			continue
-		var to_id := String(module.unique_id)
-		if to_id == "" or not data.nodes_by_id.has(to_id):
+		var from_node := String(edge.get("from_node", ""))
+		var to_node := String(edge.get("to_node", ""))
+		if from_node == "" or to_node == "":
 			continue
-		for dep in module.get_dependency():
-			if dep == null:
-				continue
-			var from_id := String(dep.unique_id)
-			if from_id == "" or not data.nodes_by_id.has(from_id):
-				continue
-			data.add_edge(from_id, to_id, {"type": "dependency"})
-
-	cached_signature = sig
-	cached_dep_graph = data
+		var from_module: BaseModule = modules_by_node_id.get(from_node, null)
+		var to_module: BaseModule = modules_by_node_id.get(to_node, null)
+		if from_module == null or to_module == null:
+			continue
+		var from_id := String(from_module.unique_id)
+		var to_id := String(to_module.unique_id)
+		if from_id == "" or to_id == "":
+			continue
+		if not data.nodes_by_id.has(from_id) or not data.nodes_by_id.has(to_id):
+			continue
+		data.add_edge(from_id, to_id, {"type": "link"})
 	return data
+
 
 func execution_order() -> Array[BaseModule]:
 	var graph := dependency_graph()
@@ -131,6 +90,7 @@ func execution_order() -> Array[BaseModule]:
 		if module != null:
 			out.append(module)
 	return out
+
 
 func upstream_modules(root: BaseModule, include_root: bool = true) -> Array[BaseModule]:
 	if root == null:
@@ -146,6 +106,7 @@ func upstream_modules(root: BaseModule, include_root: bool = true) -> Array[Base
 		if module != null:
 			out.append(module)
 	return out
+
 
 func upstream_subgraph(root: BaseModule, include_root: bool = true) -> ModuleGraph:
 	var result := ModuleGraph.new()
@@ -167,5 +128,3 @@ func upstream_subgraph(root: BaseModule, include_root: bool = true) -> ModuleGra
 			filtered_links.append(edge)
 	result.set_links(filtered_links)
 	return result
-
-

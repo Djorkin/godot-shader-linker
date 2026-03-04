@@ -8,14 +8,17 @@ var edges: Array[Dictionary] = []
 var outgoing: Dictionary = {}
 var incoming: Dictionary = {}
 
+
 func get_node(id: String):
 	return nodes_by_id.get(id, null)
+
 
 func get_node_label(id: String) -> String:
 	var module: BaseModule = get_node(id)
 	if module == null:
 		return id
 	return "%s [%s]" % [String(module.module_name), id]
+
 
 func get_outgoing_ids(id: String) -> Array[String]:
 	var raw = outgoing.get(id, [])
@@ -24,12 +27,14 @@ func get_outgoing_ids(id: String) -> Array[String]:
 		result.append(String(v))
 	return result
 
+
 func get_incoming_ids(id: String) -> Array[String]:
 	var raw = incoming.get(id, [])
 	var result: Array[String] = []
 	for v in raw:
 		result.append(String(v))
 	return result
+
 
 func find_cycles() -> Array:
 	var state: Dictionary = {}
@@ -41,8 +46,10 @@ func find_cycles() -> Array:
 			dfs_cycle(id, state, stack, stack_pos, cycles)
 	return cycles
 
+
 func has_cycle() -> bool:
 	return not find_cycles().is_empty()
+
 
 func get_in_connection_counts() -> Dictionary:
 	var counts: Dictionary = {}
@@ -50,11 +57,13 @@ func get_in_connection_counts() -> Dictionary:
 		counts[id] = int(get_incoming_ids(id).size())
 	return counts
 
+
 func get_out_connection_counts() -> Dictionary:
 	var counts: Dictionary = {}
 	for id in node_ids:
 		counts[id] = int(get_outgoing_ids(id).size())
 	return counts
+
 
 func topo_sort() -> Array[String]:
 	var indeg: Dictionary = {}
@@ -74,6 +83,7 @@ func topo_sort() -> Array[String]:
 				queue.append(to_id)
 	return order
 
+
 func get_unordered_ids() -> Array[String]:
 	var order = topo_sort()
 	var seen: Dictionary = {}
@@ -84,6 +94,7 @@ func get_unordered_ids() -> Array[String]:
 		if not seen.has(id):
 			missing.append(id)
 	return missing
+
 
 func get_upstream_ids(root_id: String, include_root: bool = true) -> Array[String]:
 	var visited: Dictionary = {}
@@ -102,6 +113,7 @@ func get_upstream_ids(root_id: String, include_root: bool = true) -> Array[Strin
 			result.append(String(id))
 	return result
 
+
 func get_downstream_ids(root_id: String, include_root: bool = true) -> Array[String]:
 	var visited: Dictionary = {}
 	var queue: Array[String] = []
@@ -118,6 +130,7 @@ func get_downstream_ids(root_id: String, include_root: bool = true) -> Array[Str
 		if include_root or id != root_id:
 			result.append(String(id))
 	return result
+
 
 func make_subgraph(ids: Array[String]) -> GraphData:
 	var keep: Dictionary = {}
@@ -140,6 +153,7 @@ func make_subgraph(ids: Array[String]) -> GraphData:
 			graph.add_edge(from_id, to_id, edge.get("meta", {}))
 
 	return graph
+
 
 func find_path_ids(from_id: String, to_id: String) -> Array[String]:
 	if from_id == to_id:
@@ -172,6 +186,7 @@ func find_path_ids(from_id: String, to_id: String) -> Array[String]:
 	path.reverse()
 	return path
 
+
 func dfs_cycle(id: String, state: Dictionary, stack: Array[String], stack_pos: Dictionary, cycles: Array) -> void:
 	state[id] = 1
 	stack_pos[id] = stack.size()
@@ -191,6 +206,7 @@ func dfs_cycle(id: String, state: Dictionary, stack: Array[String], stack_pos: D
 	stack_pos.erase(id)
 	state[id] = 2
 
+
 func add_edge(from_id: String, to_id: String, meta: Dictionary = {}) -> void:
 	var out_arr: Array[String] = get_outgoing_ids(from_id)
 	var in_arr: Array[String] = get_incoming_ids(to_id)
@@ -208,18 +224,3 @@ func add_edge(from_id: String, to_id: String, meta: Dictionary = {}) -> void:
 		"to": to_id,
 		"meta": meta,
 	})
-
-func connection_lines(max_lines: int = 200) -> Array[String]:
-	var lines: Array[String] = []
-	var count := 0
-	for edge in edges:
-		if count >= max_lines:
-			lines.append("... (%d more edges)" % [edges.size() - max_lines])
-			break
-		var from_id := String(edge.get("from", ""))
-		var to_id := String(edge.get("to", ""))
-		var meta: Dictionary = edge.get("meta", {})
-		var typ := String(meta.get("type", ""))
-		lines.append("%s -> %s (%s)" % [get_node_label(from_id), get_node_label(to_id), typ])
-		count += 1
-	return lines

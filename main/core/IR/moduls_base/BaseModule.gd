@@ -2,13 +2,10 @@
 class_name BaseModule
 extends Resource
 
-
-@export_category("Module Settings")
-@export var module_name: String = "Unnamed"
+var module_name: String = "Unnamed"
 var registry : LibraryRegistry
 
 var unique_id: String
-var dependencies: Array[BaseModule] = []
 var input_sockets: Array[InputSocket] = []
 var output_sockets: Array[OutputSocket] = []
 var active_output_sockets: Array[String] = []
@@ -34,9 +31,6 @@ func get_uniform_definitions() -> Dictionary:
 
 func get_include_files() -> Array[String]:
 	return []
-
-func get_dependency() -> Array[BaseModule]:
-	return dependencies
 
 func get_code_blocks() -> Dictionary:
 	return {}
@@ -80,10 +74,6 @@ func get_uniform_override(name: String):
 
 func set_uniform_override(name: String, value) -> void:
 	uniform_overrides[name] = value
-
-func add_dependency(module: BaseModule) -> void:
-	if not module in dependencies:
-		dependencies.append(module)
 
 func get_required_shared_varyings() -> Array[int]:
 	return []

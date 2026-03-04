@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2025 D.Jorkin
 # SPDX-License-Identifier: GPL-3.0-or-later
+@tool
 class_name ShaderBuilder
 
 var _shader_type: String
@@ -17,8 +18,10 @@ var defines := {}
 var uniform_resources := {}
 var uniform_object_resources := {}
 
+
 func shader_type(type: String) -> void:
 	_shader_type = type
+
 
 func add_render_mode(mode: String) -> void:
 	if not mode:
@@ -29,6 +32,7 @@ func add_render_mode(mode: String) -> void:
 		return
 	render_modes[key] = mode.strip_edges()
 
+
 func add_define(name: String) -> void:
 	if not name:
 		return
@@ -38,6 +42,7 @@ func add_define(name: String) -> void:
 		return
 	defines[key] = "#define %s" % key
 
+
 func add_include(path: String) -> void:
 	var abs_path = ProjectSettings.globalize_path(path).to_lower()
 	if added_includes.has(abs_path):
@@ -45,8 +50,10 @@ func add_include(path: String) -> void:
 	added_includes[abs_path] = true
 	include_blocks.append('#include "%s"' % path)
 
+
 func normalize_braces(s: String) -> String:
 	return String(s).replace("{{", "{").replace("}}", "}")
+
 
 func add_uniform(type: String, name: String, default_value = null, hint = null, hint_params = null) -> void:
 	if added_uniforms.has(name):
@@ -127,6 +134,7 @@ func build_shader() -> String:
 		parts.append(build_stage_code(ShaderSpec.Stage.FRAGMENT, fragment_blocks) + "\n")
 	
 	return "\n".join(parts)
+
 
 func build_stage_code(stage_enum: int, blocks: Array) -> String:
 	var code = []

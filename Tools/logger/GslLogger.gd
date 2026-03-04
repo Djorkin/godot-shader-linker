@@ -1,5 +1,6 @@
-extends RefCounted
+@tool
 class_name GslLogger
+extends RefCounted
 
 var debug_logging: bool = false
 

@@ -30,11 +30,10 @@ func build_ui():
 	var TM_inst = TransportModule.new()
 	Editor_inst.add_child(TM_inst)
 	# Подключаем UI модуля после того, как Editor_inst и TM_inst попадут в дерево
-	
-	
-	Editor_inst.attach_module(CoreModule.new(), "core")
-	Editor_inst.attach_module(ToolsModule.new(), "tools", Editor_inst.Slot.MAIN_VBOX_CONTAINER)
 	Editor_inst.attach_module(TM_inst, "transport", Editor_inst.Slot.MAIN_VBOX_CONTAINER)
+	Editor_inst.attach_module(ToolsModule.new(), "tools", Editor_inst.Slot.MAIN_VBOX_CONTAINER)
+	Editor_inst.attach_module(CoreModule.new(), "core")
+	
 
 
 func create_editor() -> void:

@@ -1,7 +1,9 @@
 # Godot Shader Linker (GSL)
 
-**GSL** is a tool for automatic import of Blender material node graphs into Godot.
-It converts **EEVEE** materials into Godot shaders in one click, preserving procedural logic **without baking textures**.
+**Godot Shader Linker** is a tool for importing material node graphs from external tools into Godot.
+
+It currently focuses on **Blender**, converting **EEVEE** materials into Godot shaders in one click while preserving procedural logic **without baking textures**.  
+The project is moving toward a modular architecture to support additional sources in the future.
 
 ## What it does (and why it exists)
 
@@ -24,12 +26,8 @@ Procedural textures are computed on the Godot GPU in real time (not baked), so y
 - Parameter animation via GDScript or `AnimationPlayer`.
 
 <p align="center">
-  <img src="https://github.com/Djorkin/godot-shader-linker/releases/download/v0.2.0/1.gif" alt="GSL demo 1" width="720"><br>
   <em>Linking a Blender material → Godot shader (GSL v0.2.0)</em>
-</p>
-
-<p align="center">
-  <img src="https://github.com/Djorkin/godot-shader-linker/releases/download/v0.2.0/2.gif" alt="GSL demo 2" width="720">
+  <img src="https://github.com/Djorkin/godot-shader-linker/releases/download/v0.2.0/1.gif" alt="GSL demo 1" width="720"><br>
 </p>
 
 <p align="center">
@@ -50,7 +48,7 @@ Procedural textures are computed on the Godot GPU in real time (not baked), so y
 
 #### Method 2 — Scripts Directories (convenient for development)
 1. Blender → **Edit → Preferences → File Paths → Scripts Directories → Add**  
-2. Point it to `.../addons/godot_shader_linker_(gsl)/Blender` (or directly to `.../Blender/addons`, where `gls_blender_exp` lives).  
+2. Point it to `.../addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/Blender_side` (or directly to `.../Blender/addons`, where `gls_blender_exp` lives).  
 3. Restart Blender and enable **GSL Exporter** (`Add-ons`).  
 4. Switch to Godot — the **Shader Linker** panel will show `Status: Connected to Blender`.
 
@@ -105,7 +103,7 @@ Procedural textures are computed on the Godot GPU in real time (not baked), so y
 ## Visual Match Recommendations (with Blender)
 - Match the camera perspective in Godot and Blender.  
 - Add a `WorldEnvironment`, load the same HDRI (`Sky`) and rotate it by 90°.  
-- In the **Tonemap** tab choose **AgX**.  
+
 
 ## License
 The project is distributed under the **GPL-3.0-or-later** license.
@@ -136,6 +134,6 @@ Links to specific references and formulas are also duplicated in the headers of 
 
 ## Links
 
-- Blender add‑on: (https://github.com/Djorkin/godot-shader-linker/releases/tag/v0.3.0)
+- Blender add-on: [v0.3.0](https://github.com/Djorkin/godot-shader-linker/releases/tag/v0.3.0)
 
 

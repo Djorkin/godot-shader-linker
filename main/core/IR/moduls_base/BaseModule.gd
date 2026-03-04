@@ -1,0 +1,96 @@
+@tool
+class_name BaseModule
+extends Resource
+
+var module_name: String = "Unnamed"
+var registry : LibraryRegistry
+
+var unique_id: String
+var input_sockets: Array[InputSocket] = []
+var output_sockets: Array[OutputSocket] = []
+var active_output_sockets: Array[String] = []
+var uniform_overrides: Dictionary = {}
+
+
+func _init() -> void:
+	unique_id = generate_uuid()
+
+func set_registry(reg: LibraryRegistry) -> void:
+	registry = reg
+
+func inc(key: String) -> String:
+	if registry == null:
+		return ""
+	return registry.get_include(key)
+
+func get_active_output_sockets() -> Array[String]:
+	return active_output_sockets.duplicate()
+
+func get_uniform_definitions() -> Dictionary:
+	return {}
+
+func get_include_files() -> Array[String]:
+	return []
+
+func get_code_blocks() -> Dictionary:
+	return {}
+
+func get_input_sockets() -> Array[InputSocket]:
+	return input_sockets
+
+func get_output_sockets() -> Array[OutputSocket]:
+	return output_sockets
+
+func get_render_modes() -> Array[String]:
+	return []
+
+func get_compile_defines() -> Array[String]:
+	var arr: Array[String] = []
+	return arr
+
+func get_output_vars() -> Dictionary:
+	var outputs = {}
+	for socket in get_output_sockets():
+		outputs[socket.name] = "output_%s_%s" % [unique_id.replace("-", "_"), socket.name.to_lower()]
+	return outputs
+
+
+func get_input_args() -> Array:
+	var args = []
+	for socket in get_input_sockets():
+		var expr: String
+		if socket.source:
+			var source_vars = socket.source.parent_module.get_output_vars()
+			var from_type = socket.source.type_name()
+			var to_type = socket.type_name()
+			expr = SocketCompatibility.convert(source_vars[socket.source.name], from_type, to_type)
+		else:
+			expr = get_prefixed_name(socket.name.to_lower().replace(" ", "_"))
+		args.append(expr)
+	return args
+
+func get_uniform_override(name: String):
+	return uniform_overrides.get(name, null)
+
+func set_uniform_override(name: String, value) -> void:
+	uniform_overrides[name] = value
+
+func get_required_shared_varyings() -> Array[int]:
+	return []
+
+func get_prefixed_name(param: String) -> String:
+	return "u_%s_%s" % [unique_id.replace("-", "_"), param]
+
+func get_required_instance_uniforms() -> Array[int]:
+	return []
+
+func get_eval_requests() -> Array[Dictionary]:
+	return []
+
+func generate_code_block(stage: String, template: String, args: Dictionary) -> String:
+	return template.format(args).strip_edges()
+
+func generate_uuid() -> String:
+	var rng = RandomNumberGenerator.new()
+	rng.randomize()
+	return "%08x" % rng.randi()

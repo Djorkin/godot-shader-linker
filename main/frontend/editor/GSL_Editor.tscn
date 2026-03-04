@@ -1,0 +1,78 @@
+[gd_scene format=3 uid="uid://bjieaxn8bvlix"]
+
+[ext_resource type="Script" uid="uid://dlatdtdc05fhb" path="res://addons/godot_shader_linker_(gsl)/main/frontend/UI/GSL_Editor.gd" id="1_r7l4l"]
+[ext_resource type="Script" uid="uid://dc7nh0ygam2l4" path="res://addons/godot_shader_linker_(gsl)/main/frontend/action_buttons/button_vbox_slot.gd" id="3_0jide"]
+[ext_resource type="Script" uid="uid://dby2aeir6k6ld" path="res://addons/godot_shader_linker_(gsl)/main/frontend/settings/settings_slot.gd" id="6_vn1yy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gxkhg"]
+content_margin_top = 15.0
+bg_color = Color(0.0402471, 0.048440956, 0.059361808, 0.5529412)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Control" type="Control" unique_id=1079725093]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_r7l4l")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1538144467]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TabBar" type="TabContainer" parent="VBoxContainer" unique_id=53380403]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="MainTab" type="HBoxContainer" parent="VBoxContainer/TabBar" unique_id=1163416320]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+metadata/_tab_index = 0
+
+[node name="Button_Panel" type="PanelContainer" parent="VBoxContainer/TabBar/MainTab" unique_id=1829142217]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gxkhg")
+
+[node name="Button_Vbox_Slot" type="VBoxContainer" parent="VBoxContainer/TabBar/MainTab/Button_Panel" unique_id=1717653310]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+script = ExtResource("3_0jide")
+metadata/_edit_use_anchors_ = true
+
+[node name="MainVboxContainer" type="VBoxContainer" parent="VBoxContainer/TabBar/MainTab" unique_id=218693197]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Settings" type="MarginContainer" parent="VBoxContainer/TabBar" unique_id=736715415]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+metadata/_tab_index = 1
+
+[node name="Settings_Slot" type="GridContainer" parent="VBoxContainer/TabBar/Settings" unique_id=405400334]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+script = ExtResource("6_vn1yy")

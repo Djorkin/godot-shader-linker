@@ -10,40 +10,40 @@ func _init() -> void:
 	module_name = "Principled BSDF"
 	
 	input_sockets = [
-		InputSocket.new("Base_Color", InputSocket.SocketType.VEC4, Vector4(0.8, 0.8, 0.8, 1.0)), # 0
-		InputSocket.new("Metallic", InputSocket.SocketType.FLOAT, 0.0), # 1
-		InputSocket.new("Roughness", InputSocket.SocketType.FLOAT, 0.5), # 2
-		InputSocket.new("IOR", InputSocket.SocketType.FLOAT, 1.45), # 3
-		InputSocket.new("Alpha", InputSocket.SocketType.FLOAT, 1.0), # 4
-		InputSocket.new("Normal", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)), # 5
-		InputSocket.new("Weight", InputSocket.SocketType.FLOAT, 1.0), # 6
-		InputSocket.new("Diffuse_Roughness", InputSocket.SocketType.FLOAT, 0.0), # 7
-		InputSocket.new("Subsurface_Weight", InputSocket.SocketType.FLOAT, 0.0), # 8
-		InputSocket.new("Subsurface_Radius", InputSocket.SocketType.VEC3, Vector3(1.0, 0.2, 0.1)), # 9
-		InputSocket.new("Subsurface_Scale", InputSocket.SocketType.FLOAT, 0.05), # 10
-		InputSocket.new("Subsurface_IOR", InputSocket.SocketType.FLOAT, 1.4), # 11
-		InputSocket.new("Subsurface_Anisotropy", InputSocket.SocketType.FLOAT, 0.0), # 12
-		InputSocket.new("Specular_IOR_Level", InputSocket.SocketType.FLOAT, 0.5), # 13
-		InputSocket.new("Specular_Tint", InputSocket.SocketType.VEC4, Vector4(1.0, 1.0, 1.0, 1.0)), # 14
-		InputSocket.new("Anisotropic", InputSocket.SocketType.FLOAT, 0.0), # 15
-		InputSocket.new("Anisotropic_Rotation", InputSocket.SocketType.FLOAT, 0.0), # 16
-		InputSocket.new("Tangent", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)), # 17
-		InputSocket.new("Transmission_Weight", InputSocket.SocketType.FLOAT, 0.0), # 18
-		InputSocket.new("Coat_Weight", InputSocket.SocketType.FLOAT, 0.0), # 19
-		InputSocket.new("Coat_Roughness", InputSocket.SocketType.FLOAT, 0.0), # 20
-		InputSocket.new("Coat_IOR", InputSocket.SocketType.FLOAT, 1.45), # 21
-		InputSocket.new("Coat_Tint", InputSocket.SocketType.VEC4, Vector4(1.0, 1.0, 1.0, 1.0)), # 22
-		InputSocket.new("Coat_Normal", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)), # 23
-		InputSocket.new("Sheen_Weight", InputSocket.SocketType.FLOAT, 0.0), # 24
-		InputSocket.new("Sheen_Roughness", InputSocket.SocketType.FLOAT, 0.0), # 25
-		InputSocket.new("Sheen_Tint", InputSocket.SocketType.VEC4, Vector4(1.0, 1.0, 1.0, 1.0)), # 26
-		InputSocket.new("Emission", InputSocket.SocketType.VEC4, Vector4(0.0, 0.0, 0.0, 1.0)), # 27
-		InputSocket.new("Emission_Strength", InputSocket.SocketType.FLOAT, 0.0), # 28
-		InputSocket.new("Thin_Film_Thickness", InputSocket.SocketType.FLOAT, 0.0), # 29
-		InputSocket.new("Thin_Film_IOR", InputSocket.SocketType.FLOAT, 1.33), # 30
+		InputSocket.new("Base_Color", SocketCompatibility.SocketType.VEC4, Vector4(0.8, 0.8, 0.8, 1.0)), # 0
+		InputSocket.new("Metallic", SocketCompatibility.SocketType.FLOAT, 0.0), # 1
+		InputSocket.new("Roughness", SocketCompatibility.SocketType.FLOAT, 0.5), # 2
+		InputSocket.new("IOR", SocketCompatibility.SocketType.FLOAT, 1.45), # 3
+		InputSocket.new("Alpha", SocketCompatibility.SocketType.FLOAT, 1.0), # 4
+		InputSocket.new("Normal", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)), # 5
+		InputSocket.new("Weight", SocketCompatibility.SocketType.FLOAT, 1.0), # 6
+		InputSocket.new("Diffuse_Roughness", SocketCompatibility.SocketType.FLOAT, 0.0), # 7
+		InputSocket.new("Subsurface_Weight", SocketCompatibility.SocketType.FLOAT, 0.0), # 8
+		InputSocket.new("Subsurface_Radius", SocketCompatibility.SocketType.VEC3, Vector3(1.0, 0.2, 0.1)), # 9
+		InputSocket.new("Subsurface_Scale", SocketCompatibility.SocketType.FLOAT, 0.05), # 10
+		InputSocket.new("Subsurface_IOR", SocketCompatibility.SocketType.FLOAT, 1.4), # 11
+		InputSocket.new("Subsurface_Anisotropy", SocketCompatibility.SocketType.FLOAT, 0.0), # 12
+		InputSocket.new("Specular_IOR_Level", SocketCompatibility.SocketType.FLOAT, 0.5), # 13
+		InputSocket.new("Specular_Tint", SocketCompatibility.SocketType.VEC4, Vector4(1.0, 1.0, 1.0, 1.0)), # 14
+		InputSocket.new("Anisotropic", SocketCompatibility.SocketType.FLOAT, 0.0), # 15
+		InputSocket.new("Anisotropic_Rotation", SocketCompatibility.SocketType.FLOAT, 0.0), # 16
+		InputSocket.new("Tangent", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)), # 17
+		InputSocket.new("Transmission_Weight", SocketCompatibility.SocketType.FLOAT, 0.0), # 18
+		InputSocket.new("Coat_Weight", SocketCompatibility.SocketType.FLOAT, 0.0), # 19
+		InputSocket.new("Coat_Roughness", SocketCompatibility.SocketType.FLOAT, 0.0), # 20
+		InputSocket.new("Coat_IOR", SocketCompatibility.SocketType.FLOAT, 1.45), # 21
+		InputSocket.new("Coat_Tint", SocketCompatibility.SocketType.VEC4, Vector4(1.0, 1.0, 1.0, 1.0)), # 22
+		InputSocket.new("Coat_Normal", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)), # 23
+		InputSocket.new("Sheen_Weight", SocketCompatibility.SocketType.FLOAT, 0.0), # 24
+		InputSocket.new("Sheen_Roughness", SocketCompatibility.SocketType.FLOAT, 0.0), # 25
+		InputSocket.new("Sheen_Tint", SocketCompatibility.SocketType.VEC4, Vector4(1.0, 1.0, 1.0, 1.0)), # 26
+		InputSocket.new("Emission", SocketCompatibility.SocketType.VEC4, Vector4(0.0, 0.0, 0.0, 1.0)), # 27
+		InputSocket.new("Emission_Strength", SocketCompatibility.SocketType.FLOAT, 0.0), # 28
+		InputSocket.new("Thin_Film_Thickness", SocketCompatibility.SocketType.FLOAT, 0.0), # 29
+		InputSocket.new("Thin_Film_IOR", SocketCompatibility.SocketType.FLOAT, 1.33), # 30
 	]
 	output_sockets = [
-		OutputSocket.new("BSDF", OutputSocket.SocketType.SHADER)
+		OutputSocket.new("BSDF", SocketCompatibility.SocketType.SHADER)
 	]
 	
 	for socket in output_sockets:

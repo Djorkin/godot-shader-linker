@@ -11,12 +11,12 @@ func _init() -> void:
 	super._init()
 	module_name = "White Noise"
 	input_sockets = [
-		InputSocket.new("Vector", InputSocket.SocketType.VEC3, Vector3.ZERO),
-		InputSocket.new("W", InputSocket.SocketType.FLOAT, 0.0),
+		InputSocket.new("Vector", SocketCompatibility.SocketType.VEC3, Vector3.ZERO),
+		InputSocket.new("W", SocketCompatibility.SocketType.FLOAT, 0.0),
 	]
 	output_sockets = [
-		OutputSocket.new("Value", OutputSocket.SocketType.FLOAT),
-		OutputSocket.new("Color", OutputSocket.SocketType.VEC4),
+		OutputSocket.new("Value", SocketCompatibility.SocketType.FLOAT),
+		OutputSocket.new("Color", SocketCompatibility.SocketType.VEC4),
 	]
 	for s in output_sockets:
 		s.set_parent_module(self)

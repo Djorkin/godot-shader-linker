@@ -10,7 +10,7 @@ func _init() -> void:
 	module_name = "Material Output"
 	
 	input_sockets = [
-		InputSocket.new("Surface", InputSocket.SocketType.SHADER)
+		InputSocket.new("Surface", SocketCompatibility.SocketType.SHADER)
 	]
 
 func get_include_files() -> Array[String]:
@@ -19,7 +19,7 @@ func get_include_files() -> Array[String]:
 func get_uniform_definitions() -> Dictionary:
 	var uniforms = {}
 	for socket in get_input_sockets():
-		if socket.type == InputSocket.SocketType.SHADER:
+		if socket.type == SocketCompatibility.SocketType.SHADER:
 			continue
 		if not socket.source:
 			uniforms[socket.name.to_lower()] = socket.to_uniform()

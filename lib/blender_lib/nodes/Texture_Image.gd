@@ -23,12 +23,12 @@ func _init() -> void:
 	module_name = "Texture Image"
 
 	input_sockets = [
-		InputSocket.new("Vector", InputSocket.SocketType.VEC3, Vector3.ZERO)
+		InputSocket.new("Vector", SocketCompatibility.SocketType.VEC3, Vector3.ZERO)
 	]
 
 	output_sockets = [
-		OutputSocket.new("Color", OutputSocket.SocketType.VEC4),
-		OutputSocket.new("Alpha", OutputSocket.SocketType.FLOAT)
+		OutputSocket.new("Color", SocketCompatibility.SocketType.VEC4),
+		OutputSocket.new("Alpha", SocketCompatibility.SocketType.FLOAT)
 	]
 
 	for socket in output_sockets:

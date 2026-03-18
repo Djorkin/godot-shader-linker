@@ -3,7 +3,7 @@
 
 @tool
 class_name ColorRampModule
-extends BaseModule
+extends NodeShading
 
 enum Mode { CONST, LINEAR }
 
@@ -13,19 +13,19 @@ enum Mode { CONST, LINEAR }
 
 func _init() -> void:
 	super._init()
-	module_name = "Color Ramp"
+	node_name = "Color Ramp"
 	configure_input_sockets()
 	configure_output_sockets()
 
 func configure_input_sockets() -> void:
 	input_sockets = [
-		InputSocket.new("Fac", InputSocket.SocketType.FLOAT, 0.5),
+		InputSocket.new("Fac", SocketCompatibility.SocketType.FLOAT, 0.5),
 	]
 
 func configure_output_sockets() -> void:
 	output_sockets = [
-		OutputSocket.new("Color", OutputSocket.SocketType.VEC4),
-		OutputSocket.new("Alpha", OutputSocket.SocketType.FLOAT),
+		OutputSocket.new("Color", SocketCompatibility.SocketType.VEC4),
+		OutputSocket.new("Alpha", SocketCompatibility.SocketType.FLOAT),
 	]
 	for socket in output_sockets:
 		socket.set_parent_module(self)
@@ -80,7 +80,7 @@ func get_code_blocks() -> Dictionary:
 	}}
 	"""
 	var funcs_code := generate_code_block("functions", tmpl_funcs, {
-		"module": module_name,
+		"module": node_name,
 		"uid": uid,
 		"call": call_line,
 	})
@@ -93,7 +93,7 @@ func get_code_blocks() -> Dictionary:
 	float {out_a} = alpha_ramp_{uid}({fac});
 	"""
 	var frag_code := generate_code_block("fragment", tmpl_frag, {
-		"module": module_name,
+		"module": node_name,
 		"uid": uid,
 		"out_col": out_col,
 		"out_a": out_a,

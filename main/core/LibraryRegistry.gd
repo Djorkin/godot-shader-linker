@@ -57,6 +57,7 @@ func register_lib_init(init_path: String) -> void:
 	if init_script.has_method("register"):
 		init_script.call("register", self)
 
+
 func register_type(type_name: String, cls: Variant) -> void:
 	var key := type_name.strip_edges()
 
@@ -88,22 +89,6 @@ func register_node(lib_id: String, node_id: String, cls: Variant, legacy_type_na
 	# Register legacy type names for backward compatibility (TODO: Remove this when all legacy nodes are updated)
 	for legacy in legacy_type_names:
 		register_type(String(legacy), cls)
-
-
-func has_node(lib_id: String, node_id: String) -> bool:
-	return nodes_by_ref.has(node_ref_key(lib_id, node_id))
-
-
-func create_node(lib_id: String, node_id: String) -> BaseModule:
-	var key := node_ref_key(lib_id, node_id)
-	var cls: Variant = nodes_by_ref.get(key, null)
-
-	if cls == null:
-		logger.log_error("LibraryRegistry: node not found: %s" % key)
-		return null
-	
-	var module: BaseModule = cls.new()
-	return module
 
 
 func register_include(lib_id: String, include_key: String, path: String) -> void:
@@ -141,15 +126,18 @@ func get_include(include_key: String) -> String:
 	var key := include_key.strip_edges()
 	return String(includes_by_key.get(key, ""))
 
-func has_type(type_name: String) -> bool:
-	return factories_by_type.has(type_name)
 
-func create(type_name: String) -> BaseModule:
-	var cls: Variant = factories_by_type.get(type_name, null)
+func has_node(lib_id: String, node_id: String) -> bool:
+	return nodes_by_ref.has(node_ref_key(lib_id, node_id))
+
+
+func create_node(lib_id: String, node_id: String) -> BaseNode:
+	var key := node_ref_key(lib_id, node_id)
+	var cls: Variant = nodes_by_ref.get(key, null)
 
 	if cls == null:
-		logger.log_error("LibraryRegistry: type not found: %s" % type_name)
+		logger.log_error("LibraryRegistry: node not found: %s" % key)
 		return null
 	
-	var module: BaseModule = cls.new()
-	return module
+	var node: BaseNode = cls.new()
+	return node

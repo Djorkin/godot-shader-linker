@@ -107,8 +107,8 @@ func _init() -> void:
 
 func configure_input_sockets() -> void:
 	input_sockets = [
-		InputSocket.new("A", InputSocket.SocketType.FLOAT, 0.0),
-		InputSocket.new("B", InputSocket.SocketType.FLOAT, 0.0),
+		InputSocket.new("A", SocketCompatibility.SocketType.FLOAT, 0.0),
+		InputSocket.new("B", SocketCompatibility.SocketType.FLOAT, 0.0),
 	]
 	var needs_c := false
 	var c_default := 0.0
@@ -123,19 +123,19 @@ func configure_input_sockets() -> void:
 			needs_c = true
 			c_default = 1.0
 			# Для WRAP зададим более подходящие дефолты для B(min) и C(max)
-			input_sockets[1] = InputSocket.new("B", InputSocket.SocketType.FLOAT, 0.0)
+			input_sockets[1] = InputSocket.new("B", SocketCompatibility.SocketType.FLOAT, 0.0)
 		Operation.SMOOTH_MINIMUM, Operation.SMOOTH_MAXIMUM:
 			needs_c = true
 			c_default = 1.0
 		_:
 			pass
 	if needs_c:
-		input_sockets.append(InputSocket.new("C", InputSocket.SocketType.FLOAT, c_default))
+		input_sockets.append(InputSocket.new("C", SocketCompatibility.SocketType.FLOAT, c_default))
 
 
 func configure_output_sockets() -> void:
 	output_sockets = [
-		OutputSocket.new("Value", OutputSocket.SocketType.FLOAT),
+		OutputSocket.new("Value", SocketCompatibility.SocketType.FLOAT),
 	]
 	for s in output_sockets:
 		s.set_parent_module(self)

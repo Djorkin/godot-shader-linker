@@ -1,5 +1,3 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
 @tool
 class_name ShaderBuilder
 
@@ -15,6 +13,7 @@ var added_function_hashes := {}
 var function_blocks := []
 var global_blocks := []
 var defines := {} 
+
 var uniform_resources := {}
 var uniform_object_resources := {}
 
@@ -36,7 +35,7 @@ func add_render_mode(mode: String) -> void:
 func add_define(name: String) -> void:
 	if not name:
 		return
-
+	
 	var key = name.strip_edges()
 	if defines.has(key):
 		return
@@ -77,15 +76,15 @@ func add_uniform(type: String, name: String, default_value = null, hint = null, 
 func add_code(code: String, stage) -> void:
 	if not code:
 		return
-
+	
 	var stage_enum = ShaderSpec.stage_from(stage)
 	code = normalize_braces(code)
 	var key = "%s:%s" % [stage_enum, code.hash()]
-
+	
 	if added_function_hashes.has(key):
 		return
 	added_function_hashes[key] = true
-
+	
 	match stage_enum:
 		ShaderSpec.Stage.GLOBAL:
 			global_blocks.append(code)

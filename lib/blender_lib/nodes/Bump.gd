@@ -1,20 +1,20 @@
 @tool
 class_name BumpModule
-extends BaseModule
+extends NodeShading
 
 func _init() -> void:
 	super._init()
-	module_name = "Bump"
+	node_name = "Bump"
 	
 	input_sockets = [
-		InputSocket.new("Strength", InputSocket.SocketType.FLOAT, 1.0),
-		InputSocket.new("Distance", InputSocket.SocketType.FLOAT, 0.001),
-		InputSocket.new("Filter_width", InputSocket.SocketType.FLOAT, 0.1),
-		InputSocket.new("Height", InputSocket.SocketType.FLOAT, 1.0),
-		InputSocket.new("Normal", InputSocket.SocketType.VEC3, Vector3.ZERO),
+		InputSocket.new("Strength", SocketCompatibility.SocketType.FLOAT, 1.0),
+		InputSocket.new("Distance", SocketCompatibility.SocketType.FLOAT, 0.001),
+		InputSocket.new("Filter_width", SocketCompatibility.SocketType.FLOAT, 0.1),
+		InputSocket.new("Height", SocketCompatibility.SocketType.FLOAT, 1.0),
+		InputSocket.new("Normal", SocketCompatibility.SocketType.VEC3, Vector3.ZERO),
 	]
 	output_sockets = [
-		OutputSocket.new("Normal", OutputSocket.SocketType.VEC3),
+		OutputSocket.new("Normal", SocketCompatibility.SocketType.VEC3),
 	]
 	
 	for socket in output_sockets:
@@ -33,11 +33,11 @@ func get_uniform_definitions() -> Dictionary:
 			continue
 		var t
 		match s.type:
-			InputSocket.SocketType.FLOAT:
+			SocketCompatibility.SocketType.FLOAT:
 				t = ShaderSpec.ShaderType.FLOAT
-			InputSocket.SocketType.VEC3:
+			SocketCompatibility.SocketType.VEC3:
 				t = ShaderSpec.ShaderType.VEC3
-			InputSocket.SocketType.VEC4:
+			SocketCompatibility.SocketType.VEC4:
 				t = ShaderSpec.ShaderType.VEC4
 			_:
 				t = ShaderSpec.ShaderType.FLOAT
@@ -200,7 +200,7 @@ vec3 {out_var} = world_to_view_normal_ctx(tmpN_{uid}, svCtx);
 """.strip_edges()
 
 		var frag_code: String = eval_template.format({
-			"module": module_name,
+			"node": node_name,
 			"uid": unique_id,
 			"strength": inputs[idx_strength],
 			"dist": inputs[idx_dist],
@@ -237,7 +237,7 @@ vec3 {out_var} = world_to_view_normal_ctx(tmpN_{uid}, svCtx);
 		""".strip_edges()
 
 		var fallback_code := fallback_template.format({
-			"module": module_name,
+			"node": node_name,
 			"uid": unique_id,
 			"strength": inputs[idx_strength],
 			"dist": inputs[idx_dist],

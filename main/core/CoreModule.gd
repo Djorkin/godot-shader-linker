@@ -89,15 +89,21 @@ func set_save_mode(mode: int) -> void:
 
 func set_texture_base_dir(path: String) -> void:
 	var cleaned := path.strip_edges()
+
 	if cleaned.is_empty():
 		cleaned = "res://GSL_Textures"
+	
 	if not cleaned.begins_with("res://"):
 		cleaned = "res://" + cleaned.trim_prefix("res://")
+	
 	if cleaned.ends_with("/"):
 		cleaned = cleaned.left(cleaned.length() - 1)
+	
 	texture_base_dir = cleaned
 	ProjectSettings.set_setting("gsl/texture_base_dir", texture_base_dir)
 	ProjectSettings.save()
+	logger.log_debug("Texture base dir in ProjectSettings: " + ProjectSettings.get_setting("gsl/texture_base_dir"))
+	
 	if saver_ui != null and is_instance_valid(saver_ui):
 		saver_ui.set_texture_base_dir(texture_base_dir)
 
@@ -108,10 +114,14 @@ func _on_builder_ready(builder: ShaderBuilder) -> void:
 		save_mode = SaveMode.NONE
 		return
 
-	if save_mode == SaveMode.SHADER:
-		saver_ui.save_shader_dialog(builder)
-	elif save_mode == SaveMode.MATERIAL:
-		saver_ui.save_material_dialog(builder)
+	match save_mode:
+		SaveMode.SHADER:
+			saver_ui.save_shader_dialog(builder)
+		SaveMode.MATERIAL:
+			saver_ui.save_material_dialog(builder)
+		_:
+			logger.log_warning("Unknown save mode: " + str(save_mode))
+	
 	save_mode = SaveMode.NONE
 
 

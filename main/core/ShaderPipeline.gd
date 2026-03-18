@@ -12,18 +12,19 @@ func _init(reg: LibraryRegistry) -> void:
 
 
 func data_transfer(data: Dictionary) -> void:
-	var builder: ShaderBuilder = build_from_graph_data(data)
+	var builder: ShaderBuilder = build_from_data(data)
 	if builder:
 		builder_ready.emit(builder)
 
 
-func build_from_graph_data(data: Dictionary) -> ShaderBuilder:
-	var assembler: GraphAssembler = GraphAssembler.new()
+func build_from_data(data: Dictionary) -> ShaderBuilder:
+	# backend
 	var collector: Collector = Collector.new()
 	var builder: ShaderBuilder = ShaderBuilder.new()
-	var result: GraphBuildResult = assembler.assemble(data, LR_inst)
-	var graph: ModuleGraph = result.graph
-
-	builder.uniform_resources = result.uniform_resource_paths.duplicate(true)
+	# IR
+	var assembler: GraphAssembler = GraphAssembler.new()
+	var graph: Graph = assembler.assemble(data, LR_inst)
+	# backend
+	builder.uniform_resources = graph.uniform_resource_paths.duplicate(true)
 	collector.configure(builder, graph)
 	return builder

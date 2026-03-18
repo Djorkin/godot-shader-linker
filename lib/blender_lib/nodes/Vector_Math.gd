@@ -80,7 +80,7 @@ func _init() -> void:
 
 func configure_input_sockets() -> void:
 	input_sockets = [
-		InputSocket.new("A", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)),
+		InputSocket.new("A", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)),
 	]
 	var op := int(operation)
 	var unary_ops := PackedInt32Array([
@@ -104,7 +104,7 @@ func configure_input_sockets() -> void:
 	if op in unary_ops:
 		pass
 	elif op == Operation.SCALE:
-		input_sockets.append(InputSocket.new("B", InputSocket.SocketType.FLOAT, 1.0))
+		input_sockets.append(InputSocket.new("B", SocketCompatibility.SocketType.FLOAT, 1.0))
 	elif op in [
 		Operation.ADD,
 		Operation.SUBTRACT,
@@ -122,29 +122,29 @@ func configure_input_sockets() -> void:
 		Operation.POWER,
 		Operation.SNAP,
 	]:
-		input_sockets.append(InputSocket.new("B", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
+		input_sockets.append(InputSocket.new("B", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
 	elif op in ternary_ops:
 		match op:
 			Operation.REFRACT:
-				input_sockets.append(InputSocket.new("B", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
-				input_sockets.append(InputSocket.new("C", InputSocket.SocketType.FLOAT, 1.45))
+				input_sockets.append(InputSocket.new("B", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
+				input_sockets.append(InputSocket.new("C", SocketCompatibility.SocketType.FLOAT, 1.45))
 			Operation.FACEFORWARD:
-				input_sockets.append(InputSocket.new("B", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
-				input_sockets.append(InputSocket.new("C", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 1.0)))
+				input_sockets.append(InputSocket.new("B", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
+				input_sockets.append(InputSocket.new("C", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 1.0)))
 			Operation.MULTIPLY_ADD:
-				input_sockets.append(InputSocket.new("B", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
-				input_sockets.append(InputSocket.new("C", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
+				input_sockets.append(InputSocket.new("B", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
+				input_sockets.append(InputSocket.new("C", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
 			Operation.WRAP:
-				input_sockets.append(InputSocket.new("B", InputSocket.SocketType.VEC3, Vector3(1.0, 1.0, 1.0)))
-				input_sockets.append(InputSocket.new("C", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
+				input_sockets.append(InputSocket.new("B", SocketCompatibility.SocketType.VEC3, Vector3(1.0, 1.0, 1.0)))
+				input_sockets.append(InputSocket.new("C", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
 			_:
 				pass
 
 
 func configure_output_sockets() -> void:
 	output_sockets = [
-		OutputSocket.new("Vector", OutputSocket.SocketType.VEC3),
-		OutputSocket.new("Value", OutputSocket.SocketType.FLOAT),
+		OutputSocket.new("Vector", SocketCompatibility.SocketType.VEC3),
+		OutputSocket.new("Value", SocketCompatibility.SocketType.FLOAT),
 	]
 	for s in output_sockets:
 		s.set_parent_module(self)
@@ -278,7 +278,7 @@ func get_input_args() -> Array:
 			var source_vars = s.source.parent_module.get_output_vars()
 			var from_type = s.source.type_name()
 			var to_type = s.type_name()
-			expr = SocketCompatibility.convert(source_vars[s.source.name], from_type, to_type)
+			expr = SocketCompatibility.convert_glsl(source_vars[s.source.name], from_type, to_type)
 		else:
 			expr = get_prefixed_name(s.name.to_lower())
 		args.append(expr)

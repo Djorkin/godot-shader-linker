@@ -2,12 +2,12 @@
 class_name InstanceUniforms
 extends RefCounted
 
-func apply(builder: ShaderBuilder, modules: Array[BaseModule]) -> void:
+func apply(builder: ShaderBuilder, nodes: Array[NodeShading]) -> void:
 	var need_bbox := false
-	for module in modules:
-		if module == null:
+	for node in nodes:
+		if node == null:
 			continue
-		var arr = module.get_required_instance_uniforms()
+		var arr = node.get_required_instance_uniforms()
 		if typeof(arr) != TYPE_ARRAY:
 			continue
 		for v in arr:

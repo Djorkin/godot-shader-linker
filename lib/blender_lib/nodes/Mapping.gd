@@ -1,34 +1,31 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
+# SPDX-FileCopyrightText: 2025-2026 D.Jorkin
 # SPDX-License-Identifier: GPL-3.0-or-later
-
 @tool
-class_name MappingModule
-extends BaseModule
+extends NodeShading
 
 enum MappingType { POINT, TEXTURE, VECTOR, NORMAL }
 
-@export_enum("Point", "Texture", "Vector", "Normal") var mapping_type: int = MappingType.POINT
+var mapping_type: int = MappingType.POINT
 
 
 func _init() -> void:
 	super._init()
-	module_name = "Mapping"
+	node_name = "Mapping"
 	
 	input_sockets = [
-		InputSocket.new("Vector", InputSocket.SocketType.VEC3, Vector3.ZERO),
-		InputSocket.new("Location", InputSocket.SocketType.VEC3, Vector3.ZERO),
-		InputSocket.new("Rotation", InputSocket.SocketType.VEC3, Vector3.ZERO),
-		InputSocket.new("Scale", InputSocket.SocketType.VEC3, Vector3.ONE)
+		InputSocket.new("Vector", SocketCompatibility.SocketType.VEC3, Vector3.ZERO),
+		InputSocket.new("Location", SocketCompatibility.SocketType.VEC3, Vector3.ZERO),
+		InputSocket.new("Rotation", SocketCompatibility.SocketType.VEC3, Vector3.ZERO),
+		InputSocket.new("Scale", SocketCompatibility.SocketType.VEC3, Vector3.ONE)
 	]
 	output_sockets = [
-		OutputSocket.new("Vector", OutputSocket.SocketType.VEC3)
+		OutputSocket.new("Vector", SocketCompatibility.SocketType.VEC3)
 	]
-	
-	for socket in output_sockets:
-		socket.set_parent_module(self)
+
 
 func get_include_files() -> Array[String]:
 	return [super.inc("MAPPING")]
+
 
 func get_uniform_definitions() -> Dictionary:
 	var uniforms = {}
@@ -62,8 +59,9 @@ func get_code_blocks() -> Dictionary:
 		"fragment_%s" % unique_id: {
 			"stage": "fragment",
 			"code": generate_code_block(
-				"fragment",
-				"""
+
+"fragment",
+"""
 // {module}: {uid}
 vec3 {local_var} = apply_mapping(
 	{type},
@@ -75,14 +73,14 @@ vec3 {local_var} = apply_mapping(
 """,
 				{
 					"uid": unique_id,
-					"module": module_name,
+					"module": node_name,
 					"output": outputs["Vector"],
 					"local_var": outputs["Vector"],
 					"type": get_prefixed_name("mapping_type"),
-					"vector": inputs[0],         # Vector
-					"location": inputs[1],       # Location
-					"rotation": rotation_arg,    # Rotation
-					"scale": inputs[3]           # Scale
+					"vector": inputs[0],   
+					"location": inputs[1],     
+					"rotation": rotation_arg,    
+					"scale": inputs[3]         
 				}
 			)
 		}

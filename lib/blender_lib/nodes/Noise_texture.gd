@@ -34,20 +34,20 @@ func _init() -> void:
 	module_name = "Noise Texture"
 
 	input_sockets = [
-		InputSocket.new("Vector", InputSocket.SocketType.VEC3, Vector3.ZERO),
-		InputSocket.new("W", InputSocket.SocketType.FLOAT, 0.0),
-		InputSocket.new("Scale", InputSocket.SocketType.FLOAT, 5.0),
-		InputSocket.new("Detail", InputSocket.SocketType.FLOAT, 2.0),
-		InputSocket.new("Roughness", InputSocket.SocketType.FLOAT, 0.5),
-		InputSocket.new("Lacunarity", InputSocket.SocketType.FLOAT, 2.0),
-		InputSocket.new("Offset", InputSocket.SocketType.FLOAT, 0.0),
-		InputSocket.new("Gain", InputSocket.SocketType.FLOAT, 0.5),
-		InputSocket.new("Distortion", InputSocket.SocketType.FLOAT, 0.0)
+		InputSocket.new("Vector", SocketCompatibility.SocketType.VEC3, Vector3.ZERO),
+		InputSocket.new("W", SocketCompatibility.SocketType.FLOAT, 0.0),
+		InputSocket.new("Scale", SocketCompatibility.SocketType.FLOAT, 5.0),
+		InputSocket.new("Detail", SocketCompatibility.SocketType.FLOAT, 2.0),
+		InputSocket.new("Roughness", SocketCompatibility.SocketType.FLOAT, 0.5),
+		InputSocket.new("Lacunarity", SocketCompatibility.SocketType.FLOAT, 2.0),
+		InputSocket.new("Offset", SocketCompatibility.SocketType.FLOAT, 0.0),
+		InputSocket.new("Gain", SocketCompatibility.SocketType.FLOAT, 0.5),
+		InputSocket.new("Distortion", SocketCompatibility.SocketType.FLOAT, 0.0)
 	]
 
 	output_sockets = [
-		OutputSocket.new("Value", OutputSocket.SocketType.FLOAT),
-		OutputSocket.new("Color", OutputSocket.SocketType.VEC4)
+		OutputSocket.new("Value", SocketCompatibility.SocketType.FLOAT),
+		OutputSocket.new("Color", SocketCompatibility.SocketType.VEC4)
 	]
 
 	for socket in output_sockets:

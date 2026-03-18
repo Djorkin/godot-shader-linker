@@ -10,14 +10,14 @@ func _init() -> void:
 
 func configure_input_sockets() -> void:
 	input_sockets = [
-		InputSocket.new("X", InputSocket.SocketType.FLOAT, 0.0),
-		InputSocket.new("Y", InputSocket.SocketType.FLOAT, 0.0),
-		InputSocket.new("Z", InputSocket.SocketType.FLOAT, 0.0),
+		InputSocket.new("X", SocketCompatibility.SocketType.FLOAT, 0.0),
+		InputSocket.new("Y", SocketCompatibility.SocketType.FLOAT, 0.0),
+		InputSocket.new("Z", SocketCompatibility.SocketType.FLOAT, 0.0),
 	]
 
 func configure_output_sockets() -> void:
 	output_sockets = [
-		OutputSocket.new("Vector", OutputSocket.SocketType.VEC3),
+		OutputSocket.new("Vector", SocketCompatibility.SocketType.VEC3),
 	]
 	for s in output_sockets:
 		s.set_parent_module(self)

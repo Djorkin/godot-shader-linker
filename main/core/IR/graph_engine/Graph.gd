@@ -1,0 +1,307 @@
+@tool
+class_name Graph
+extends RefCounted
+
+var logger: GslLogger = GslLogger.get_logger()
+
+var nodes_by_node_id: Dictionary = {}
+var node_id_by_node: Dictionary = {}
+var nodes: Array[BaseNode] = []
+
+var source_by_target: Dictionary = {} 
+var targets_by_source: Dictionary = {}
+var links: Array[SocketLink] = []
+
+var node_ids: Array[String] = []
+var outgoing: Dictionary = {}
+var incoming: Dictionary = {}
+var deps_dirty: bool = true
+
+var uniform_resource_paths: Dictionary[String, String] = {}
+
+
+
+func add_node(node_id: String, node: BaseNode) -> void:
+	if node_id == "": 
+		return
+	
+	nodes_by_node_id[node_id] = node
+	node_id_by_node[node] = node_id
+	
+	if not nodes.has(node):
+		nodes.append(node)
+	
+	deps_dirty = true
+
+
+func get_node(node_id: String) -> BaseNode:
+	return nodes_by_node_id.get(node_id, null)
+
+
+func add_link(link: SocketLink) -> void:
+	if link == null:
+		return
+	
+	var source_key: String = socket_key(link.source_node_id, link.source_socket)
+	var target_key: String = socket_key(link.target_node_id, link.target_socket)
+	
+	# В одном входном сокете не должно иметь нескольких источников (Blender гарантирует это)
+	if source_by_target.has(target_key):
+		logger.log_warning("Graph: multiple sources for input: %s" % [target_key])
+	
+	source_by_target[target_key] = source_key
+	
+	# Один выход может быть связан с множеством входов
+	if not targets_by_source.has(source_key):
+		targets_by_source[source_key] = []
+	
+	targets_by_source[source_key].append(target_key)
+	
+	links.append(link)
+	deps_dirty = true
+
+
+func socket_key(node_id: String, socket_index: int) -> String:
+	return "%s:%d" % [node_id, socket_index]
+
+
+func set_links(new_links: Array[SocketLink]) -> void:
+	links.clear()
+	source_by_target.clear()
+	targets_by_source.clear()
+	
+	for item in new_links:
+		add_link(item)
+
+	deps_dirty = true
+
+
+func ensure_dependency_graph() -> void:
+	if not deps_dirty: 
+		return
+	
+	node_ids.clear()
+	outgoing.clear()
+	incoming.clear()
+	
+	for key in nodes_by_node_id.keys():
+		node_ids.append(key)
+	node_ids.sort()
+	
+	for id in node_ids:
+		outgoing[id] = []
+		incoming[id] = []
+	
+	for link in links:
+		if link == null: continue
+	
+		var source_id: String = link.source_node_id
+		var target_id: String = link.target_node_id
+	
+		if source_id == "" or target_id == "": continue
+		if not outgoing.has(source_id) or not incoming.has(target_id): continue
+	
+		var out_arr: Array = outgoing.get(source_id, [])
+		if not out_arr.has(target_id):
+			out_arr.append(target_id)
+			outgoing[source_id] = out_arr
+	
+		var in_arr: Array = incoming.get(target_id, [])
+		if not in_arr.has(source_id):
+			in_arr.append(source_id)
+			incoming[target_id] = in_arr
+	
+	deps_dirty = false
+
+
+func get_upstream_ids(root_id: String, include_root: bool = true) -> Array[String]:
+	ensure_dependency_graph()
+	
+	var visited: Dictionary = {}
+	var queue: Array[String] = []
+	queue.append(root_id)
+	visited[root_id] = true
+	
+	var i: int = 0
+	while i < queue.size():
+		var id: String = queue[i]
+		i += 1
+	
+		for prev_id in get_incoming_ids(id):
+			if not visited.has(prev_id):
+				visited[prev_id] = true
+				queue.append(prev_id)
+	
+	var result: Array[String] = []
+	
+	for id in visited.keys():
+		if include_root or id != root_id:
+			result.append(id)
+	
+	return result
+
+
+# Topological sort (Kahn's algorithm)
+func topo_sort_subset(keep_ids: Dictionary) -> Array[String]:
+	ensure_dependency_graph()
+	var indeg: Dictionary = {}
+	var queue: Array[String] = []
+	
+	for id in node_ids:
+		if not keep_ids.has(id): continue
+	
+		var count: int = 0
+	
+		for prev_id in get_incoming_ids(id):
+			if keep_ids.has(prev_id):
+				count += 1
+		
+		indeg[id] = count
+		if count == 0:
+			queue.append(id)
+	
+	var order: Array[String] = []
+	
+	var i: int = 0
+	while i < queue.size():
+		var id: String = queue[i]
+		i += 1
+		order.append(id)
+	
+		for target_id in get_outgoing_ids(id):
+			if not keep_ids.has(target_id): continue
+	
+			indeg[target_id] = int(indeg[target_id]) - 1
+	
+			if int(indeg[target_id]) == 0:
+				queue.append(target_id)
+	
+	if order.size() != indeg.size():
+		logger.log_warning("Graph: cycle detected - ordered=%d expected=%d" % [order.size(), indeg.size()])
+	
+	return order
+
+
+func execution_order() -> Array[BaseNode]:
+	ensure_dependency_graph()
+	
+	var keep: Dictionary = {}
+	
+	for id in node_ids:
+		keep[id] = true
+	
+	var order_ids: Array[String] = topo_sort_subset(keep)
+	var out: Array[BaseNode] = []
+	
+	for id in order_ids:
+		var node: BaseNode = get_node(id)
+		if node != null:
+			out.append(node)
+	
+	return out
+
+
+func upstream_nodes(root: BaseNode, include_root: bool = true) -> Array[BaseNode]:
+	if root == null: 
+		return []
+	
+	var root_id: String = node_id_by_node.get(root, "")
+	var ids: Array[String] = get_upstream_ids(root_id, include_root)
+	var keep: Dictionary = {}
+	
+	for id in ids:
+		keep[id] = true
+	
+	var order_ids: Array[String] = topo_sort_subset(keep)
+	var out: Array[BaseNode] = []
+	
+	for id in order_ids:
+		var node: BaseNode = get_node(id)
+	
+		if node != null:
+			out.append(node)
+	
+	return out
+
+
+func upstream_subgraph(root: BaseNode, include_root: bool = true) -> Graph:
+	var result: Graph = Graph.new()
+	
+	if root == null: 
+		return result
+	
+	var nodes_list: Array[BaseNode] = upstream_nodes(root, include_root)
+	var keep_node_ids: Dictionary = {}
+	
+	for node in nodes_list:
+		var node_id: String = node_id_by_node.get(node, "")
+	
+		if node_id != "":
+			keep_node_ids[node_id] = true
+			result.add_node(node_id, node)
+	
+	var filtered_links: Array[SocketLink] = []
+	
+	for link in links:
+		if link == null: continue
+	
+		var from_node: String = link.source_node_id
+		var to_node: String = link.target_node_id
+	
+		if keep_node_ids.has(from_node) and keep_node_ids.has(to_node):
+			filtered_links.append(link)
+	
+	result.set_links(filtered_links)
+	
+	return result
+
+
+func make_subgraph(keep_ids: Array[String]) -> Graph:
+	var result: Graph = Graph.new()
+	var keep: Dictionary = {}
+	
+	for id in keep_ids:
+		keep[id] = true
+	
+	for node in nodes:
+		if node == null: continue
+	
+		var node_id: String = node_id_by_node.get(node, "")
+	
+		if keep.has(node_id):
+			result.add_node(node_id, node)
+	
+	var filtered_links: Array[SocketLink] = []
+	
+	for link in links:
+		if link == null: continue
+	
+		var source_id: String = link.source_node_id
+		var target_id: String = link.target_node_id
+	
+		if keep.has(source_id) and keep.has(target_id):
+			filtered_links.append(link)
+	
+	result.set_links(filtered_links)
+	
+	return result
+
+
+func get_outgoing_ids(id: String) -> Array[String]:
+	var raw: Array[String] = outgoing.get(id, [])
+	return raw.duplicate()
+
+
+func get_incoming_ids(id: String) -> Array[String]:
+	var raw: Array[String] = incoming.get(id, [])
+	return raw.duplicate()
+
+
+func topo_sort() -> Array[String]:
+	ensure_dependency_graph()
+	var keep: Dictionary = {}
+	
+	for id in node_ids:
+		keep[id] = true
+	
+	return topo_sort_subset(keep)

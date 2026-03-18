@@ -30,11 +30,11 @@ func _init() -> void:
 	module_name = "NormalMap"
 	
 	input_sockets = [
-		InputSocket.new("Strength", InputSocket.SocketType.FLOAT, 1.0),
-		InputSocket.new("Color", InputSocket.SocketType.VEC4, Vector4(0.5, 0.5, 1.0, 1.0))
+		InputSocket.new("Strength", SocketCompatibility.SocketType.FLOAT, 1.0),
+		InputSocket.new("Color", SocketCompatibility.SocketType.VEC4, Vector4(0.5, 0.5, 1.0, 1.0))
 	]
 	output_sockets = [
-		OutputSocket.new("Normal", OutputSocket.SocketType.VEC3)
+		OutputSocket.new("Normal", SocketCompatibility.SocketType.VEC3)
 	]
 	
 	for socket in output_sockets:

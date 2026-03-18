@@ -48,34 +48,34 @@ func configure_input_sockets() -> void:
 	match mix_data_type:
 		DataType.COLOR_TYPE:
 			input_sockets = [
-				InputSocket.new("Factor", InputSocket.SocketType.FLOAT, 0.5),
-				InputSocket.new("A_Color", InputSocket.SocketType.VEC4, Vector4(0.5,0.5,0.5,1.0)),
-				InputSocket.new("B_Color", InputSocket.SocketType.VEC4, Vector4(0.5,0.5,0.5,1.0)),
+				InputSocket.new("Factor", SocketCompatibility.SocketType.FLOAT, 0.5),
+				InputSocket.new("A_Color", SocketCompatibility.SocketType.VEC4, Vector4(0.5,0.5,0.5,1.0)),
+				InputSocket.new("B_Color", SocketCompatibility.SocketType.VEC4, Vector4(0.5,0.5,0.5,1.0)),
 			]
 		DataType.VECTOR_TYPE:
 			if vector_factor_mode == VectorFactorMode.UNIFORM:
 				input_sockets = [
-					InputSocket.new("Factor", InputSocket.SocketType.FLOAT, 0.5),
-					InputSocket.new("A_Vector", InputSocket.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
-					InputSocket.new("B_Vector", InputSocket.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
+					InputSocket.new("Factor", SocketCompatibility.SocketType.FLOAT, 0.5),
+					InputSocket.new("A_Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
+					InputSocket.new("B_Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
 				]
 			else:
 				input_sockets = [
-					InputSocket.new("NonUniformFactor", InputSocket.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
-					InputSocket.new("A_Vector", InputSocket.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
-					InputSocket.new("B_Vector", InputSocket.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
+					InputSocket.new("NonUniformFactor", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
+					InputSocket.new("A_Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
+					InputSocket.new("B_Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
 				]
 		_:
 			input_sockets = [
-				InputSocket.new("Factor", InputSocket.SocketType.FLOAT, 0.5),
-				InputSocket.new("A_Float", InputSocket.SocketType.FLOAT, 0.0),
-				InputSocket.new("B_Float", InputSocket.SocketType.FLOAT, 0.0)
+				InputSocket.new("Factor", SocketCompatibility.SocketType.FLOAT, 0.5),
+				InputSocket.new("A_Float", SocketCompatibility.SocketType.FLOAT, 0.0),
+				InputSocket.new("B_Float", SocketCompatibility.SocketType.FLOAT, 0.0)
 			]
 
 	output_sockets = [
-		OutputSocket.new("Color", OutputSocket.SocketType.VEC4),
-		OutputSocket.new("Vector", OutputSocket.SocketType.VEC3),
-		OutputSocket.new("Value", OutputSocket.SocketType.FLOAT),
+		OutputSocket.new("Color", SocketCompatibility.SocketType.VEC4),
+		OutputSocket.new("Vector", SocketCompatibility.SocketType.VEC3),
+		OutputSocket.new("Value", SocketCompatibility.SocketType.FLOAT),
 	]
 	for s in output_sockets:
 		s.set_parent_module(self)

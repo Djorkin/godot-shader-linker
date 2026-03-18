@@ -10,13 +10,13 @@ func _init() -> void:
 	module_name = "Texture Coordinate"
 	
 	output_sockets = [
-		OutputSocket.new("Generated", OutputSocket.SocketType.VEC3),
-		OutputSocket.new("Normal", OutputSocket.SocketType.VEC3),
-		OutputSocket.new("UV", OutputSocket.SocketType.VEC3),
-		OutputSocket.new("Object", OutputSocket.SocketType.VEC3),
-		OutputSocket.new("Camera", OutputSocket.SocketType.VEC3),
-		OutputSocket.new("Window", OutputSocket.SocketType.VEC3),
-		OutputSocket.new("Reflection", OutputSocket.SocketType.VEC3)
+		OutputSocket.new("Generated", SocketCompatibility.SocketType.VEC3),
+		OutputSocket.new("Normal", SocketCompatibility.SocketType.VEC3),
+		OutputSocket.new("UV", SocketCompatibility.SocketType.VEC3),
+		OutputSocket.new("Object", SocketCompatibility.SocketType.VEC3),
+		OutputSocket.new("Camera", SocketCompatibility.SocketType.VEC3),
+		OutputSocket.new("Window", SocketCompatibility.SocketType.VEC3),
+		OutputSocket.new("Reflection", SocketCompatibility.SocketType.VEC3)
 	]
 	
 	for socket in output_sockets:

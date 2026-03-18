@@ -22,30 +22,30 @@ func configure_input_sockets() -> void:
 	var is_vec := int(data_type) == DataType.VECTOR
 	input_sockets = []
 	if is_vec:
-		input_sockets.append(InputSocket.new("Vector", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
-		input_sockets.append(InputSocket.new("From Min", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
-		input_sockets.append(InputSocket.new("From Max", InputSocket.SocketType.VEC3, Vector3(1.0, 1.0, 1.0)))
-		input_sockets.append(InputSocket.new("To Min", InputSocket.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
-		input_sockets.append(InputSocket.new("To Max", InputSocket.SocketType.VEC3, Vector3(1.0, 1.0, 1.0)))
+		input_sockets.append(InputSocket.new("Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
+		input_sockets.append(InputSocket.new("From Min", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
+		input_sockets.append(InputSocket.new("From Max", SocketCompatibility.SocketType.VEC3, Vector3(1.0, 1.0, 1.0)))
+		input_sockets.append(InputSocket.new("To Min", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
+		input_sockets.append(InputSocket.new("To Max", SocketCompatibility.SocketType.VEC3, Vector3(1.0, 1.0, 1.0)))
 	else:
-		input_sockets.append(InputSocket.new("Value", InputSocket.SocketType.FLOAT, 0.0))
-		input_sockets.append(InputSocket.new("From Min", InputSocket.SocketType.FLOAT, 0.0))
-		input_sockets.append(InputSocket.new("From Max", InputSocket.SocketType.FLOAT, 1.0))
-		input_sockets.append(InputSocket.new("To Min", InputSocket.SocketType.FLOAT, 0.0))
-		input_sockets.append(InputSocket.new("To Max", InputSocket.SocketType.FLOAT, 1.0))
+		input_sockets.append(InputSocket.new("Value", SocketCompatibility.SocketType.FLOAT, 0.0))
+		input_sockets.append(InputSocket.new("From Min", SocketCompatibility.SocketType.FLOAT, 0.0))
+		input_sockets.append(InputSocket.new("From Max", SocketCompatibility.SocketType.FLOAT, 1.0))
+		input_sockets.append(InputSocket.new("To Min", SocketCompatibility.SocketType.FLOAT, 0.0))
+		input_sockets.append(InputSocket.new("To Max", SocketCompatibility.SocketType.FLOAT, 1.0))
 	if int(mode) == Mode.STEPPED:
 		if is_vec:
-			input_sockets.append(InputSocket.new("Steps", InputSocket.SocketType.VEC3, Vector3(4.0, 4.0, 4.0)))
+			input_sockets.append(InputSocket.new("Steps", SocketCompatibility.SocketType.VEC3, Vector3(4.0, 4.0, 4.0)))
 		else:
-			input_sockets.append(InputSocket.new("Steps", InputSocket.SocketType.FLOAT, 4.0))
+			input_sockets.append(InputSocket.new("Steps", SocketCompatibility.SocketType.FLOAT, 4.0))
 
 
 func configure_output_sockets() -> void:
 	output_sockets = []
 	var is_vec := int(data_type) == DataType.VECTOR
-	var out_type := OutputSocket.SocketType.FLOAT
+	var out_type := SocketCompatibility.SocketType.FLOAT
 	if is_vec:
-		out_type = OutputSocket.SocketType.VEC3
+		out_type = SocketCompatibility.SocketType.VEC3
 	output_sockets.append(OutputSocket.new("Result", out_type))
 	for s in output_sockets:
 		s.set_parent_module(self)

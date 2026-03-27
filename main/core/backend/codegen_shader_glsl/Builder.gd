@@ -1,100 +1,79 @@
 @tool
 class_name ShaderBuilder
-
-var _shader_type: String
-var render_modes := {}
-var uniforms := []
-var vertex_blocks := []
-var fragment_blocks := []
-var added_uniforms := {}
-var added_includes := {}
-var include_blocks := [] 
-var added_function_hashes := {}  
-var function_blocks := []
-var global_blocks := []
-var defines := {} 
+extends RefCounted
 
 var uniform_resources := {}
 var uniform_object_resources := {}
 
 
+var _shader_type: String
+var render_modes: Array[String] = []
+var defines: Array[String] = []
+var includes: Array[String] = []
+var uniforms: Array[String] = []
+
+
+var global_blocks := []
+var function_blocks := []
+var vertex_blocks := []
+var fragment_blocks := []
+
 func shader_type(type: String) -> void:
 	_shader_type = type
 
 
-func add_render_mode(mode: String) -> void:
-	if not mode:
-		return
+func add_render_modes(render_mode_block: Array[String]) -> void:
+	render_modes.append_array(render_mode_block)
+
+
+func add_define(define_block: Array[String]) -> void:
+	for def in define_block:
+		defines.append("#define %s" % def)
+
+
+func add_includes(include_block: Array[String]):
+	for inc in include_block:
+		includes.append('#include "%s"' % inc)
+
+
+func add_uniform(uniform: GLSLUniform) -> void:
+	var uniform_str = "uniform %s %s" % [uniform.get_type_name(), uniform.name]
 	
-	var key = mode.strip_edges().to_lower()
-	if render_modes.has(key):
-		return
-	render_modes[key] = mode.strip_edges()
-
-
-func add_define(name: String) -> void:
-	if not name:
-		return
+	if uniform.hint != GLSLUniform.Hint.NONE:
+		uniform_str += " : %s" % uniform.get_hint_string()
 	
-	var key = name.strip_edges()
-	if defines.has(key):
-		return
-	defines[key] = "#define %s" % key
-
-
-func add_include(path: String) -> void:
-	var abs_path = ProjectSettings.globalize_path(path).to_lower()
-	if added_includes.has(abs_path):
-		return
-	added_includes[abs_path] = true
-	include_blocks.append('#include "%s"' % path)
-
-
-func normalize_braces(s: String) -> String:
-	return String(s).replace("{{", "{").replace("}}", "}")
-
-
-func add_uniform(type: String, name: String, default_value = null, hint = null, hint_params = null) -> void:
-	if added_uniforms.has(name):
-		return
+	var default_value_str := uniform.get_default_value_string()
 	
-	var uniform_str = "uniform %s %s" % [type, name]
-	
-	var hint_str := ShaderSpec.format_uniform_hint(hint, hint_params)
-	if hint_str != "":
-		uniform_str += " : %s" % hint_str
-	
-	if default_value != null:
-		uniform_str += " = %s" % ShaderSpec.format_uniform_value(default_value, type)
+	if default_value_str != "":
+		uniform_str += " = %s" % default_value_str
 	
 	uniform_str += ";"
 	
 	uniforms.append(uniform_str)
-	added_uniforms[name] = true
 
 
-func add_code(code: String, stage) -> void:
-	if not code:
-		return
-	
-	var stage_enum = ShaderSpec.stage_from(stage)
-	code = normalize_braces(code)
-	var key = "%s:%s" % [stage_enum, code.hash()]
-	
-	if added_function_hashes.has(key):
-		return
-	added_function_hashes[key] = true
-	
-	match stage_enum:
-		ShaderSpec.Stage.GLOBAL:
-			global_blocks.append(code)
-		ShaderSpec.Stage.FUNCTIONS:
+func add_code(block: GLSLCodeTemplate) -> void:
+	var code := String(block.template).strip_edges()
+
+	match block.stage:
+		GLSLCodeTemplate.Stage.FUNCTIONS:
 			function_blocks.append(code)
-		ShaderSpec.Stage.VERTEX:
+		GLSLCodeTemplate.Stage.VERTEX:
 			vertex_blocks.append(code)
-		ShaderSpec.Stage.FRAGMENT:
+		GLSLCodeTemplate.Stage.FRAGMENT:
 			fragment_blocks.append(code)
 
+
+func add_shared_varyings(code: String) -> void:
+	global_blocks.append(code)
+
+
+func add_vertex_code(code: String) -> void:
+	vertex_blocks.append(code)
+
+
+func add_fragment_code(code: String) -> void:
+	fragment_blocks.append(code)
 
 
 func build_shader() -> String:
@@ -103,11 +82,11 @@ func build_shader() -> String:
 	parts.append("shader_type %s;" % _shader_type)
 	
 	if render_modes:
-		parts.append("render_mode %s;" % ", ".join(render_modes.values()) + "\n")
+		parts.append("render_mode %s;" % ", ".join(render_modes) + "\n")
 	
 	if defines:
 		parts.append("// DEFINES")
-		parts.append("\n".join(defines.values()))
+		parts.append("\n".join(defines))
 	
 	if global_blocks:
 		parts.append("// GLOBAL")
@@ -117,27 +96,27 @@ func build_shader() -> String:
 		parts.append("// UNIFORMS")
 		parts.append("\n".join(uniforms))
 
-	if include_blocks:
+	if includes:
 		parts.append("#define INCLUDE_WRAPPER" + "\n") 
 		parts.append("// INCLUDES")
-		parts.append("\n".join(include_blocks) + "\n")
+		parts.append("\n".join(includes) + "\n")
 	
 	if function_blocks:
 		parts.append("// FUNCTIONS")
 		parts.append("\n".join(function_blocks) + "\n")
 	
 	if vertex_blocks.size() > 0:
-		parts.append(build_stage_code(ShaderSpec.Stage.VERTEX, vertex_blocks) + "\n")
+		parts.append(build_stage_code("vertex", vertex_blocks) + "\n")
 	
 	if fragment_blocks.size() > 0:
-		parts.append(build_stage_code(ShaderSpec.Stage.FRAGMENT, fragment_blocks) + "\n")
+		parts.append(build_stage_code("fragment", fragment_blocks) + "\n")
 	
 	return "\n".join(parts)
 
 
-func build_stage_code(stage_enum: int, blocks: Array) -> String:
-	var code = []
-	code.append("void %s() {" % ShaderSpec.stage_function_name(stage_enum))
+func build_stage_code(stage_name: String, blocks: Array) -> String:
+	var code := []
+	code.append("void %s() {" % stage_name)
 	for block in blocks:
 		for line in str(block).split("\n"):
 			if line.strip_edges():

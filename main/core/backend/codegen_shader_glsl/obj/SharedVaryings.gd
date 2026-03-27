@@ -61,22 +61,27 @@ var VARS := {
 
 func request(keys: Array) -> Dictionary:
 	var out := {}
+	
 	for key in keys:
-		if not VARS.has(key):
-			continue
+		if not VARS.has(key): continue
+		
 		var def: Dictionary = VARS[key]
 		out[key] = def["name"]
-		if requested.has(key):
-			continue
+		
+		if requested.has(key): continue
 		requested[key] = true
+		
 		if def.get("needs_ctx", false) and not ctxInjected:
 			vertex_lines.append("TransformCtx svCtx = make_ctx(MODEL_MATRIX, MODEL_NORMAL_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, INV_PROJECTION_MATRIX);")
 			ctxInjected = true
+		
 		if def.get("needs_ctx", false) and not ctxInjectedFrag:
 			fragment_lines.append("TransformCtx svCtx = make_ctx(MODEL_MATRIX, MODEL_NORMAL_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, INV_PROJECTION_MATRIX);")
 			ctxInjectedFrag = true
+		
 		decl_lines.append("varying %s %s;" % [def["type"], def["name"]])
 		vertex_lines.append(def["v_assign"])
+	
 	return out
 
 func build_global_declarations() -> String:

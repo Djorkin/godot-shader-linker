@@ -11,7 +11,7 @@ static func format_uniform_hint(hint, hint_params) -> String:
 	if typeof(hint) == TYPE_STRING:
 		var s: String = hint
 		return s.strip_edges()
-
+	
 	if typeof(hint) != TYPE_INT:
 		return ""
 

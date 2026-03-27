@@ -124,7 +124,11 @@ func register_includes(lib_id: String, items: Array) -> void:
 
 func get_include(include_key: String) -> String:
 	var key := include_key.strip_edges()
-	return String(includes_by_key.get(key, ""))
+	var inc: String = includes_by_key.get(key, "")
+	if inc == "":
+		logger.log_error("include not found: %s" % [key])
+	
+	return inc
 
 
 func has_node(lib_id: String, node_id: String) -> bool:
@@ -139,5 +143,17 @@ func create_node(lib_id: String, node_id: String) -> BaseNode:
 		logger.log_error("LibraryRegistry: node not found: %s" % key)
 		return null
 	
+	var node: BaseNode = cls.new()
+	return node
+
+
+func create_legacy_node(type_name: String) -> BaseNode:
+	var key := type_name.strip_edges()
+	var cls: Variant = factories_by_type.get(key, null)
+
+	if cls == null:
+		logger.log_error("legacy node not found: %s" % key)
+		return null
+
 	var node: BaseNode = cls.new()
 	return node

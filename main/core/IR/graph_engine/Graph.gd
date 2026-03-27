@@ -17,7 +17,7 @@ var outgoing: Dictionary = {}
 var incoming: Dictionary = {}
 var deps_dirty: bool = true
 
-var uniform_resource_paths: Dictionary[String, String] = {}
+var uniform_resource_paths: Dictionary = {}
 
 
 
@@ -288,13 +288,19 @@ func make_subgraph(keep_ids: Array[String]) -> Graph:
 
 
 func get_outgoing_ids(id: String) -> Array[String]:
-	var raw: Array[String] = outgoing.get(id, [])
-	return raw.duplicate()
+	var raw: Array = outgoing.get(id, [])
+	var result: Array[String] = []
+	for value in raw:
+		result.append(String(value))
+	return result
 
 
 func get_incoming_ids(id: String) -> Array[String]:
-	var raw: Array[String] = incoming.get(id, [])
-	return raw.duplicate()
+	var raw: Array = incoming.get(id, [])
+	var result: Array[String] = []
+	for value in raw:
+		result.append(String(value))
+	return result
 
 
 func topo_sort() -> Array[String]:
@@ -305,3 +311,13 @@ func topo_sort() -> Array[String]:
 		keep[id] = true
 	
 	return topo_sort_subset(keep)
+
+
+func get_root_nodes() -> Array[BaseNode]:
+	var roots: Array[BaseNode] = []
+
+	for node in nodes:
+		if node != null and node.is_root_node():
+			roots.append(node)
+	
+	return roots

@@ -1,18 +1,16 @@
 @tool
 class_name InputSocket
-extends RefCounted
+extends Socket
 
-var socket_name: String
-var type: SocketCompatibility.SocketType
-var socket_semantic: SocketCompatibility.SocketSemantic
+
 var default: Variant
 
 
 func _init(
 	_socket_name: String, 
-	_type: SocketCompatibility.SocketType, 
+	_type: Socket.Type, 
 	_default: Variant = null,
-	_socket_semantic: SocketCompatibility.SocketSemantic = SocketCompatibility.SocketSemantic.NONE
+	_socket_semantic: Socket.Semantic = Socket.Semantic.NONE
 	) -> void:
 	
 	socket_name = _socket_name
@@ -21,11 +19,6 @@ func _init(
 	default = _default
 
 
-func get_type_name() -> String:
-	return SocketCompatibility.TYPE_NAMES.get(type, "float")
 
 func to_uniform() -> Dictionary:
 	return {"type": get_type_name(), "default": default}
-
-func get_declaration(var_name: String) -> String:
-	return "%s %s" % [get_type_name(), var_name]

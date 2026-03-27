@@ -10,13 +10,13 @@ var pending_uniform_resources: Dictionary = {}
 
 func assemble(data: Dictionary, registry: LibraryRegistry = null) -> Graph:
 	var graph := Graph.new()
-
+	
 	pending_uniform_resources.clear()
 	
 	create_nodes(graph, data["nodes"], registry)
 	apply_all_params(graph, data["nodes"])
 	connect_links(graph, data["links"])
-
+	
 	graph.uniform_resource_paths = pending_uniform_resources.duplicate(true)
 	return graph
 
@@ -48,8 +48,14 @@ func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> BaseN
 			String(node_dict.get("node_id", ""))
 		)
 	
+	# TEMP legacy fallback:
+	# Old transport payloads still use "class" instead of "lib_id/node_id".
+	if node == null and node_dict.has("class"):
+		node = registry.create_legacy_node(String(node_dict.get("class", "")))
+	
 	if node != null:
 		node.set_registry(registry) # инъекция контекста
+		node.ensure_setup() # инициализация после регистрации
 	
 	return node
 
@@ -132,13 +138,8 @@ func apply_param(node: BaseNode, key: String, value) -> void:
 		node.call("set_%s" % key, value)
 		return
 	
-	var normalized: String = key.to_lower().replace(" ", "_").replace("-", "_")
-
-	var udefs: Dictionary = node.get_uniform_definitions()
-	if not udefs.has(normalized):
-		logger.log_warning("Unknown uniform param: %s (node=%s, key=%s)" % [normalized, String(node.node_name), key])
-	
-	node.set_uniform_override(normalized, value)
+	logger.log_debug("apply_param: %s, %s, %s, %s" % [node.node_name, key, value, typeof(value)])
+	node.set_uniform_override(key, value)
 
 
 func connect_links(graph: Graph, links) -> void:

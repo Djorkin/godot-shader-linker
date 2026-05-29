@@ -17,9 +17,6 @@ var outgoing: Dictionary = {}
 var incoming: Dictionary = {}
 var deps_dirty: bool = true
 
-var uniform_resource_paths: Dictionary = {}
-
-
 
 func add_node(node_id: String, node: BaseNode) -> void:
 	if node_id == "": 
@@ -72,7 +69,7 @@ func set_links(new_links: Array[SocketLink]) -> void:
 	
 	for item in new_links:
 		add_link(item)
-
+	
 	deps_dirty = true
 
 

@@ -1,7 +1,4 @@
 /* 
- * SPDX-FileCopyrightText: 2025 D.Jorkin
- * SPDX-License-Identifier: GPL-3.0-or-later
- *
  * Adapted from Blender Cycles color-blend helpers:
  *   node_color_blend.h
  *   node_mix_color.osl

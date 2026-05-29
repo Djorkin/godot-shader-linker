@@ -35,15 +35,21 @@ func collect_socket_uniform(node: NodeShading, socket: InputSocket) -> void:
 	if override_value != null:
 		default_value = override_value
 	
-	var uniform := GLSLUniform.new(socket.type, uniform_name, default_value)
+	var uniform_hint = GLSLUniform.Hint.NONE
+	var uniform_hint_params = null
+	
+	if socket.uniform_hint != GLSLUniform.Hint.NONE:
+		uniform_hint = socket.uniform_hint
+		uniform_hint_params = socket.uniform_hint_params
+	
+	var uniform := GLSLUniform.new(socket.type, uniform_name, default_value, uniform_hint, uniform_hint_params)
 	
 	uniform_block.append(uniform)
 
 
 func collect_requested_uniforms(node: NodeShading) -> void:
 	for uniform in node.get_requested_uniforms():
-		if uniform == null:
-			continue
+		if uniform == null: continue
 	
 		var uniform_key := normalize_socket_name(uniform.name)
 		var uniform_name := get_uniform_name(node, uniform_key)

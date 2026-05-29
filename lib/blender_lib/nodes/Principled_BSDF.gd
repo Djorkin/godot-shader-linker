@@ -1,185 +1,171 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
-
 @tool
-class_name PrincipledBSDFModule
-extends BaseModule
+extends NodeShading
 
-func _init() -> void:
-	super._init()
-	module_name = "Principled BSDF"
+
+func setup() -> void:
+	set_node_name("Principled BSDF")
 	
-	input_sockets = [
-		InputSocket.new("Base_Color", SocketCompatibility.SocketType.VEC4, Vector4(0.8, 0.8, 0.8, 1.0)), # 0
-		InputSocket.new("Metallic", SocketCompatibility.SocketType.FLOAT, 0.0), # 1
-		InputSocket.new("Roughness", SocketCompatibility.SocketType.FLOAT, 0.5), # 2
-		InputSocket.new("IOR", SocketCompatibility.SocketType.FLOAT, 1.45), # 3
-		InputSocket.new("Alpha", SocketCompatibility.SocketType.FLOAT, 1.0), # 4
-		InputSocket.new("Normal", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)), # 5
-		InputSocket.new("Weight", SocketCompatibility.SocketType.FLOAT, 1.0), # 6
-		InputSocket.new("Diffuse_Roughness", SocketCompatibility.SocketType.FLOAT, 0.0), # 7
-		InputSocket.new("Subsurface_Weight", SocketCompatibility.SocketType.FLOAT, 0.0), # 8
-		InputSocket.new("Subsurface_Radius", SocketCompatibility.SocketType.VEC3, Vector3(1.0, 0.2, 0.1)), # 9
-		InputSocket.new("Subsurface_Scale", SocketCompatibility.SocketType.FLOAT, 0.05), # 10
-		InputSocket.new("Subsurface_IOR", SocketCompatibility.SocketType.FLOAT, 1.4), # 11
-		InputSocket.new("Subsurface_Anisotropy", SocketCompatibility.SocketType.FLOAT, 0.0), # 12
-		InputSocket.new("Specular_IOR_Level", SocketCompatibility.SocketType.FLOAT, 0.5), # 13
-		InputSocket.new("Specular_Tint", SocketCompatibility.SocketType.VEC4, Vector4(1.0, 1.0, 1.0, 1.0)), # 14
-		InputSocket.new("Anisotropic", SocketCompatibility.SocketType.FLOAT, 0.0), # 15
-		InputSocket.new("Anisotropic_Rotation", SocketCompatibility.SocketType.FLOAT, 0.0), # 16
-		InputSocket.new("Tangent", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)), # 17
-		InputSocket.new("Transmission_Weight", SocketCompatibility.SocketType.FLOAT, 0.0), # 18
-		InputSocket.new("Coat_Weight", SocketCompatibility.SocketType.FLOAT, 0.0), # 19
-		InputSocket.new("Coat_Roughness", SocketCompatibility.SocketType.FLOAT, 0.0), # 20
-		InputSocket.new("Coat_IOR", SocketCompatibility.SocketType.FLOAT, 1.45), # 21
-		InputSocket.new("Coat_Tint", SocketCompatibility.SocketType.VEC4, Vector4(1.0, 1.0, 1.0, 1.0)), # 22
-		InputSocket.new("Coat_Normal", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)), # 23
-		InputSocket.new("Sheen_Weight", SocketCompatibility.SocketType.FLOAT, 0.0), # 24
-		InputSocket.new("Sheen_Roughness", SocketCompatibility.SocketType.FLOAT, 0.0), # 25
-		InputSocket.new("Sheen_Tint", SocketCompatibility.SocketType.VEC4, Vector4(1.0, 1.0, 1.0, 1.0)), # 26
-		InputSocket.new("Emission", SocketCompatibility.SocketType.VEC4, Vector4(0.0, 0.0, 0.0, 1.0)), # 27
-		InputSocket.new("Emission_Strength", SocketCompatibility.SocketType.FLOAT, 0.0), # 28
-		InputSocket.new("Thin_Film_Thickness", SocketCompatibility.SocketType.FLOAT, 0.0), # 29
-		InputSocket.new("Thin_Film_IOR", SocketCompatibility.SocketType.FLOAT, 1.33), # 30
-	]
-	output_sockets = [
-		OutputSocket.new("BSDF", SocketCompatibility.SocketType.SHADER)
-	]
+	create_socket(
+		InputSocket.new("Base_Color", Socket.Type.VEC4, Vector4(0.8, 0.8, 0.8, 1.0))
+			.with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR)) # 0
+	create_socket(
+		InputSocket.new("Metallic", Socket.Type.FLOAT, 0.0)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1])) # 1
+	create_socket(
+		InputSocket.new("Roughness", Socket.Type.FLOAT, 0.5)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1])) # 2
+	create_socket(
+		InputSocket.new("IOR", Socket.Type.FLOAT, 1.45)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [1.0, 100.0])) # 3
+	create_socket(
+		InputSocket.new("Alpha", Socket.Type.FLOAT, 1.0)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1])) # 4
 	
-	for socket in output_sockets:
-		socket.set_parent_module(self)
-
-
-func get_include_files() -> Array[String]:
-	return [super.inc("PHYSICAL"), super.inc("MATH"), super.inc("MATERIAL"), super.inc("BSDF_PRINCIPLED")]
-
-
-func get_uniform_definitions() -> Dictionary:
-	var u = {}
-	for s in get_input_sockets():
-		if s.source:
-			continue
-		var name = s.name.to_lower()
-		if name == "screen_texture":
-			u["SCREEN_TEXTURE"] = [ShaderSpec.ShaderType.SAMPLER2D, null, ShaderSpec.UniformHint.SCREEN_TEXTURE]
-			continue
-		var def = s.to_uniform()
-
-		match s.name:
-			"Base_Color", "Specular_Tint", "Coat_Tint", "Sheen_Tint", "Emission":
-				def["hint"] = ShaderSpec.UniformHint.SOURCE_COLOR
-			"Metallic", "Roughness", "Alpha", "Transmission_Weight", "Coat_Weight", "Coat_Roughness", "Sheen_Weight", "Sheen_Roughness", "IOR_Level":
-				def["hint"] = ShaderSpec.UniformHint.RANGE
-				def["hint_params"] = {"min":0, "max":1}
-			"IOR":
-				def["hint"] = ShaderSpec.UniformHint.RANGE
-				def["hint_params"] = {"min":1.0, "max":100.0}
-			"Coat_IOR":
-				def["hint"] = ShaderSpec.UniformHint.RANGE
-				def["hint_params"] = {"min":1.0, "max":4.0}
-			"Emission_Strength":
-				def["hint"] = ShaderSpec.UniformHint.RANGE
-				def["hint_params"] = {"min":0, "max":100}
-			"Specular_IOR_Level":
-				def["hint"] = ShaderSpec.UniformHint.RANGE
-				def["hint_params"] = {"min":0, "max":1}
-			_:
-				pass
-
-		u[name] = def
-	return u
-
-func get_compile_defines() -> Array[String]:
-	var defs: Array[String] = []
-
-	# Transmission check has priority — if Transmission is present, ALPHA_TRANSFER is also required.
-	var trans_socket := input_sockets[18]
-	var trans_val = uniform_overrides.get("Transmission_Weight", uniform_overrides.get("transmission_weight", trans_socket.default))
-	var has_transmission := trans_socket.source != null or float(trans_val) > 0.0
-	if has_transmission:
-		defs.append("ALPHA_TRANSFER")
-		defs.append("TRANSMISSION")
-		return defs
-
-	# Otherwise check Alpha
-	var alpha_socket := input_sockets[4]
-	var alpha_val = uniform_overrides.get("Alpha", uniform_overrides.get("alpha", alpha_socket.default))
-	if alpha_socket.source != null or not is_equal_approx(float(alpha_val), 1.0):
-		defs.append("ALPHA_TRANSFER")
-
-	return defs
-
-func get_input_sockets() -> Array[InputSocket]:
-	return input_sockets
-
-func get_code_blocks() -> Dictionary:
-	var inputs = get_input_args()
-
-	# If Normal input is not connected, use built-in NORMAL
-	var normal_expr = ""
-	if input_sockets[5].source == null:
-		normal_expr = "NORMAL"
-	else:
-		normal_expr = inputs[5]
-
-	var args = {
-		"base_color": inputs[0],
-		"metallic": inputs[1],
-		"roughness": inputs[2],
-		"ior": inputs[3],
-		"alpha": inputs[4],
-		"normal": normal_expr, 
-		"view": "normalize(VIEW)",
-		"weight": "1.0",
-		"specular_ior_level": inputs[13],
-		"specular_tint": inputs[14],
-		"transmission_weight": inputs[18],
-		"coat_weight": inputs[19],
-		"coat_roughness": inputs[20],
-		"coat_ior": inputs[21],
-		"coat_tint": inputs[22],
-		"cnormal": "NORMAL",
-		"sheen_weight": inputs[24],
-		"sheen_roughness": inputs[25],
-		"sheen_tint": inputs[26],
-		"emission": inputs[27],
-		"emission_strength": inputs[28],
-		"do_multiscatter": "true",
-		"render_surface_type": "0",
-		"screen_uv": "SCREEN_UV",
-		"material_var": get_output_vars()["BSDF"],
-		"module": module_name,
-		"uid": unique_id,
-	}
-
-	var template = """
-// {module}: {uid}
-Material {material_var} = bsdf_mini(
-{base_color}, 
-{metallic}, 
-{roughness}, 
-{ior}, 
-{alpha}, 
-{normal}, 
-{view}, 
-{weight}, 
-{specular_ior_level}, 
-{specular_tint}, 
-{transmission_weight}, 
-{coat_weight}, 
-{coat_roughness}, 
-{coat_ior}, 
-{coat_tint}, 
-{cnormal}, 
-{sheen_weight}, 
-{sheen_roughness}, 
-{sheen_tint}, 
-{emission}, 
-{emission_strength}, 
-{do_multiscatter}, 
-{screen_uv}
+	create_socket(InputSocket.new("Normal", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0))) # 5
+	create_socket(InputSocket.new("Weight", Socket.Type.FLOAT, 1.0)) # 6
+	create_socket(InputSocket.new("Diffuse_Roughness", Socket.Type.FLOAT, 0.0)) # 7
+	create_socket(InputSocket.new("Subsurface_Weight", Socket.Type.FLOAT, 0.0)) # 8
+	create_socket(InputSocket.new("Subsurface_Radius", Socket.Type.VEC3, Vector3(1.0, 0.2, 0.1))) # 9
+	create_socket(InputSocket.new("Subsurface_Scale", Socket.Type.FLOAT, 0.05)) # 10
+	create_socket(InputSocket.new("Subsurface_IOR", Socket.Type.FLOAT, 1.4)) # 11
+	create_socket(InputSocket.new("Subsurface_Anisotropy", Socket.Type.FLOAT, 0.0)) # 12
+	
+	create_socket(
+		InputSocket.new("Specular_IOR_Level", Socket.Type.FLOAT, 0.5)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1])) # 13
+	create_socket(
+		InputSocket.new("Specular_Tint", Socket.Type.VEC4, Vector4(1.0, 1.0, 1.0, 1.0))
+			.with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR)) # 14
+	
+	create_socket(InputSocket.new("Anisotropic", Socket.Type.FLOAT, 0.0)) # 15
+	create_socket(InputSocket.new("Anisotropic_Rotation", Socket.Type.FLOAT, 0.0)) # 16
+	create_socket(InputSocket.new("Tangent", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0))) # 17
+	
+	create_socket(
+		InputSocket.new("Transmission_Weight", Socket.Type.FLOAT, 0.0)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1])) # 18
+	create_socket(
+		InputSocket.new("Coat_Weight", Socket.Type.FLOAT, 0.0)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1])) # 19
+	create_socket(
+		InputSocket.new("Coat_Roughness", Socket.Type.FLOAT, 0.0)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1])) # 20
+	create_socket(
+		InputSocket.new("Coat_IOR", Socket.Type.FLOAT, 1.45)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [1.0, 4.0])) # 21
+	create_socket(
+		InputSocket.new("Coat_Tint", Socket.Type.VEC4, Vector4(1.0, 1.0, 1.0, 1.0))
+			.with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR)) # 22
+	
+	create_socket(InputSocket.new("Coat_Normal", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0))) # 23
+	
+	create_socket(
+		InputSocket.new("Sheen_Weight", Socket.Type.FLOAT, 0.0)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1])) # 24
+	create_socket(
+		InputSocket.new("Sheen_Roughness", Socket.Type.FLOAT, 0.0)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1])) # 25
+	create_socket(
+		InputSocket.new("Sheen_Tint", Socket.Type.VEC4, Vector4(1.0, 1.0, 1.0, 1.0))
+			.with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR)) # 26
+	create_socket(
+		InputSocket.new("Emission", Socket.Type.VEC4, Vector4(0.0, 0.0, 0.0, 1.0))
+			.with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR)) # 27
+	create_socket(
+		InputSocket.new("Emission_Strength", Socket.Type.FLOAT, 0.0)
+			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 100])) # 28
+	
+	create_socket(InputSocket.new("Thin_Film_Thickness", Socket.Type.FLOAT, 0.0)) # 29
+	create_socket(InputSocket.new("Thin_Film_IOR", Socket.Type.FLOAT, 1.33)) # 30
+	
+	create_socket(OutputSocket.new("BSDF", Socket.Type.SHADER)) # 0
+	
+	request_inc("PHYSICAL")
+	request_inc("MATH")
+	request_inc("MATERIAL")
+	request_inc("BSDF_PRINCIPLED")
+	
+	request_define(
+		GLSLDefineRequest.new("TRANSMISSION")
+			.bind_to_socket(-1, 18, true)
+			.when_condition(SocketCondition.greater_than(18, 0.0))
+	)
+	
+	request_define(
+		GLSLDefineRequest.new("ALPHA_TRANSFER")
+			.bind_to_socket(-1, 18, true)
+			.when_condition(SocketCondition.greater_than(18, 0.0))
+	)
+	
+	request_define(
+		GLSLDefineRequest.new("ALPHA_TRANSFER")
+			.bind_to_socket(-1, 4, true)
+			.when_condition(SocketCondition.not_equal(4, 1.0).with_epsilon(0.0001))
+	)
+	
+	
+	request_template(
+		GLSLCodeTemplate.new(
+			GLSLCodeTemplate.Stage.FRAGMENT,
+"""
+// {node}: {uid}
+Material {local_var} = bsdf_mini(
+	{base_color},
+	{metallic},
+	{roughness},
+	{ior},
+	{alpha},
+	{normal},
+	normalize(VIEW),
+	1.0,
+	{specular_ior_level},
+	{specular_tint},
+	{transmission_weight},
+	{coat_weight},
+	{coat_roughness},
+	{coat_ior},
+	{coat_tint},
+	NORMAL,
+	{sheen_weight},
+	{sheen_roughness},
+	{sheen_tint},
+	{emission},
+	{emission_strength},
+	true,
+	SCREEN_UV
 );
 """
-	var blocks = {}
-	blocks["fragment_%s" % unique_id] = {"stage":"fragment", "code": generate_code_block("fragment", template, args)}
-	return blocks
+		).bind_to_socket(0, 5, true)
+	)
+	
+	request_template(
+		GLSLCodeTemplate.new(
+			GLSLCodeTemplate.Stage.FRAGMENT,
+"""
+// {node}: {uid}
+Material {local_var} = bsdf_mini(
+	{base_color},
+	{metallic},
+	{roughness},
+	{ior},
+	{alpha},
+	NORMAL,
+	normalize(VIEW),
+	1.0,
+	{specular_ior_level},
+	{specular_tint},
+	{transmission_weight},
+	{coat_weight},
+	{coat_roughness},
+	{coat_ior},
+	{coat_tint},
+	NORMAL,
+	{sheen_weight},
+	{sheen_roughness},
+	{sheen_tint},
+	{emission},
+	{emission_strength},
+	true,
+	SCREEN_UV
+);
+""").bind_to_socket(0, 5, false))

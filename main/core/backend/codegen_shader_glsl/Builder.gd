@@ -2,9 +2,8 @@
 class_name ShaderBuilder
 extends RefCounted
 
-var uniform_resources := {}
-var uniform_object_resources := {}
 
+var resource_uniforms: Array[GLSLResourceUniform] = []
 
 var _shader_type: String
 var render_modes: Array[String] = []
@@ -12,11 +11,11 @@ var defines: Array[String] = []
 var includes: Array[String] = []
 var uniforms: Array[String] = []
 
-
 var global_blocks := []
 var function_blocks := []
 var vertex_blocks := []
 var fragment_blocks := []
+
 
 func shader_type(type: String) -> void:
 	_shader_type = type
@@ -26,9 +25,15 @@ func add_render_modes(render_mode_block: Array[String]) -> void:
 	render_modes.append_array(render_mode_block)
 
 
-func add_define(define_block: Array[String]) -> void:
+func add_defines(define_block: Array[String]) -> void:
 	for def in define_block:
 		defines.append("#define %s" % def)
+
+
+func add_resource_uniforms(resource_uniform_block: Array[GLSLResourceUniform]) -> void:
+	for uniform in resource_uniform_block:
+		add_uniform(uniform)
+		resource_uniforms.append(uniform)
 
 
 func add_includes(include_block: Array[String]):
@@ -52,9 +57,22 @@ func add_uniform(uniform: GLSLUniform) -> void:
 	uniforms.append(uniform_str)
 
 
+func add_shared_varyings(_vars: Array[GLSLSharedVar]) -> void:
+	for _var in _vars:
+		var type: String = SocketCompatibility.TYPE_TO_GLSL.get(_var.type, "") 
+		var name: String = _var.glsl_name
+		global_blocks.append("varying %s %s;" % [type, name])
+
+
+func add_instance_uniforms(_uniforms: Array[GLSLInstanceUniform]) -> void:
+	for uniform in _uniforms:
+		var type: String = SocketCompatibility.TYPE_TO_GLSL.get(uniform.type, "")
+		global_blocks.append("instance uniform %s %s : instance_index(%d);" % [type, uniform.name, uniform.index])
+
+
 func add_code(block: GLSLCodeTemplate) -> void:
 	var code := String(block.template).strip_edges()
-
+	
 	match block.stage:
 		GLSLCodeTemplate.Stage.FUNCTIONS:
 			function_blocks.append(code)
@@ -62,10 +80,6 @@ func add_code(block: GLSLCodeTemplate) -> void:
 			vertex_blocks.append(code)
 		GLSLCodeTemplate.Stage.FRAGMENT:
 			fragment_blocks.append(code)
-
-
-func add_shared_varyings(code: String) -> void:
-	global_blocks.append(code)
 
 
 func add_vertex_code(code: String) -> void:
@@ -95,7 +109,7 @@ func build_shader() -> String:
 	if uniforms:
 		parts.append("// UNIFORMS")
 		parts.append("\n".join(uniforms))
-
+	
 	if includes:
 		parts.append("#define INCLUDE_WRAPPER" + "\n") 
 		parts.append("// INCLUDES")

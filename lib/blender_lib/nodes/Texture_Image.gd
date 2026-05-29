@@ -1,9 +1,6 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
-
 @tool
-class_name TextureImageModule
-extends BaseModule
+extends NodeShading
+
 
 enum InterpolationType { LINEAR, CLOSEST, CUBIC }
 enum ProjectionType { FLAT, BOX, SPHERE, TUBE }
@@ -11,87 +8,200 @@ enum ExtensionType { REPEAT, EXTEND, CLIP, MIRROR }
 enum ColorSpaceType { SRGB, NON_COLOR }
 enum AlphaModeType { STRAIGHT, PREMULTIPLIED, CHANNEL_PACKED, NONE }
 
-@export_enum("Linear", "Closest", "Cubic") var interpolation: int = InterpolationType.LINEAR
-@export_enum("Flat", "Box", "Sphere", "Tube") var projection: int = ProjectionType.FLAT
-@export_range(0, 1, 0.01) var box_blend: float = 0.0
-@export_enum("Repeat", "Extend", "Clip", "Mirror") var extension: int = ExtensionType.REPEAT
-@export_enum("sRGB", "Non-Color") var color_space: int = ColorSpaceType.SRGB
-@export_enum("Straight", "Premultiplied", "ChannelPacked", "None") var alpha_mode: int = AlphaModeType.STRAIGHT
 
-func _init() -> void:
-	super._init()
-	module_name = "Texture Image"
+var interpolation: int = InterpolationType.LINEAR
+var projection: int = ProjectionType.FLAT
+var box_blend: float = 0.0
+var extension: int = ExtensionType.REPEAT
+var color_space: int = ColorSpaceType.SRGB
+var alpha_mode: int = AlphaModeType.STRAIGHT
+var image_path: String = ""
+var image_texture_uniform: GLSLResourceUniform = null
 
-	input_sockets = [
-		InputSocket.new("Vector", SocketCompatibility.SocketType.VEC3, Vector3.ZERO)
-	]
 
-	output_sockets = [
-		OutputSocket.new("Color", SocketCompatibility.SocketType.VEC4),
-		OutputSocket.new("Alpha", SocketCompatibility.SocketType.FLOAT)
-	]
+func setup() -> void:
+	set_node_name("Texture Image")
+	
+	create_socket(InputSocket.new("Vector", Socket.Type.VEC3, Vector3.ZERO))
+	create_socket(OutputSocket.new("Color", Socket.Type.VEC4))
+	create_socket(OutputSocket.new("Alpha", Socket.Type.FLOAT))
+	
+	request_inc("COORDS")
+	request_inc("COLOR_CONVERSIONS")
+	request_inc("STRUCT_TEX_IMG")
+	request_inc("TEX_IMAGE")
+	
+	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.OBJECT_NORMAL))
+	
+	image_texture_uniform = GLSLResourceUniform.new(
+		Socket.Type.SAMPLER_2D,
+		"image_texture",
+		image_path,
+		null,
+		true,
+		get_image_texture_hint()
+	)
+	request_resource_uniform(image_texture_uniform)
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"interpolation",
+			interpolation,
+			GLSLUniform.Hint.ENUM,
+			["Linear", "Closest", "Cubic"]
+		)
+	)
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"projection",
+			projection,
+			GLSLUniform.Hint.ENUM,
+			["Flat", "Box", "Sphere", "Tube"]
+		)
+	)
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.FLOAT,
+			"box_blend",
+			box_blend,
+			GLSLUniform.Hint.RANGE,
+			[0, 1, 0.01]
+		)
+	)
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"extension",
+			extension,
+			GLSLUniform.Hint.ENUM,
+			["Repeat", "Extend", "Clip", "Mirror"]
+		)
+	)
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"color_space",
+			color_space,
+			GLSLUniform.Hint.ENUM,
+			["sRGB", "Non-Color"]
+		)
+	)
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"alpha_mode",
+			alpha_mode,
+			GLSLUniform.Hint.ENUM,
+			["Straight", "Premultiplied", "ChannelPacked", "None"]
+		)
+	)
+	
+	var color_connected := GLSLCodeTemplate.new(
+		GLSLCodeTemplate.Stage.FRAGMENT,
+		build_fragment_code("{vector}", "{local_var}")
+	)
+	color_connected.bind = SocketBind.new(0, 0, true).when_output_active(true).when_input_active(true)
+	request_template(color_connected)
 
-	for socket in output_sockets:
-		socket.set_parent_module(self)
+	var alpha_connected := GLSLCodeTemplate.new(
+		GLSLCodeTemplate.Stage.FRAGMENT,
+		build_fragment_alpha_code("{vector}", "{local_var}")
+	)
+	alpha_connected.bind = SocketBind.new(1, 0, true).when_output_active(true).when_input_active(true)
+	request_template(alpha_connected)
 
-func get_include_files() -> Array[String]:
-	return [
-		super.inc("COORDS"), 
-		super.inc("COLOR_CONVERSIONS"), 
-		super.inc("STRUCT_TEX_IMG"), 
-		super.inc("TEX_IMAGE"),
-	]
+	var color_fallback := GLSLCodeTemplate.new(
+		GLSLCodeTemplate.Stage.FRAGMENT,
+		build_fragment_code("vec3(UV, 0.0)", "output_%s_color" % unique_id)
+	)
+	color_fallback.bind = SocketBind.new(0, 0, true).when_output_active(true).when_input_active(false)
+	request_template(color_fallback)
 
-func get_required_shared_varyings() -> Array[int]:
-	return [ShaderSpec.SharedVar.OBJECT_NORMAL]
+	var alpha_fallback := GLSLCodeTemplate.new(
+		GLSLCodeTemplate.Stage.FRAGMENT,
+		build_fragment_alpha_code("vec3(UV, 0.0)", "output_%s_alpha" % unique_id)
+	)
+	alpha_fallback.bind = SocketBind.new(1, 0, true).when_output_active(true).when_input_active(false)
+	request_template(alpha_fallback)
 
-func get_uniform_definitions() -> Dictionary:
-	return {
-		"image_texture": [ShaderSpec.ShaderType.SAMPLER2D, null],
-		"interpolation": [ShaderSpec.ShaderType.INT, interpolation, ShaderSpec.UniformHint.ENUM, ["Linear","Closest","Cubic"]],
-		"projection": [ShaderSpec.ShaderType.INT, projection, ShaderSpec.UniformHint.ENUM, ["Flat","Box","Sphere","Tube"]],
-		"box_blend": [ShaderSpec.ShaderType.FLOAT, box_blend, ShaderSpec.UniformHint.RANGE, {"min":0, "max":1, "step":0.01}],
-		"extension": [ShaderSpec.ShaderType.INT, extension, ShaderSpec.UniformHint.ENUM, ["Repeat","Extend","Clip","Mirror"]],
-		"color_space": [ShaderSpec.ShaderType.INT, color_space, ShaderSpec.UniformHint.ENUM, ["sRGB","Non-Color"]],
-		"alpha_mode": [ShaderSpec.ShaderType.INT, alpha_mode, ShaderSpec.UniformHint.ENUM, ["Straight","Premultiplied","ChannelPacked","None"]],
-	}
 
-func get_code_blocks() -> Dictionary:
-	var outputs = get_output_vars()
-	var inputs = get_input_args()
+func build_fragment_code(coord_expr: String, output_expr: String) -> String:
+	return """
+	// {node}: {uid}
+	Tex_img_params params_{uid};
+	params_{uid}.interpolation = {interpolation};
+	params_{uid}.projection = {projection};
+	params_{uid}.box_blend = {box_blend};
+	params_{uid}.extension = {extension};
+	params_{uid}.color_space = {color_space};
+	params_{uid}.alpha_mode = {alpha_mode};
+	
+	vec4 tex_{uid} = _sample_image(
+		vec3(%s),
+		{sv_object_normal} * ROT_X(-90.0),
+		{image_texture},
+		params_{uid}
+	);
+	
+	vec4 %s = tex_{uid};
+	""" % [coord_expr, output_expr]
 
-	var coord_expr: String = inputs[0]
-	if input_sockets[0].source == null:
-		coord_expr = "vec3(UV, 0.0)"
 
-	var args = {
-		"uid": unique_id,
-		"module": module_name,
-		"coord": coord_expr,
-		"color": outputs["Color"],
-		"alpha": outputs["Alpha"],
-		"object_normal": ShaderSpec.shared_var_name(ShaderSpec.SharedVar.OBJECT_NORMAL),
-	}
+func build_fragment_alpha_code(coord_expr: String, output_expr: String) -> String:
+	return """
+	// {node}: {uid}
+	Tex_img_params params_{uid};
+	params_{uid}.interpolation = {interpolation};
+	params_{uid}.projection = {projection};
+	params_{uid}.box_blend = {box_blend};
+	params_{uid}.extension = {extension};
+	params_{uid}.color_space = {color_space};
+	params_{uid}.alpha_mode = {alpha_mode};
+	
+	vec4 tex_{uid} = _sample_image(
+		vec3(%s),
+		{sv_object_normal} * ROT_X(-90.0),
+		{image_texture},
+		params_{uid}
+	);
+	
+	float %s = tex_{uid}.a;
+	""" % [coord_expr, output_expr]
 
-	var frag_code := """
-// {module}: {uid}
-Tex_img_params params_{uid};
-params_{uid}.interpolation  = u_{uid}_interpolation;
-params_{uid}.projection     = u_{uid}_projection;
-params_{uid}.box_blend      = u_{uid}_box_blend;
-params_{uid}.extension      = u_{uid}_extension;
-params_{uid}.color_space    = u_{uid}_color_space;
-params_{uid}.alpha_mode     = u_{uid}_alpha_mode;
 
-vec4 tex_{uid} = _sample_image(vec3({coord}), 
-								{object_normal} * ROT_X(-90.0),
-								u_{uid}_image_texture,
-								params_{uid});
+func get_prefixed_name(param_name: String) -> String:
+	return "u_%s_%s" % [unique_id.replace("-", "_"), param_name]
 
-vec4 {color} = tex_{uid};
 
-"""
+func set_image_path(value) -> void:
+	image_path = "" if value == null else String(value)
+	if image_texture_uniform != null:
+		image_texture_uniform.source_path = image_path
 
-	return {
-		"fragment_%s" % unique_id : {"stage":"fragment", "code": generate_code_block("fragment", frag_code, args)}
-	}
+
+func get_image_texture_hint() -> int:
+	if color_space == ColorSpaceType.SRGB:
+		return GLSLUniform.Hint.SOURCE_COLOR
+	return GLSLUniform.Hint.NONE
+
+
+func set_uniform_override(name: String, value) -> void:
+	match name:
+		"interpolation":
+			interpolation = int(value)
+		"projection":
+			projection = int(value)
+		"box_blend":
+			box_blend = float(value)
+		"extension":
+			extension = int(value)
+		"color_space":
+			color_space = int(value)
+		"alpha_mode":
+			alpha_mode = int(value)
+	
+	if image_texture_uniform != null:
+		image_texture_uniform.hint = get_image_texture_hint()
+	
+	super.set_uniform_override(name, value)

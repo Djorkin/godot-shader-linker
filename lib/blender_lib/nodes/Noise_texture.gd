@@ -1,14 +1,8 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
-
 @tool
-class_name NoiseTextureModule
-extends BaseModule
+extends NodeShading
 
 
 enum DimensionType { D1, D2, D3, D4 }
-@export_enum("1D", "2D", "3D", "4D") var dimensions: int = DimensionType.D3
-
 enum FractalType {
 	MULTIFRACTAL,
 	RIDGED_MULTIFRACTAL,
@@ -16,208 +10,156 @@ enum FractalType {
 	FBM,
 	HETERO_TERRAIN
 }
-@export_enum("Multifractal", "Ridged Multifractal", "Hybrid Multifractal", "fBm", "Hetero Terrain") var fractal_type: int = FractalType.FBM
 
-@export var normalize: bool = true
-@export_range(-1000, 1000, 0.1) var w_param: float = 0.0
-@export_range(-1000, 1000, 0.1) var scale: float = 5.0
-@export_range(0, 15, 0.1) var detail: float = 2.0
-@export_range(0, 1, 0.01) var roughness: float = 0.5
-@export_range(0, 1000, 0.1) var lacunarity: float = 2.0
-@export_range(-1000, 1000, 0.1) var offset: float = 0.0
-@export_range(0, 1000, 0.1) var gain: float = 0.5
-@export_range(-1000, 1000, 0.1) var distortion: float = 0.0
+var dimensions: int = DimensionType.D3
+var fractal_type: int = FractalType.FBM
+var normalize: bool = true
 
 
-func _init() -> void:
-	super._init()
-	module_name = "Noise Texture"
-
-	input_sockets = [
-		InputSocket.new("Vector", SocketCompatibility.SocketType.VEC3, Vector3.ZERO),
-		InputSocket.new("W", SocketCompatibility.SocketType.FLOAT, 0.0),
-		InputSocket.new("Scale", SocketCompatibility.SocketType.FLOAT, 5.0),
-		InputSocket.new("Detail", SocketCompatibility.SocketType.FLOAT, 2.0),
-		InputSocket.new("Roughness", SocketCompatibility.SocketType.FLOAT, 0.5),
-		InputSocket.new("Lacunarity", SocketCompatibility.SocketType.FLOAT, 2.0),
-		InputSocket.new("Offset", SocketCompatibility.SocketType.FLOAT, 0.0),
-		InputSocket.new("Gain", SocketCompatibility.SocketType.FLOAT, 0.5),
-		InputSocket.new("Distortion", SocketCompatibility.SocketType.FLOAT, 0.0)
-	]
-
-	output_sockets = [
-		OutputSocket.new("Value", SocketCompatibility.SocketType.FLOAT),
-		OutputSocket.new("Color", SocketCompatibility.SocketType.VEC4)
-	]
-
-	for socket in output_sockets:
-		socket.set_parent_module(self)
-
-
-func get_include_files() -> Array[String]:
-	return [
-		super.inc("COORDS"),
-		super.inc("TEX_COORD"),
-		super.inc("STRUCT_NOISE_PARAMS"),
-		super.inc("BLENDER_HASH"),
-		super.inc("NOISE_BASE"),
-		super.inc("FRACTAL_NOISE"),
-		super.inc("NOISE_TEXTURE"),
-	]
-
-
-func get_uniform_definitions() -> Dictionary:
-	var u: Dictionary = {}
-
-	u["dimensions"] = [ShaderSpec.ShaderType.INT, dimensions, ShaderSpec.UniformHint.ENUM, ["1D", "2D", "3D", "4D"]]
-	u["fractal_type"] = [ShaderSpec.ShaderType.INT, fractal_type, ShaderSpec.UniformHint.ENUM, ["Multifractal", "Ridged Multifractal", "Hybrid Multifractal", "fBm", "Hetero Terrain"]]
-	u["normalize"] = [ShaderSpec.ShaderType.BOOL, normalize]
-
-	for s in get_input_sockets():
-		if s.source:
-			continue
-		var uniform_def = s.to_uniform()
-		if s.name == "Vector":
-			pass
-		u[s.name.to_lower()] = uniform_def
-
-	if u.has("detail"):
-		u["detail"] = [ShaderSpec.ShaderType.FLOAT, u["detail"].get("default", detail), ShaderSpec.UniformHint.RANGE, {"min": 0.0, "max": 15.0, "step": 0.1}]
-	if u.has("roughness"):
-		u["roughness"] = [ShaderSpec.ShaderType.FLOAT, u["roughness"].get("default", roughness), ShaderSpec.UniformHint.RANGE, {"min": 0.0, "max": 1.0, "step": 0.01}]
-
-	return u
-
-func get_code_blocks() -> Dictionary:
-	var active := get_active_output_sockets()
-	if active.is_empty():
-		return {}
-
-	var outputs := get_output_vars()
-	var inputs := get_input_args()
-
-	var blocks: Dictionary = {}
-
-	var vector_expr: String
-	var need_varying := false
-
+func setup() -> void:
+	set_node_name("Noise Texture")
+	
+	create_socket(InputSocket.new("Vector", Socket.Type.VEC3, Vector3.ZERO))
+	create_socket(InputSocket.new("W", Socket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("Scale", Socket.Type.FLOAT, 5.0))
+	create_socket(InputSocket.new("Detail", Socket.Type.FLOAT, 2.0).with_uniform_hint(GLSLUniform.Hint.RANGE, [0.0, 15.0, 0.1]))
+	create_socket(InputSocket.new("Roughness", Socket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0.0, 1.0, 0.01]))
+	create_socket(InputSocket.new("Lacunarity", Socket.Type.FLOAT, 2.0))
+	create_socket(InputSocket.new("Offset", Socket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("Gain", Socket.Type.FLOAT, 0.5))
+	create_socket(InputSocket.new("Distortion", Socket.Type.FLOAT, 0.0))
+	
+	create_socket(OutputSocket.new("Value", Socket.Type.FLOAT))
+	create_socket(OutputSocket.new("Color", Socket.Type.VEC4))
+	
+	request_inc("COORDS")
+	request_inc("TEX_COORD")
+	request_inc("STRUCT_NOISE_PARAMS")
+	request_inc("BLENDER_HASH")
+	request_inc("NOISE_BASE")
+	request_inc("FRACTAL_NOISE")
+	request_inc("NOISE_TEXTURE")
+	
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"dimensions",
+			dimensions,
+			GLSLUniform.Hint.ENUM,
+			["1D", "2D", "3D", "4D"]
+		)
+	)
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"fractal_type",
+			fractal_type,
+			GLSLUniform.Hint.ENUM,
+			["Multifractal", "Ridged Multifractal", "Hybrid Multifractal", "fBm", "Hetero Terrain"]
+		)
+	)
+	request_uniform(GLSLUniform.new(Socket.Type.BOOL, "normalize", normalize))
+	
+	if dimensions != DimensionType.D1:
+		request_define(
+			GLSLDefineRequest.new("NEED_AABB").bind_to_socket(-1, 0, false)
+		)
+		request_instance_uniform(
+			GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MIN).bind_to_socket(-1, 0, false)
+		)
+		request_instance_uniform(
+			GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MAX).bind_to_socket(-1, 0, false)
+		)
+		request_shared_var(
+			GLSLSharedVarRequest.new(GLSLSharedVars.Var.GENERATED).bind_to_socket(-1, 0, false)
+		)
+	
+	var connected_fragment_code := build_fragment_code("{vector}")
+	var generated_fragment_code := build_fragment_code("{sv_generated}")
+	var d1_fragment_code := build_fragment_code("vec3(0.0)")
+	
+	request_template(
+		GLSLCodeTemplate.new(
+			GLSLCodeTemplate.Stage.FUNCTIONS,
+			_build_functions_code()
+		)
+	)
+	
+	request_template(
+		GLSLCodeTemplate.new(
+			GLSLCodeTemplate.Stage.FRAGMENT,
+			connected_fragment_code
+		).bind_to_socket(0, 0, true)
+	)
+	request_template(
+		GLSLCodeTemplate.new(
+			GLSLCodeTemplate.Stage.FRAGMENT,
+			connected_fragment_code
+		).bind_to_socket(1, 0, true)
+	)
+	
 	if dimensions == DimensionType.D1:
-		vector_expr = "vec3(0.0)"
+		request_template(
+			GLSLCodeTemplate.new(
+				GLSLCodeTemplate.Stage.FRAGMENT,
+				d1_fragment_code
+			).bind_to_socket(-1, 0, false)
+		)
 	else:
-		var idx_vec := 0
-		if input_sockets[idx_vec].source == null:
-			# No connection use generated coords through varying
-			need_varying = true
-			var varying_name := "gen_vec_%s" % unique_id
-			var global_decl := """
-varying vec3 %s;
-""" % varying_name
-			var vertex_code := """
-// {module}: {uid} (VERTEX)
-                {varying} = get_generated(VERTEX);
-""".format({
-				"module": module_name,
-				"uid": unique_id,
-				"varying": varying_name,
-			}).strip_edges()
-			blocks["global_genvec_%s" % unique_id] = {"stage": "global", "code": global_decl}
-			blocks["vertex_%s" % unique_id] = {"stage": "vertex", "code": vertex_code}
-			vector_expr = varying_name
-		else:
-			vector_expr = inputs[idx_vec]
+		request_template(
+			GLSLCodeTemplate.new(
+				GLSLCodeTemplate.Stage.FRAGMENT,
+				generated_fragment_code
+			).bind_to_socket(-1, 0, false)
+		)
 
 
-	# Macro override & unique function include
-	var dims_define = get_uniform_override("dimensions")
-	if dims_define == null:
-		dims_define = dimensions
-	dims_define = int(dims_define)
-
-	var fract_define = get_uniform_override("fractal_type")
-	if fract_define == null:
-		fract_define = fractal_type
-	fract_define = int(fract_define)
-
-	var uid = unique_id
-	var noise_path := super.inc("NOISE_TEXTURE")
-	var args := {
-		"uid": uid,
-		"module": module_name,
-		"vec_in": vector_expr,
-		"value_out": outputs.get("Value", "value_%s" % uid),
-		"color_out": outputs.get("Color", "color_%s" % uid),
-		"w": inputs[1],
-		"scale": inputs[2],
-		"detail": inputs[3],
-		"roughness": inputs[4],
-		"lacunarity": inputs[5],
-		"offset": inputs[6],
-		"distortion": inputs[8],
-		"gain": inputs[7],
-		"normalize": get_prefixed_name("normalize"),
-		"noise_path": noise_path,
-		"dim_define": dims_define,
-		"fract_define": fract_define
-	}
-
-	var param_lines := []
-	if dims_define == 0 or dims_define == 3:
-		param_lines.append("params_{uid}.w = {w};")
-	param_lines.append("params_{uid}.scale = {scale};")
-	param_lines.append("params_{uid}.detail = {detail};")
-	param_lines.append("params_{uid}.roughness = {roughness};")
-	param_lines.append("params_{uid}.lacunarity = {lacunarity};")
-	if fract_define in [1,2,4]:
-		param_lines.append("params_{uid}.offset = {offset};")
-	param_lines.append("params_{uid}.distortion = {distortion};")
-	if fract_define in [1,2]:
-		param_lines.append("params_{uid}.gain = {gain};")
-	if fract_define == 3:
-		param_lines.append("params_{uid}.normalize = {normalize};")
-	var params_code := "\n    ".join(param_lines).format(args)
-	args["params_code"] = params_code
-
+func get_base_func() -> String:
 	var base_funcs_np := [
 		"noise_multi_fractal_np",
 		"noise_ridged_multi_fractal_np",
 		"noise_hybrid_multi_fractal_np",
 		"noise_fbm_np",
-        "noise_hetero_terrain_np"
+		"noise_hetero_terrain_np"
 	]
 	var base_funcs_4 := [
 		"noise_multi_fractal4_np",
 		"noise_ridged_multi_fractal4_np",
 		"noise_hybrid_multi_fractal4_np",
 		"noise_fbm4_np",
-        "noise_hetero_terrain4_np"
+		"noise_hetero_terrain4_np"
 	]
-	var base_func: String
-	if dims_define == 3:
-		base_func = base_funcs_4[fract_define]
-	else:
-		base_func = base_funcs_np[fract_define]
+	
+	if int(dimensions) == DimensionType.D4:
+		return base_funcs_4[int(fractal_type)]
+	
+	return base_funcs_np[int(fractal_type)]
 
+
+func _build_functions_code() -> String:
+	var base_func := get_base_func()
 	var body := ""
-	match dims_define:
-		0:
+	
+	match int(dimensions):
+		DimensionType.D1:
 			body = """
     float pw = params.w * params.scale;
     if (params.distortion != 0.0) {
         float pd = pw + _rand_float_offset(0.0);
         pw += snoise(pd) * params.distortion;
     }
-
-    value = {base_func}(pw, params);
-
+	
+    value = %s(pw, params);
+	
     float q1 = pw + _rand_float_offset(1.0);
     float q2 = pw + _rand_float_offset(2.0);
     vec3 c = vec3(
-        {base_func}(q1, params),
-        {base_func}(q2, params),
+        %s(q1, params),
+        %s(q2, params),
         0.0);
     color = vec4(value, c.r, c.g, 1.0);
-    """
-		1:
+	""" % [base_func, base_func, base_func]
+		DimensionType.D2:
 			body = """
     vec2 p2 = coord.xy * params.scale;
     if (params.distortion != 0.0) {
@@ -226,18 +168,18 @@ varying vec3 %s;
             snoise(p2 + _rand_vec2_offset(1.0))
         ) * params.distortion;
     }
-
-    value = {base_func}(p2, params);
-
+	
+    value = %s(p2, params);
+	
     vec2 q1 = p2 + _rand_vec2_offset(2.0);
     vec2 q2 = p2 + _rand_vec2_offset(3.0);
     vec3 c = vec3(
-        {base_func}(q1, params),
-        {base_func}(q2, params),
+        %s(q1, params),
+        %s(q2, params),
         0.0);
     color = vec4(value, c.r, c.g, 1.0);
-    """
-		2:
+	""" % [base_func, base_func, base_func]
+		DimensionType.D3:
 			body = """
     vec3 p = coord * params.scale;
     if (params.distortion != 0.0) {
@@ -247,17 +189,17 @@ varying vec3 %s;
             snoise(p + _rand_vec3_offset(2.0))
         ) * params.distortion;
     }
-
-    value = {base_func}(p, params);
-
+	
+    value = %s(p, params);
+	
     vec3 p1 = p + _rand_vec3_offset(3.0);
     vec3 p2b = p + _rand_vec3_offset(4.0);
     vec3 c = vec3(
-        {base_func}(p1, params),
-        {base_func}(p2b, params),
+        %s(p1, params),
+        %s(p2b, params),
         0.0);
     color = vec4(value, c.r, c.g, 1.0);
-    """
+	""" % [base_func, base_func, base_func]
 		_:
 			body = """
     vec4 p4 = vec4(coord, params.w) * params.scale;
@@ -269,59 +211,82 @@ varying vec3 %s;
             snoise(p4 + _rand_vec4_offset(3.0))
         ) * params.distortion;
     }
-
-    value = {base_func}(p4, params);
-
+	
+    value = %s(p4, params);
+	
     vec4 p1 = p4 + _rand_vec4_offset(4.0);
     vec4 p2b = p4 + _rand_vec4_offset(5.0);
     vec3 c = vec3(
-        {base_func}(p1, params),
-        {base_func}(p2b, params),
+        %s(p1, params),
+        %s(p2b, params),
         0.0);
     color = vec4(value, c.r, c.g, 1.0);
-    """
+	""" % [base_func, base_func, base_func]
+	
+	return """
+	// {node}: {uid}
+	void noise_texture_{uid}(vec3 coord, NoiseParams params, out float value, out vec4 color) {{
+%s
+	}}
+	""" % body.indent("	")
 
-	body = body.format({"base_func": base_func})
 
-	var func_code := """
-// {module}: {uid} (GEN)
-void noise_texture_{uid}(vec3 coord, NoiseParams params, out float value, out vec4 color) {{
-{body}
-}}
-""".format({
-		"module": module_name,
-		"uid": uid,
-		"body": body.indent("    ")
-	})
+func build_params_code() -> String:
+	var lines: Array[String] = []
+	
+	if int(dimensions) == DimensionType.D1 or int(dimensions) == DimensionType.D4:
+		lines.append("params_{uid}.w = {w};")
+	
+	lines.append("params_{uid}.scale = {scale};")
+	lines.append("params_{uid}.detail = {detail};")
+	lines.append("params_{uid}.roughness = {roughness};")
+	lines.append("params_{uid}.lacunarity = {lacunarity};")
+	
+	if int(fractal_type) in [FractalType.RIDGED_MULTIFRACTAL, FractalType.HYBRID_MULTIFRACTAL, FractalType.HETERO_TERRAIN]:
+		lines.append("params_{uid}.offset = {offset};")
+	
+	lines.append("params_{uid}.distortion = {distortion};")
+	
+	if int(fractal_type) in [FractalType.RIDGED_MULTIFRACTAL, FractalType.HYBRID_MULTIFRACTAL]:
+		lines.append("params_{uid}.gain = {gain};")
+	
+	if int(fractal_type) == FractalType.FBM:
+		lines.append("params_{uid}.normalize = {normalize};")
+	
+	return "\n".join(lines)
 
-	blocks["functions_noise_%s" % uid] = {"stage": "functions", "code": func_code}
 
-	var frag_template := """
-// {module}: {uid} (FRAG)
-NoiseParams params_{uid};
-{params_code}
-float value_{uid};
-vec4 color_{uid};
-noise_texture_{uid}({vec_in}, params_{uid}, value_{uid}, color_{uid});
-vec4 {color_out} = color_{uid};
-float {value_out} = value_{uid};
-""".strip_edges()
+func build_fragment_code(vector_expr: String) -> String:
+	return """
+	// {node}: {uid}
+	NoiseParams params_{uid};
+	%s
+	float value_{uid};
+	vec4 color_{uid};
+	noise_texture_{uid}(%s, params_{uid}, value_{uid}, color_{uid});
+	float output_{uid}_value = value_{uid};
+	vec4 output_{uid}_color = color_{uid};
+	""" % [build_params_code(), vector_expr]
 
-	var frag_code := frag_template.format(args)
 
-	blocks["fragment_%s" % uid] = {"stage": "fragment", "code": frag_code}
-
-	return blocks
-
-func get_required_instance_uniforms() -> Array[int]:
-	var idx_vec := 0
-	if dimensions != DimensionType.D1 and input_sockets.size() > 0 and input_sockets[idx_vec].source == null:
-		return [ShaderSpec.InstanceUniform.BBOX]
-	return []
-
-func get_compile_defines() -> Array[String]:
-	var defs: Array[String] = []
-	# If the "Vector" input is not connected, add an auxiliary constant
-	if input_sockets.size() > 0 and input_sockets[0].source == null:
-		defs.append("NEED_AABB")
-	return defs
+func set_uniform_override(name: String, value) -> void:
+	if name == "dimensions":
+		var new_dimensions := int(value)
+		if new_dimensions != dimensions:
+			dimensions = new_dimensions
+			need_rebuild()
+		super.set_uniform_override(name, new_dimensions)
+		return
+	
+	if name == "fractal_type":
+		var new_fractal_type := int(value)
+		if new_fractal_type != fractal_type:
+			fractal_type = new_fractal_type
+			need_rebuild()
+		super.set_uniform_override(name, new_fractal_type)
+		return
+	
+	if name == "normalize":
+		normalize = bool(value)
+	
+	super.set_uniform_override(name, value)

@@ -1,9 +1,5 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
-
 @tool
-class_name MathModule
-extends BaseModule
+extends NodeShading
 
 
 enum Operation {
@@ -50,68 +46,20 @@ enum Operation {
 	TO_RADIANS,
 	TO_DEGREES,
 }
-@export_enum(
-	"Add",
-	"Subtract",
-	"Multiply",
-	"Divide",
-	"Multiply Add",
-	"Power",
-	"Logarithm",
-	"Square Root",
-	"Inverse Square Root",
-	"Absolute",
-	"Exponent",
-	"Sine",
-	"Cosine",
-	"Tangent",
-	"Floor",
-	"Ceil",
-	"Fract",
-	"Minimum",
-	"Maximum",
-	"Less Than",
-	"Greater Than",
-	"Sign",
-	"Modulo",
-	"Truncated Modulo",
-	"Floored Modulo",
-	"Wrap",
-	"Snap",
-	"PingPong",
-	"Arctan2",
-	"Compare",
-	"Round",
-	"Truncate",
-	"Smooth Minimum",
-	"Smooth Maximum",
-	"Arcsine",
-	"Arccosine",
-	"Arctangent",
-	"Hyperbolic Sine",
-	"Hyperbolic Cosine",
-	"Hyperbolic Tangent",
-	"To Radians",
-	"To Degrees"
-) var operation: int = Operation.ADD
 
-@export var clamp_result: bool = false
+var operation: int = Operation.ADD
+var clamp_result: bool = false
 
 
-func _init() -> void:
-	super._init()
-	module_name = "Math"
-	configure_input_sockets()
-	configure_output_sockets()
-
-
-func configure_input_sockets() -> void:
-	input_sockets = [
-		InputSocket.new("A", SocketCompatibility.SocketType.FLOAT, 0.0),
-		InputSocket.new("B", SocketCompatibility.SocketType.FLOAT, 0.0),
-	]
+func setup() -> void:
+	set_node_name("Math")
+	
+	create_socket(InputSocket.new("A", Socket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("B", Socket.Type.FLOAT, 0.0))
+	
 	var needs_c := false
 	var c_default := 0.0
+	
 	match operation:
 		Operation.MULTIPLY_ADD:
 			needs_c = true
@@ -122,82 +70,83 @@ func configure_input_sockets() -> void:
 		Operation.WRAP:
 			needs_c = true
 			c_default = 1.0
-			# Для WRAP зададим более подходящие дефолты для B(min) и C(max)
-			input_sockets[1] = InputSocket.new("B", SocketCompatibility.SocketType.FLOAT, 0.0)
+			get_input_sockets()[1] = InputSocket.new("B", Socket.Type.FLOAT, 0.0)
 		Operation.SMOOTH_MINIMUM, Operation.SMOOTH_MAXIMUM:
 			needs_c = true
 			c_default = 1.0
 		_:
 			pass
+	
 	if needs_c:
-		input_sockets.append(InputSocket.new("C", SocketCompatibility.SocketType.FLOAT, c_default))
-
-
-func configure_output_sockets() -> void:
-	output_sockets = [
-		OutputSocket.new("Value", SocketCompatibility.SocketType.FLOAT),
-	]
-	for s in output_sockets:
-		s.set_parent_module(self)
-
-
-func get_include_files() -> Array[String]:
-	return [super.inc("MATH")]
-
-
-func get_uniform_definitions() -> Dictionary:
-	var u := {}
-	u["operation"] = [ShaderSpec.ShaderType.INT, operation, ShaderSpec.UniformHint.ENUM, [
-		"Add","Subtract","Multiply","Divide","Multiply Add","Power","Logarithm","Square Root","Inverse Square Root","Absolute","Exponent",
-		"Sine","Cosine","Tangent","Floor","Ceil","Fract","Minimum","Maximum","Less Than","Greater Than","Sign","Modulo",
-		"Truncated Modulo","Floored Modulo","Wrap","Snap","PingPong","Arctan2","Compare","Round","Truncate","Smooth Minimum","Smooth Maximum",
-		"Arcsine","Arccosine","Arctangent","Hyperbolic Sine","Hyperbolic Cosine","Hyperbolic Tangent","To Radians","To Degrees"
-	]]
-	u["clamp_result"] = [ShaderSpec.ShaderType.BOOL, clamp_result]
-
-	for s in get_input_sockets():
-		if s.source:
-			continue
-		u[s.name.to_lower()] = s.to_uniform()
-	return u
-
-
-func get_code_blocks() -> Dictionary:
-	var active := get_active_output_sockets()
-	if active.is_empty():
-		return {}
-
-	var outputs := get_output_vars()
-	var inputs := get_input_args()
-	var uid := unique_id
-	var val_var := outputs.get("Value", "value_%s" % uid)
-
-	var a := "0.0"
-	if inputs.size() >= 1:
-		a = String(inputs[0])
-	var b := "0.0"
-	if inputs.size() >= 2:
-		b = String(inputs[1])
-	var c := "0.0"
-	if inputs.size() >= 3:
-		c = String(inputs[2])
-
-	var expr := get_expr(a, b, c)
-	var cr := get_prefixed_name("clamp_result")
-
-	var frag_code := """
-// {module}: {uid} (FRAG)
-float {out} = {expr};
-{out} = {cr} ? clamp({out}, 0.0, 1.0) : {out};
-""".format({
-		"module": module_name,
-		"uid": uid,
-		"out": val_var,
-		"expr": expr,
-		"cr": cr,
-	})
-
-	return {"fragment_math_%s" % uid: {"stage": "fragment", "code": frag_code}}
+		create_socket(InputSocket.new("C", Socket.Type.FLOAT, c_default))
+	
+	create_socket(OutputSocket.new("Value", Socket.Type.FLOAT)) # 0
+	
+	request_inc("MATH")
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"operation",
+			operation,
+			GLSLUniform.Hint.ENUM,
+			[
+				"Add",
+				"Subtract",
+				"Multiply",
+				"Divide",
+				"Multiply Add",
+				"Power",
+				"Logarithm",
+				"Square Root",
+				"Inverse Square Root",
+				"Absolute",
+				"Exponent",
+				"Sine",
+				"Cosine",
+				"Tangent",
+				"Floor",
+				"Ceil",
+				"Fract",
+				"Minimum",
+				"Maximum",
+				"Less Than",
+				"Greater Than",
+				"Sign",
+				"Modulo",
+				"Truncated Modulo",
+				"Floored Modulo",
+				"Wrap",
+				"Snap",
+				"PingPong",
+				"Arctan2",
+				"Compare",
+				"Round",
+				"Truncate",
+				"Smooth Minimum",
+				"Smooth Maximum",
+				"Arcsine",
+				"Arccosine",
+				"Arctangent",
+				"Hyperbolic Sine",
+				"Hyperbolic Cosine",
+				"Hyperbolic Tangent",
+				"To Radians",
+				"To Degrees"
+			]
+		)
+	)
+	request_uniform(GLSLUniform.new(Socket.Type.BOOL, "clamp_result", clamp_result))
+	
+	request_template(
+		GLSLCodeTemplate.new(
+			GLSLCodeTemplate.Stage.FRAGMENT,
+	"""
+	// {node}: {uid}
+	float {local_var} = %s;
+	{local_var} = {clamp_result} ? clamp({local_var}, 0.0, 1.0) : {local_var};
+	""" % get_expr("{a}", "{b}", "{c}")
+		).bind_to_socket(0, -1, true)
+	)
 
 
 func get_expr(a: String, b: String, c: String = "0.0") -> String:
@@ -292,7 +241,6 @@ func get_expr(a: String, b: String, c: String = "0.0") -> String:
 			return "radians(%s)" % [a]
 		Operation.TO_DEGREES:
 			return "degrees(%s)" % [a]
-
 		_:
 			return String(a)
 
@@ -305,9 +253,12 @@ func set_uniform_override(name: String, value) -> void:
 			name = "c"
 		_:
 			pass
+	
 	if name == "operation":
-		var new_op := int(value)
-		if new_op != operation:
-			operation = new_op
-			configure_input_sockets()
+		var new_operation := int(value)
+		
+		if new_operation != operation:
+			operation = new_operation
+			need_rebuild()
+	
 	super.set_uniform_override(name, value)

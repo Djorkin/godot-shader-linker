@@ -20,16 +20,16 @@ func load_libraries(base_dir: String = "res://addons/godot_shader_linker_(gsl)/l
 
 func register_all_libs(base_dir: String) -> void:
 	var dir := DirAccess.open(base_dir)
-
+	
 	if dir == null:
 		logger.log_warning("LibraryRegistry: cannot open lib dir: %s" % base_dir)
 		return
-
+	
 	dir.list_dir_begin()
-
+	
 	while true:
 		var name := dir.get_next()
-
+	
 		if name == "":
 			break
 		if name.begins_with("."):
@@ -46,11 +46,11 @@ func register_all_libs(base_dir: String) -> void:
 
 func register_lib_init(init_path: String) -> void:
 	var init_script = load(init_path)
-
+	
 	if init_script == null:
 		logger.log_warning("LibraryRegistry: failed to load init: %s" % init_path)
 		return
-
+	
 	if init_script.has_method("register_includes"):
 		init_script.call("register_includes", self)
 	
@@ -60,7 +60,7 @@ func register_lib_init(init_path: String) -> void:
 
 func register_type(type_name: String, cls: Variant) -> void:
 	var key := type_name.strip_edges()
-
+	
 	if key == "" or cls == null:
 		return
 	
@@ -77,15 +77,15 @@ func node_ref_key(lib_id: String, node_id: String) -> String:
 func register_node(lib_id: String, node_id: String, cls: Variant, legacy_type_names: Array[String] = []) -> void:
 	var lib := lib_id.strip_edges()
 	var node := node_id.strip_edges()
-
+	
 	if lib == "" or node == "" or cls == null:
 		return
 	
 	var key := node_ref_key(lib, node)
 	nodes_by_ref[key] = cls
-
+	
 	logger.log_success("Registered node: %s" % key)
-
+	
 	# Register legacy type names for backward compatibility (TODO: Remove this when all legacy nodes are updated)
 	for legacy in legacy_type_names:
 		register_type(String(legacy), cls)
@@ -98,10 +98,10 @@ func register_include(lib_id: String, include_key: String, path: String) -> void
 	
 	if lib == "" or key == "" or path_str == "":
 		return
-
+	
 	var scoped := "%s:%s" % [lib, key]
 	includes_by_scoped_key[scoped] = path_str
-
+	
 	if includes_by_key.has(key) and String(includes_by_key[key]) != path_str:
 		logger.log_warning("LibraryRegistry: include key collision: %s" % key)
 		return
@@ -150,10 +150,10 @@ func create_node(lib_id: String, node_id: String) -> BaseNode:
 func create_legacy_node(type_name: String) -> BaseNode:
 	var key := type_name.strip_edges()
 	var cls: Variant = factories_by_type.get(key, null)
-
+	
 	if cls == null:
 		logger.log_error("legacy node not found: %s" % key)
 		return null
-
+	
 	var node: BaseNode = cls.new()
 	return node

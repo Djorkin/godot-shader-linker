@@ -1,179 +1,133 @@
 @tool
-class_name MapRangeModule
-extends BaseModule
+extends NodeShading
 
 
 enum DataType { FLOAT, VECTOR }
 enum Mode { LINEAR, STEPPED, SMOOTHSTEP, SMOOTHERSTEP }
 
-@export_enum("Float","Vector") var data_type: int = DataType.FLOAT
-@export_enum("Linear","Stepped","Smoothstep","Smootherstep") var mode: int = Mode.LINEAR
-@export var clamp: bool = true
+var data_type: int = DataType.FLOAT
+var mode: int = Mode.LINEAR
+var clamp: bool = true
 
 
-func _init() -> void:
-	super._init()
-	module_name = "Map Range"
-	configure_input_sockets()
-	configure_output_sockets()
-
-
-func configure_input_sockets() -> void:
+func setup() -> void:
+	set_node_name("Map Range")
+	
 	var is_vec := int(data_type) == DataType.VECTOR
-	input_sockets = []
+	
 	if is_vec:
-		input_sockets.append(InputSocket.new("Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
-		input_sockets.append(InputSocket.new("From Min", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
-		input_sockets.append(InputSocket.new("From Max", SocketCompatibility.SocketType.VEC3, Vector3(1.0, 1.0, 1.0)))
-		input_sockets.append(InputSocket.new("To Min", SocketCompatibility.SocketType.VEC3, Vector3(0.0, 0.0, 0.0)))
-		input_sockets.append(InputSocket.new("To Max", SocketCompatibility.SocketType.VEC3, Vector3(1.0, 1.0, 1.0)))
+		create_socket(InputSocket.new("Vector", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+		create_socket(InputSocket.new("From Min", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+		create_socket(InputSocket.new("From Max", Socket.Type.VEC3, Vector3(1.0, 1.0, 1.0)))
+		create_socket(InputSocket.new("To Min", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+		create_socket(InputSocket.new("To Max", Socket.Type.VEC3, Vector3(1.0, 1.0, 1.0)))
 	else:
-		input_sockets.append(InputSocket.new("Value", SocketCompatibility.SocketType.FLOAT, 0.0))
-		input_sockets.append(InputSocket.new("From Min", SocketCompatibility.SocketType.FLOAT, 0.0))
-		input_sockets.append(InputSocket.new("From Max", SocketCompatibility.SocketType.FLOAT, 1.0))
-		input_sockets.append(InputSocket.new("To Min", SocketCompatibility.SocketType.FLOAT, 0.0))
-		input_sockets.append(InputSocket.new("To Max", SocketCompatibility.SocketType.FLOAT, 1.0))
+		create_socket(InputSocket.new("Value", Socket.Type.FLOAT, 0.0))
+		create_socket(InputSocket.new("From Min", Socket.Type.FLOAT, 0.0))
+		create_socket(InputSocket.new("From Max", Socket.Type.FLOAT, 1.0))
+		create_socket(InputSocket.new("To Min", Socket.Type.FLOAT, 0.0))
+		create_socket(InputSocket.new("To Max", Socket.Type.FLOAT, 1.0))
+	
 	if int(mode) == Mode.STEPPED:
 		if is_vec:
-			input_sockets.append(InputSocket.new("Steps", SocketCompatibility.SocketType.VEC3, Vector3(4.0, 4.0, 4.0)))
+			create_socket(InputSocket.new("Steps", Socket.Type.VEC3, Vector3(4.0, 4.0, 4.0)))
 		else:
-			input_sockets.append(InputSocket.new("Steps", SocketCompatibility.SocketType.FLOAT, 4.0))
-
-
-func configure_output_sockets() -> void:
-	output_sockets = []
-	var is_vec := int(data_type) == DataType.VECTOR
-	var out_type := SocketCompatibility.SocketType.FLOAT
+			create_socket(InputSocket.new("Steps", Socket.Type.FLOAT, 4.0))
+	
+	create_socket(OutputSocket.new("Result", Socket.Type.VEC3 if is_vec else Socket.Type.FLOAT))
+	
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"data_type",
+			data_type,
+			GLSLUniform.Hint.ENUM,
+			["Float", "Vector"]
+		)
+	)
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"mode",
+			mode,
+			GLSLUniform.Hint.ENUM,
+			["Linear", "Stepped", "Smoothstep", "Smootherstep"]
+		)
+	)
+	request_uniform(GLSLUniform.new(Socket.Type.BOOL, "clamp", clamp))
+	
+	var result_expr := _get_result_expr()
+	
 	if is_vec:
-		out_type = SocketCompatibility.SocketType.VEC3
-	output_sockets.append(OutputSocket.new("Result", out_type))
-	for s in output_sockets:
-		s.set_parent_module(self)
-
-
-func get_include_files() -> Array[String]:
-	return []
-
-
-func get_uniform_definitions() -> Dictionary:
-	var u := {}
-	u["data_type"] = [ShaderSpec.ShaderType.INT, data_type, ShaderSpec.UniformHint.ENUM, ["Float","Vector"]]
-	u["mode"] = [ShaderSpec.ShaderType.INT, mode, ShaderSpec.UniformHint.ENUM, ["Linear","Stepped","Smoothstep","Smootherstep"]]
-	u["clamp"] = [ShaderSpec.ShaderType.BOOL, clamp]
-	for s in get_input_sockets():
-		if s.source:
-			continue
-		u[s.name.to_lower().replace(" ", "_")] = s.to_uniform()
-	return u
-
-
-func get_code_blocks() -> Dictionary:
-	var active := get_active_output_sockets()
-	if active.is_empty():
-		return {}
-	var args := get_input_args()
-	var uid := unique_id
-	var is_vec := int(data_type) == DataType.VECTOR
-	var is_steps := int(mode) == Mode.STEPPED
-
-	var code := "\n// %s: %s (FRAG)\n" % [module_name, uid]
-
-	if is_vec:
-		var val := "vec3(0.0)"
-		if args.size() > 0:
-			val = String(args[0])
-		var fmin := "vec3(0.0)"
-		if args.size() > 1:
-			fmin = String(args[1])
-		var fmax := "vec3(1.0)"
-		if args.size() > 2:
-			fmax = String(args[2])
-		var tmin := "vec3(0.0)"
-		if args.size() > 3:
-			tmin = String(args[3])
-		var tmax := "vec3(1.0)"
-		if args.size() > 4:
-			tmax = String(args[4])
-		var steps := "vec3(4.0)"
-		if args.size() > 5:
-			steps = String(args[5])
-		var denom := "(%s) - (%s)" % [fmax, fmin]
-		var denom_safe := "sign(%s) * max(abs(%s), vec3(1e-8))" % [denom, denom]
-		var t := "((%s) - (%s)) / (%s)" % [val, fmin, denom_safe]
-		var t_clamped := "clamp(%s, vec3(0.0), vec3(1.0))" % t
-		var t_used := t
-		if clamp:
-			t_used = t_clamped
-		var s_expr := "(%s*%s*%s*(%s*(%s*6.0 - 15.0) + 10.0))" % [t_used, t_used, t_used, t_used, t_used]
-		if int(mode) == Mode.LINEAR:
-			code += "vec3 out_%s = mix((%s), (%s), %s);\n" % [uid, tmin, tmax, t_used]
-		elif int(mode) == Mode.STEPPED:
-			var k := "max((%s), vec3(1.0))" % steps
-			var ts := "(round(%s * ((%s) - vec3(1.0))) / max((%s) - vec3(1.0), vec3(1.0)))" % [t_used, k, k]
-			code += "vec3 out_%s = mix((%s), (%s), %s);\n" % [uid, tmin, tmax, ts]
-		elif int(mode) == Mode.SMOOTHSTEP:
-			code += "vec3 out_%s = mix((%s), (%s), smoothstep(vec3(0.0), vec3(1.0), %s));\n" % [uid, tmin, tmax, t_used]
-		else:
-			code += "vec3 out_%s = mix((%s), (%s), %s);\n" % [uid, tmin, tmax, s_expr]
-		if "Result" in active:
-			var out_vec := get_output_vars().get("Result", "res_%s" % uid)
-			code += "vec3 %s = out_%s;\n" % [out_vec, uid]
+		request_template(
+			GLSLCodeTemplate.new(
+				GLSLCodeTemplate.Stage.FRAGMENT,
+	"""
+	// {node}: {uid}
+	vec3 denom_{uid} = ({from_max}) - ({from_min});
+	vec3 denom_safe_{uid} = sign(denom_{uid}) * max(abs(denom_{uid}), vec3(1e-8));
+	vec3 t_{uid} = (({vector}) - ({from_min})) / denom_safe_{uid};
+	vec3 t_used_{uid} = {clamp} ? clamp(t_{uid}, vec3(0.0), vec3(1.0)) : t_{uid};
+	vec3 {local_var} = %s;
+	""" % result_expr
+			).bind_to_socket(0, -1, true)
+		)
 	else:
-		var valf := "0.0"
-		if args.size() > 0:
-			valf = String(args[0])
-		var fminf := "0.0"
-		if args.size() > 1:
-			fminf = String(args[1])
-		var fmaxf := "1.0"
-		if args.size() > 2:
-			fmaxf = String(args[2])
-		var tminf := "0.0"
-		if args.size() > 3:
-			tminf = String(args[3])
-		var tmaxf := "1.0"
-		if args.size() > 4:
-			tmaxf = String(args[4])
-		var stepsf := "4.0"
-		if args.size() > 5:
-			stepsf = String(args[5])
-		var denomf := "(%s) - (%s)" % [fmaxf, fminf]
-		var denomf_safe := "sign(%s) * max(abs(%s), 1e-8)" % [denomf, denomf]
-		var tf := "((%s) - (%s)) / (%s)" % [valf, fminf, denomf_safe]
-		var tf_clamped := "clamp(%s, 0.0, 1.0)" % tf
-		var tf_used := tf
-		if clamp:
-			tf_used = tf_clamped
-		var s_expr_f := "(%s*%s*%s*(%s*(%s*6.0 - 15.0) + 10.0))" % [tf_used, tf_used, tf_used, tf_used, tf_used]
-		if int(mode) == Mode.LINEAR:
-			code += "float out_%s = mix((%s), (%s), %s);\n" % [uid, tminf, tmaxf, tf_used]
-		elif int(mode) == Mode.STEPPED:
-			var kf := "max((%s), 1.0)" % stepsf
-			var tsf := "(round(%s * ((%s) - 1.0)) / max((%s) - 1.0, 1.0))" % [tf_used, kf, kf]
-			code += "float out_%s = mix((%s), (%s), %s);\n" % [uid, tminf, tmaxf, tsf]
-		elif int(mode) == Mode.SMOOTHSTEP:
-			code += "float out_%s = mix((%s), (%s), smoothstep(0.0, 1.0, %s));\n" % [uid, tminf, tmaxf, tf_used]
-		else:
-			code += "float out_%s = mix((%s), (%s), %s);\n" % [uid, tminf, tmaxf, s_expr_f]
-		if "Result" in active:
-			var out_val := get_output_vars().get("Result", "val_%s" % uid)
-			code += "float %s = out_%s;\n" % [out_val, uid]
+		request_template(
+			GLSLCodeTemplate.new(
+				GLSLCodeTemplate.Stage.FRAGMENT,
+	"""
+	// {node}: {uid}
+	float denom_{uid} = ({from_max}) - ({from_min});
+	float denom_safe_{uid} = sign(denom_{uid}) * max(abs(denom_{uid}), 1e-8);
+	float t_{uid} = (({value}) - ({from_min})) / denom_safe_{uid};
+	float t_used_{uid} = {clamp} ? clamp(t_{uid}, 0.0, 1.0) : t_{uid};
+	float {local_var} = %s;
+	"""% result_expr
+			).bind_to_socket(0, -1, true)
+		)
 
-	return {"fragment_maprange_%s" % uid: {"stage": "fragment", "code": code}}
+
+func _get_result_expr() -> String:
+	if int(data_type) == DataType.VECTOR:
+		match int(mode):
+			Mode.LINEAR:
+				return "mix(({to_min}), ({to_max}), t_used_{uid})"
+			Mode.STEPPED:
+				return "mix(({to_min}), ({to_max}), (round(t_used_{uid} * (max(({steps}), vec3(1.0)) - vec3(1.0))) / max(max(({steps}), vec3(1.0)) - vec3(1.0), vec3(1.0))))"
+			Mode.SMOOTHSTEP:
+				return "mix(({to_min}), ({to_max}), smoothstep(vec3(0.0), vec3(1.0), t_used_{uid}))"
+			_:
+				return "mix(({to_min}), ({to_max}), (t_used_{uid} * t_used_{uid} * t_used_{uid} * (t_used_{uid} * (t_used_{uid} * 6.0 - 15.0) + 10.0)))"
+	
+	match int(mode):
+		Mode.LINEAR:
+			return "mix(({to_min}), ({to_max}), t_used_{uid})"
+		Mode.STEPPED:
+			return "mix(({to_min}), ({to_max}), (round(t_used_{uid} * (max(({steps}), 1.0) - 1.0)) / max(max(({steps}), 1.0) - 1.0, 1.0)))"
+		Mode.SMOOTHSTEP:
+			return "mix(({to_min}), ({to_max}), smoothstep(0.0, 1.0, t_used_{uid}))"
+		_:
+			return "mix(({to_min}), ({to_max}), (t_used_{uid} * t_used_{uid} * t_used_{uid} * (t_used_{uid} * (t_used_{uid} * 6.0 - 15.0) + 10.0)))"
 
 
 func set_uniform_override(name: String, value) -> void:
-	if name == "data_type":
-		var v := int(value)
-		if v != data_type:
-			data_type = v
-			configure_input_sockets()
-			configure_output_sockets()
-	elif name == "mode":
-		var m := int(value)
-		if m != mode:
-			mode = m
-			configure_input_sockets()
-	elif name == "clamp":
-		clamp = bool(value)
+	match name:
+		"data_type":
+			var new_data_type := int(value)
+			if new_data_type != data_type:
+				data_type = new_data_type
+				need_rebuild()
+		"mode":
+			var new_mode := int(value)
+			if new_mode != mode:
+				mode = new_mode
+				need_rebuild()
+		"clamp":
+			clamp = bool(value)
+	
 	super.set_uniform_override(name, value)
+
+
+func rebuild() -> void:
+	super.rebuild()

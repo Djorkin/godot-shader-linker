@@ -3,6 +3,8 @@
 class_name BaseNode
 extends Resource
 
+signal request_rebuild(node: BaseNode)
+
 var node_name: String = "Unnamed"
 var registry : LibraryRegistry
 
@@ -58,3 +60,14 @@ func generate_uuid() -> String:
 
 func is_root_node() -> bool:
 	return false
+
+
+func need_rebuild() -> void:
+	request_rebuild.emit(self)
+
+
+func rebuild():
+	input_sockets.clear()
+	output_sockets.clear()
+	_is_setup_done = false
+	ensure_setup()

@@ -2,19 +2,6 @@
 class_name SocketCompatibility
 extends RefCounted
 
-# GLSL conversion
-#
-# v  = standard conversion from CONVERSIONS_GLSL
-# s  = special-semantic conversion handled in convert_glsl()
-# -  = incompatible
-#
-# from \ to | FLOAT | VEC2 | VEC3 | VEC4 | SAMPLER2D | SHADER
-# FLOAT     |   =   |  v   |  v   |  v   |     -     |   v
-# VEC2      |   s   |  =   |  v   |  v   |     -     |   v
-# VEC3      |   s   |  -   |  =   |  v   |     -     |   v
-# VEC4      |   s   |  -   |  v   |  =   |     -     |   v
-# SAMPLER2D |   -   |  -   |  -   |  -   |     =     |   -
-# SHADER    |   -   |  -   |  -   |  -   |     -     |   =
 
 const CONVERSIONS_GLSL: Dictionary = {
 	Socket.Type.FLOAT: {

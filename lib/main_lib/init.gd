@@ -11,7 +11,7 @@ static func register(registry: LibraryRegistry) -> void:
 
 static func register_includes(registry: LibraryRegistry) -> void:
 	registry.register_include(LIB_ID, "COORDS", "res://addons/godot_shader_linker_(gsl)/lib/main_lib/inc/coords.gdshaderinc")
-	registry.register_include(LIB_ID, "EVAL_CTX", "res://addons/godot_shader_linker_(gsl)/lib/main_lib/inc/eval_ctx.gdshaderinc")
+	registry.register_include(LIB_ID, "EVAL", "res://addons/godot_shader_linker_(gsl)/lib/main_lib/inc/eval.gdshaderinc")
 	registry.register_include(LIB_ID, "PHYSICAL", "res://addons/godot_shader_linker_(gsl)/lib/main_lib/inc/physical.gdshaderinc")
 	registry.register_include(LIB_ID, "MATH", "res://addons/godot_shader_linker_(gsl)/lib/main_lib/inc/math.gdshaderinc")
 	registry.register_include(LIB_ID, "MATERIAL", "res://addons/godot_shader_linker_(gsl)/lib/main_lib/inc/struct_Material.gdshaderinc")

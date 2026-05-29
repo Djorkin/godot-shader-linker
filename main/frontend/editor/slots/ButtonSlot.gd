@@ -1,32 +1,25 @@
 @tool
-class_name ActionSlot
+class_name ButtonSlot
 extends VBoxContainer
 
-signal action_requested(id: StringName, data: Variant)
+signal action_requested(id: StringName)
 
 var button_style_normal: StyleBox = null
 
 
-class ActionRow:
+class ButtonRow:
 	var container: Control
 	var button: Button
 	var id: StringName
-	var data: Variant
-
-	func _init(_container: Control, _button: Button, _id: StringName, _data: Variant) -> void:
+	
+	func _init(_container: Control, _button: Button, _id: StringName) -> void:
 		container = _container
 		button = _button
 		id = _id
-		data = _data
 
 
-var rows_by_id: Dictionary[StringName, ActionRow] = {}
 
-
-func begin_section(title: String) -> void:
-	var label := Label.new()
-	label.text = title
-	add_child(label)
+var rows_by_id: Dictionary[StringName, ButtonRow] = {}
 
 
 func has_action(id: StringName) -> bool:
@@ -42,7 +35,7 @@ func remove_action(id: StringName) -> void:
 	rows_by_id.erase(id)
 
 
-func register_button(id: StringName, text: String, data: Variant = null) -> void:
+func register_button(id: StringName, text: String) -> void:
 	if has_action(id):
 		return
 
@@ -62,7 +55,7 @@ func register_button(id: StringName, text: String, data: Variant = null) -> void
 	margin.add_child(btn)
 	add_child(margin)
 
-	rows_by_id[id] = ActionRow.new(margin, btn, id, data)
+	rows_by_id[id] = ButtonRow.new(margin, btn, id)
 
 
 func load_style() -> StyleBox:
@@ -91,12 +84,6 @@ func set_button_text(id: StringName, text: String) -> void:
 		row.button.text = text
 
 
-func set_data(id: StringName, data: Variant) -> void:
-	if not rows_by_id.has(id):
-		return
-	rows_by_id[id].data = data
-
-
 func clear_all() -> void:
 	for id in rows_by_id.keys():
 		remove_action(id)
@@ -107,4 +94,4 @@ func _on_button_pressed(id: StringName) -> void:
 	if not rows_by_id.has(id):
 		return
 	var row := rows_by_id[id]
-	action_requested.emit(id, row.data)
+	action_requested.emit(id)

@@ -28,7 +28,6 @@ func add_include(inc_path: String) -> void:
 
 
 func apply(builder: ShaderBuilder) -> void:
-	logger.log_debug("include_block: %s" % [str(include_block)])
 	builder.add_includes(include_block)
 
 

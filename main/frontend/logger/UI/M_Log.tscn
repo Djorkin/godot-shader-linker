@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cpnkvt3b13qml"]
 
-[ext_resource type="Script" uid="uid://mwbuemuqygm3" path="res://addons/godot_shader_linker_(gsl)/tools/logger/UI/m_log.gd" id="1_lcum2"]
-[ext_resource type="StyleBox" uid="uid://db5gmvslnk7yq" path="res://addons/godot_shader_linker_(gsl)/main/frontend/UI/Style/Button_Normal.tres" id="1_ncig0"]
+[ext_resource type="Script" path="res://addons/godot_shader_linker_(gsl)/main/frontend/logger/UI/m_log.gd" id="1_lcum2"]
+[ext_resource type="StyleBox" path="res://addons/godot_shader_linker_(gsl)/main/frontend/editor/slots/button_normal.tres" id="1_ncig0"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lcum2"]
 content_margin_left = 10.0
@@ -14,11 +14,6 @@ _source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\">
 "
 
 [node name="LOG" type="PanelContainer"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 size_flags_vertical = 3
 script = ExtResource("1_lcum2")
 

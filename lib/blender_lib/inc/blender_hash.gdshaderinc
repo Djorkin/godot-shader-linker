@@ -1,7 +1,4 @@
-/* SPDX-FileCopyrightText: 2025 D.Jorkin
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- *
+/* 
  * Portions adapted from Blender common hash library:
  *  - source/blender/gpu/shaders/common/gpu_shader_common_hash.glsl
  *    https://raw.githubusercontent.com/blender/blender/main/source/blender/gpu/shaders/common/gpu_shader_common_hash.glsl

@@ -22,8 +22,10 @@ func add_render_mode(mode: String) -> void:
 		return
 	
 	var key := mode.strip_edges().to_lower()
+	
 	if key == "":
 		return
+	
 	if unique_render_modes.has(key):
 		return
 	
@@ -32,7 +34,6 @@ func add_render_mode(mode: String) -> void:
 
 
 func apply(builder: ShaderBuilder) -> void:
-	logger.log_debug("render_mode_block: %s" % [str(render_mode_block)])
 	builder.add_render_modes(render_mode_block)
 
 

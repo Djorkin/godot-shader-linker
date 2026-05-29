@@ -1,9 +1,5 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
-
 @tool
-class_name MixModule
-extends BaseModule
+extends NodeShading
 
 enum DataType { FLOAT_TYPE, VECTOR_TYPE, COLOR_TYPE }
 enum BlendType {
@@ -29,205 +25,179 @@ enum BlendType {
 }
 enum VectorFactorMode { UNIFORM, NON_UNIFORM }
 
-
-@export_enum("Float","Vector","Color") var mix_data_type : int = DataType.COLOR_TYPE
-@export_enum("Mix","Darken","Multiply","Color Burn","Lighten","Screen","Color Dodge","Add","Overlay","Soft Light","Linear Light","Difference","Exclusion","Subtract","Divide","Hue","Saturation","Color","Value")
-var mix_blend_type : int = BlendType.MIX
-@export var clamp_result: bool = false
-@export var clamp_factor: bool = false
-@export_enum("Uniform","Non-Uniform") var vector_factor_mode : int = VectorFactorMode.UNIFORM
+var mix_data_type: int = DataType.COLOR_TYPE
+var mix_blend_type: int = BlendType.MIX
+var clamp_result: bool = false
+var clamp_factor: bool = false
+var vector_factor_mode: int = VectorFactorMode.UNIFORM
 
 
-func _init() -> void:
-	super._init()
-	module_name = "Mix"
-	configure_input_sockets()
-
-
-func configure_input_sockets() -> void:
+func setup() -> void:
+	set_node_name("Mix")
+	
 	match mix_data_type:
 		DataType.COLOR_TYPE:
-			input_sockets = [
-				InputSocket.new("Factor", SocketCompatibility.SocketType.FLOAT, 0.5),
-				InputSocket.new("A_Color", SocketCompatibility.SocketType.VEC4, Vector4(0.5,0.5,0.5,1.0)),
-				InputSocket.new("B_Color", SocketCompatibility.SocketType.VEC4, Vector4(0.5,0.5,0.5,1.0)),
-			]
+			create_socket(InputSocket.new("Factor", Socket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1]))
+			create_socket(InputSocket.new("A_Color", Socket.Type.VEC4, Vector4(0.5, 0.5, 0.5, 1.0)).with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR))
+			create_socket(InputSocket.new("B_Color", Socket.Type.VEC4, Vector4(0.5, 0.5, 0.5, 1.0)).with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR))
 		DataType.VECTOR_TYPE:
 			if vector_factor_mode == VectorFactorMode.UNIFORM:
-				input_sockets = [
-					InputSocket.new("Factor", SocketCompatibility.SocketType.FLOAT, 0.5),
-					InputSocket.new("A_Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
-					InputSocket.new("B_Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
-				]
+				create_socket(InputSocket.new("Factor", Socket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1]))
 			else:
-				input_sockets = [
-					InputSocket.new("NonUniformFactor", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
-					InputSocket.new("A_Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
-					InputSocket.new("B_Vector", SocketCompatibility.SocketType.VEC3, Vector3(0.5,0.5,0.5)),
-				]
+				create_socket(InputSocket.new("NonUniformFactor", Socket.Type.VEC3, Vector3(0.5, 0.5, 0.5)))
+			create_socket(InputSocket.new("A_Vector", Socket.Type.VEC3, Vector3(0.5, 0.5, 0.5)))
+			create_socket(InputSocket.new("B_Vector", Socket.Type.VEC3, Vector3(0.5, 0.5, 0.5)))
 		_:
-			input_sockets = [
-				InputSocket.new("Factor", SocketCompatibility.SocketType.FLOAT, 0.5),
-				InputSocket.new("A_Float", SocketCompatibility.SocketType.FLOAT, 0.0),
-				InputSocket.new("B_Float", SocketCompatibility.SocketType.FLOAT, 0.0)
-			]
-
-	output_sockets = [
-		OutputSocket.new("Color", SocketCompatibility.SocketType.VEC4),
-		OutputSocket.new("Vector", SocketCompatibility.SocketType.VEC3),
-		OutputSocket.new("Value", SocketCompatibility.SocketType.FLOAT),
-	]
-	for s in output_sockets:
-		s.set_parent_module(self)
-
-
-func get_include_files() -> Array[String]:
+			create_socket(InputSocket.new("Factor", Socket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1]))
+			create_socket(InputSocket.new("A_Float", Socket.Type.FLOAT, 0.0))
+			create_socket(InputSocket.new("B_Float", Socket.Type.FLOAT, 0.0))
+	
+	create_socket(OutputSocket.new("Color", Socket.Type.VEC4))
+	create_socket(OutputSocket.new("Vector", Socket.Type.VEC3))
+	create_socket(OutputSocket.new("Value", Socket.Type.FLOAT))
+	
 	if mix_data_type == DataType.COLOR_TYPE:
-		return [super.inc("COLOR_CONVERSIONS"), super.inc("MIX_MODES")]
+		request_inc("COLOR_CONVERSIONS")
+		request_inc("MIX_MODES")
 	else:
-		return [super.inc("MIX_FUNCTIONS")]
-
-
-func get_uniform_definitions() -> Dictionary:
-	var u := {}
-	u["mix_data_type"] = [ShaderSpec.ShaderType.INT, mix_data_type, ShaderSpec.UniformHint.ENUM, ["Float","Vector","Color"]]
-
+		request_inc("MIX_FUNCTIONS")
+	
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT,
+			"mix_data_type",
+			mix_data_type,
+			GLSLUniform.Hint.ENUM,
+			["Float", "Vector", "Color"]
+		)
+	)
+	request_uniform(GLSLUniform.new(Socket.Type.BOOL, "clamp_factor", clamp_factor))
+	
+	var blend_func := _build_color_blend_func()
+	var func_name := _vector_func_name()
+	var factor_expr := _factor_expr()
+	
 	match mix_data_type:
 		DataType.COLOR_TYPE:
-			u["mix_blend_type"] = [ShaderSpec.ShaderType.INT, mix_blend_type, ShaderSpec.UniformHint.ENUM, ["Mix","Darken","Multiply","Color Burn","Lighten","Screen","Color Dodge","Add","Overlay","Soft Light","Linear Light","Difference","Exclusion","Subtract","Divide","Hue","Saturation","Color","Value"]]
-			u["clamp_result"] = [ShaderSpec.ShaderType.BOOL, clamp_result]
-			u["clamp_factor"] = [ShaderSpec.ShaderType.BOOL, clamp_factor]
-
-		
+			request_uniform(
+				GLSLUniform.new(
+					Socket.Type.INT,
+					"mix_blend_type",
+					mix_blend_type,
+					GLSLUniform.Hint.ENUM,
+					["Mix","Darken","Multiply","Color Burn","Lighten","Screen","Color Dodge","Add","Overlay","Soft Light","Linear Light","Difference","Exclusion","Subtract","Divide","Hue","Saturation","Color","Value"]
+				)
+			)
+			request_uniform(GLSLUniform.new(Socket.Type.BOOL, "clamp_result", clamp_result))
+			request_template(
+				GLSLCodeTemplate.new(
+					GLSLCodeTemplate.Stage.FUNCTIONS,
+	"""
+	// {node}: {uid}
+	vec3 mix_color_{uid}(bool use_cf, bool use_cr, float factor, vec3 a, vec3 b) {{
+		float t = use_cf ? clamp(factor, 0.0, 1.0) : factor;
+		vec3 res = %s(t, a, b);
+		if (use_cr) {{ res = node_mix_clamp(res); }}
+		return res;
+	}}
+	""" % blend_func
+				)
+			)
+			request_template(
+				GLSLCodeTemplate.new(
+					GLSLCodeTemplate.Stage.FRAGMENT,
+	"""
+	// {node}: {uid}
+	vec3 res_col_{uid} = mix_color_{uid}({clamp_factor}, {clamp_result}, {factor}, {a_color}.rgb, {b_color}.rgb);
+	vec4 {local_var} = vec4(res_col_{uid}, 1.0);
+	"""
+				).bind_to_socket(0, -1, true)
+			)
 		DataType.VECTOR_TYPE:
-			u["vector_factor_mode"] = [ShaderSpec.ShaderType.INT, vector_factor_mode, ShaderSpec.UniformHint.ENUM, ["Uniform","Non-Uniform"]]
-			u["clamp_factor"] = [ShaderSpec.ShaderType.BOOL, clamp_factor]
-
+			request_uniform(
+				GLSLUniform.new(
+					Socket.Type.INT,
+					"vector_factor_mode",
+					vector_factor_mode,
+					GLSLUniform.Hint.ENUM,
+					["Uniform", "Non-Uniform"]
+				)
+			)
+			request_template(
+				GLSLCodeTemplate.new(
+					GLSLCodeTemplate.Stage.FRAGMENT,
+	"""
+	// {node}: {uid}
+	vec3 {local_var} = %s({clamp_factor}, %s, {a_vector}, {b_vector});
+	""" % [func_name, factor_expr]).bind_to_socket(1, -1, true))
+			
+			request_template(
+				GLSLCodeTemplate.new(
+					GLSLCodeTemplate.Stage.FRAGMENT,
+	"""
+	// {node}: {uid}
+	vec3 vec_out_{uid} = %s({clamp_factor}, %s, {a_vector}, {b_vector});
+	float {local_var} = ((vec_out_{uid}).x + (vec_out_{uid}).y + (vec_out_{uid}).z) / 3.0;
+	""" % [func_name, factor_expr]).bind_to_socket(2, -1, true))
+			
+			request_template(
+				GLSLCodeTemplate.new(
+					GLSLCodeTemplate.Stage.FRAGMENT,
+					"""
+					// {node}: {uid}
+					vec3 vec_out_{uid} = %s({clamp_factor}, %s, {a_vector}, {b_vector});
+					vec4 {local_var} = vec4(vec_out_{uid}, 1.0);
+					"""
+					% [func_name, factor_expr]
+				).bind_to_socket(0, -1, true)
+			)
 		_:
-			u["clamp_factor"] = [ShaderSpec.ShaderType.BOOL, clamp_factor]
+			request_template(
+				GLSLCodeTemplate.new(
+					GLSLCodeTemplate.Stage.FRAGMENT,
+	"""
+	// {node}: {uid}
+	float {local_var} = mix_float({clamp_factor}, {factor}, {a_float}, {b_float});
+	""").bind_to_socket(2, -1, true)
+			)
+			request_template(
+				GLSLCodeTemplate.new(
+					GLSLCodeTemplate.Stage.FRAGMENT,
+	"""
+	// {node}: {uid}
+	float val_out_{uid} = mix_float({clamp_factor}, {factor}, {a_float}, {b_float});
+	vec3 {local_var} = vec3(val_out_{uid});
+	""").bind_to_socket(1, -1, true)
+			)
+			request_template(
+				GLSLCodeTemplate.new(
+					GLSLCodeTemplate.Stage.FRAGMENT,
+	"""
+	// {node}: {uid}
+	float val_out_{uid} = mix_float({clamp_factor}, {factor}, {a_float}, {b_float});
+	vec4 {local_var} = vec4(val_out_{uid}, val_out_{uid}, val_out_{uid}, 1.0);
+	""").bind_to_socket(0, -1, true)
+			)
 
-	for s in get_input_sockets():
-		if s.source:
-			continue
-		var def = s.to_uniform()
-		match s.name:
-			"Factor", "mix_factor":
-				def["hint"] = ShaderSpec.UniformHint.RANGE
-				def["hint_params"] = {"min":0, "max":1}
-			"A_Color", "B_Color":
-				def["hint"] = ShaderSpec.UniformHint.SOURCE_COLOR
-			_:
-				pass
-		u[s.name.to_lower()] = def
 
-	return u
+func _build_color_blend_func() -> String:
+	var blend_map := [
+		"blend", "dark", "mul", "burn", "light", "screen", "dodge", "add", "overlay",
+		"soft", "linear", "diff", "exclusion", "sub", "div", "hue", "sat", "color", "val"
+	]
+	return "node_mix_%s" % blend_map[int(mix_blend_type)]
 
-func get_code_blocks() -> Dictionary:
-	var active := get_active_output_sockets()
-	if active.is_empty():
-		return {}
 
-	var outputs := get_output_vars()
-	var inputs := get_input_args()
+func _factor_expr() -> String:
+	if mix_data_type == DataType.VECTOR_TYPE and vector_factor_mode != VectorFactorMode.UNIFORM:
+		return "{nonuniformfactor}"
+	return "{factor}"
 
-	var blocks: Dictionary = {}
-	var uid := unique_id
 
-	match mix_data_type:
-		DataType.COLOR_TYPE:
-			# Determine color blend function without a runtime switch by blend_type
-			var blend_val = 0
-			var tmp_val = get_uniform_override("mix_blend_type")
-			if tmp_val == null:
-				blend_val = mix_blend_type
-			else:
-				blend_val = int(tmp_val)
-
-			var blend_map := [
-				"blend", "dark", "mul", "burn", "light", "screen", "dodge", "add", "overlay",
-				"soft", "linear", "diff", "exclusion", "sub", "div", "hue", "sat", "color", "val"
-			]
-			var blend_func := "node_mix_%s" % blend_map[blend_val]
-
-			var func_code := """
-// {module}: {uid} (GEN)
-vec3 mix_color_{uid}(bool use_cf, bool use_cr, float Factor, vec3 A, vec3 B) {{
-	float t = use_cf ? clamp(Factor, 0.0, 1.0) : Factor;
-	vec3 res = {blend}(t, A, B);
-	if (use_cr) {{ res = node_mix_clamp(res); }}
-	return res;
-}}
-""".format({
-				"module": module_name,
-				"uid": uid,
-				"blend": blend_func,
-			})
-			blocks["functions_mix_%s" % uid] = {"stage": "functions", "code": func_code}
-
-			var args_col := {
-				"uid": uid,
-				"cf": get_prefixed_name("clamp_factor"),
-				"cr": get_prefixed_name("clamp_result"),
-				"factor": inputs[0],
-				"a": inputs[1] + ".rgb",
-				"b": inputs[2] + ".rgb",
-				"out": outputs.get("Color", "color_%s" % uid),
-			}
-
-			var frag_code := """
-// {module}: {uid} (FRAG)
-vec3 res_col_{uid} = mix_color_{uid}({cf}, {cr}, {factor}, {a}, {b});
-vec4 {out} = vec4(res_col_{uid}, 1.0);
-""".format(args_col)
-			blocks["fragment_mix_%s" % uid] = {"stage": "fragment", "code": frag_code}
-
-		DataType.VECTOR_TYPE:
-			var func_name := "mix_vector"
-			if vector_factor_mode != VectorFactorMode.UNIFORM:
-				func_name = "mix_vector_non_uniform"
-			var vec_var := outputs.get("Vector", "vector_%s" % uid)
-			var color_var := outputs.get("Color", "color_%s" % uid)
-			var frag_code_v := """
-// {module}: {uid} (FRAG)
-vec3 {vec_out} = {func}({cf}, {factor}, {a}, {b});
-vec4 {col_out} = vec4({vec_out}, 1.0);
-""".format({
-				"module": module_name,
-				"uid": uid,
-				"vec_out": vec_var,
-				"col_out": color_var,
-				"func": func_name,
-				"cf": get_prefixed_name("clamp_factor"),
-				"factor": inputs[0],
-				"a": inputs[1],
-				"b": inputs[2],
-			})
-			blocks["fragment_mix_%s" % uid] = {"stage": "fragment", "code": frag_code_v}
-
-		_:
-			# FLOAT_TYPE
-			var val_var := outputs.get("Value", "value_%s" % uid)
-			var color_var_f := outputs.get("Color", "color_%s" % uid)
-			var vec_var_f := outputs.get("Vector", "vector_%s" % uid)
-			var frag_code_f := """
-// {module}: {uid} (FRAG)
-float {val_out} = mix_float({cf}, {factor}, {a}, {b});
-vec3 {vec_out} = vec3({val_out});
-vec4 {col_out} = vec4({val_out}, {val_out}, {val_out}, 1.0);
-""".format({
-				"module": module_name,
-				"uid": uid,
-				"val_out": val_var,
-				"vec_out": vec_var_f,
-				"col_out": color_var_f,
-				"cf": get_prefixed_name("clamp_factor"),
-				"factor": inputs[0],
-				"a": inputs[1],
-				"b": inputs[2],
-			})
-			blocks["fragment_mix_%s" % uid] = {"stage": "fragment", "code": frag_code_f}
-
-	return blocks
+func _vector_func_name() -> String:
+	if vector_factor_mode != VectorFactorMode.UNIFORM:
+		return "mix_vector_non_uniform"
+	return "mix_vector"
 
 
 func set_uniform_override(name: String, value) -> void:
@@ -236,8 +206,6 @@ func set_uniform_override(name: String, value) -> void:
 			name = "mix_data_type"
 		"blend_type":
 			name = "mix_blend_type"
-		"vector_factor_mode":
-			name = "vector_factor_mode"
 		"a":
 			if mix_data_type == DataType.COLOR_TYPE:
 				name = "a_color"
@@ -252,24 +220,35 @@ func set_uniform_override(name: String, value) -> void:
 				name = "b_vector"
 			else:
 				name = "b_float"
+		_:
+			pass
 	
-	# Fix color size mismatch (Vector3 → Vector4)
 	if name in ["a_color", "b_color"]:
 		if typeof(value) == TYPE_VECTOR3:
 			value = Vector4(value.x, value.y, value.z, 1.0)
 		elif typeof(value) == TYPE_ARRAY and value.size() == 3:
 			value = Vector4(value[0], value[1], value[2], 1.0)
 	
-	# If overriding the data type — update socket configuration
 	if name == "mix_data_type":
 		var new_type := int(value)
 		if new_type != mix_data_type:
 			mix_data_type = new_type
-			configure_input_sockets()
+			need_rebuild()
 	elif name == "vector_factor_mode":
 		var new_vec_mode := int(value)
 		if new_vec_mode != vector_factor_mode:
 			vector_factor_mode = new_vec_mode
-			configure_input_sockets()
-
+			need_rebuild()
+	elif name == "mix_blend_type":
+		mix_blend_type = int(value)
+		need_rebuild()
+	elif name == "clamp_result":
+		clamp_result = bool(value)
+	elif name == "clamp_factor":
+		clamp_factor = bool(value)
+	
 	super.set_uniform_override(name, value)
+
+
+func rebuild() -> void:
+	super.rebuild()

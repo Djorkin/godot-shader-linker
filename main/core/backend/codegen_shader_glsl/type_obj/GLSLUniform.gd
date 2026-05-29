@@ -60,14 +60,14 @@ const HINT_COMPATIBILITY := {
 }
 
 
-var type: int
+var type: Socket.Type
 var name: String
 var default_value
-var hint: int
+var hint: Hint
 var hint_params
 
 
-func _init(_type: int, _name: String, _default_value = null, _hint: int = Hint.NONE, _hint_params = null) -> void:
+func _init(_type: Socket.Type, _name: String, _default_value = null, _hint: int = Hint.NONE, _hint_params = null) -> void:
 	type = _type
 	name = _name
 	default_value = _default_value

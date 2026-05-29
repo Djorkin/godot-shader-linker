@@ -1,8 +1,6 @@
-/* SPDX-FileCopyrightText: 2025 D.Jorkin
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- *
- * Portions adapted from Blender’s Principled BSDF utilities:
+
+
+/* Portions adapted from Blender’s Principled BSDF utilities:
  *  - source/blender/gpu/shaders/material/gpu_shader_material_principled.glsl
  *    https://github.com/blender/blender/blob/main/source/blender/gpu/shaders/material/gpu_shader_material_principled.glsl
  * Copyright (c) Blender Authors, licensed under GPL-2.0-or-later.

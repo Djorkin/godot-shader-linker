@@ -36,22 +36,23 @@ func setup() -> void:
 	var ctx_gen := """
 // {node}: {uid} eval-ctx init
 float fw_{uid} = max({filter_width}, 0.001);
-	EvalCtx ctxx0_{uid};
-		ctxx0_{uid}.uv = UV;
-		ctxx0_{uid}.world_pos = {sv_world_pos};
-		ctxx0_{uid}.generated = {sv_generated};
-		ctxx0_{uid}.object = {sv_object};
-	
-	EvalCtx ctxx_{uid} = ctxx0_{uid};
-		ctxx_{uid}.uv += dFdx(UV) * fw_{uid};
-		ctxx_{uid}.generated += dFdx({sv_generated}) * fw_{uid};
-		ctxx_{uid}.object += dFdx({sv_object}) * fw_{uid};
-	
-	EvalCtx ctxy_{uid} = ctxx0_{uid};
-		ctxy_{uid}.uv += dFdy(UV) * fw_{uid};
-		ctxy_{uid}.generated += dFdy({sv_generated}) * fw_{uid};
-		ctxy_{uid}.object += dFdy({sv_object}) * fw_{uid};
-	
+
+EvalCtx ctxx0_{uid};
+	ctxx0_{uid}.uv = UV;
+	ctxx0_{uid}.world_pos = {sv_world_pos};
+	ctxx0_{uid}.generated = {sv_generated};
+	ctxx0_{uid}.object = {sv_object};
+
+EvalCtx ctxx_{uid} = ctxx0_{uid};
+	ctxx_{uid}.uv += dFdx(UV) * fw_{uid};
+	ctxx_{uid}.generated += dFdx({sv_generated}) * fw_{uid};
+	ctxx_{uid}.object += dFdx({sv_object}) * fw_{uid};
+
+EvalCtx ctxy_{uid} = ctxx0_{uid};
+	ctxy_{uid}.uv += dFdy(UV) * fw_{uid};
+	ctxy_{uid}.generated += dFdy({sv_generated}) * fw_{uid};
+	ctxy_{uid}.object += dFdy({sv_object}) * fw_{uid};
+
 float h_{uid} = {fname}(ctxx0_{uid}, svCtx);
 vec2 hxy_{uid} = vec2({fname}(ctxx_{uid}, svCtx), {fname}(ctxy_{uid}, svCtx));
 """

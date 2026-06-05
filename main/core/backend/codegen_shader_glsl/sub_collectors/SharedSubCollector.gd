@@ -1,27 +1,25 @@
 @tool
-extends SubCollector
-class_name SharedSubCollector
+extends GSLSubCollector
+class_name SharedGSLSubCollector
 
 
 var shared_vars: GLSLSharedVars = GLSLSharedVars.new()
 var unique_shared_vars := {}
 var retarget_map := {}
-var graph_context: GraphContext = null
 
-
-func set_graph_context(_graph_context: GraphContext) -> void:
-	graph_context = _graph_context
+func set_ctx(ctx: ShaderContext) -> void:
+	ctx = ctx
 
 
 func collect(node: NodeShading) -> void:
 	for request in node.get_requested_shared_vars():
-		if not graph_context.is_bind_active(node, request.bind): continue
+		if not ctx.is_bind_active(node, request.bind): continue
 		
 		var _var: GLSLSharedVar = request.shared_var
 		if _var == null and request.s_var >= 0:
 			_var = shared_vars.get_var(request.s_var)
 		add_shared_var(_var)
-		graph_context.register_retarget(node, request, _var)
+		ctx.register_retarget(node, request, _var)
 
 
 func add_shared_var(_var: GLSLSharedVar) -> void:
@@ -63,13 +61,6 @@ func apply(builder: ShaderBuilder) -> void:
 	
 	for _var in shared_var_list:
 		if String(_var.stage_code).strip_edges() == "": continue
-		
 		builder.add_code(GLSLCodeTemplate.new(_var.stage, _var.stage_code))
-
-
-func reset() -> void:
-	unique_shared_vars.clear()
-	retarget_map.clear()
-	graph_context = null
 
 

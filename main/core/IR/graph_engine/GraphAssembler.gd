@@ -14,12 +14,12 @@ func assemble(data: Dictionary, registry: LibraryRegistry = null) -> Graph:
 	create_nodes(graph, data["nodes"], registry)
 	apply_all_params(graph, data["nodes"])
 	connect_links(graph, data["links"])
-	regenerate_graph(graph) # Этап ребилда нодов
+	regenerate_graph(graph) # Этап ребилда нод
 	
 	return graph
 
 
-func regenerate_graph(graph: Graph): 
+func regenerate_graph(graph: Graph) -> void: 
 	if pending_rebuild_nodes == []:
 		return
 	
@@ -33,21 +33,21 @@ func regenerate_graph(graph: Graph):
 		var target_node: BaseNode = graph.get_node(link.target_node_id)
 		var output_sockets := source_node.get_output_sockets()
 		var input_sockets := target_node.get_input_sockets()
-	
+		
 		if link.source_socket < 0 or link.source_socket >= output_sockets.size():
 			log_and_skip(link, "drop link %s[%d] -> %s[%d], invalid source socket index")
 			continue
-	
+		
 		if link.target_socket < 0 or link.target_socket >= input_sockets.size():
 			log_and_skip(link, "drop link %s[%d] -> %s[%d], invalid target socket index")
 			continue
-	
+		
 		var from_type = output_sockets[link.source_socket].type
 		var to_type = input_sockets[link.target_socket].type
 		if not SocketCompatibility.is_compatible(from_type, to_type): 
 			log_and_skip(link, "drop link %s[%d] -> %s[%d], incompatible types: %s -> %s", [from_type, to_type])
 			continue
-	
+		
 		updated_links.append(link)
 	
 	graph.set_links(updated_links)
@@ -58,10 +58,10 @@ func regenerate_graph(graph: Graph):
 func create_nodes(graph: Graph, nodes, registry: LibraryRegistry) -> void:
 	for node_dict in nodes:
 		if typeof(node_dict) != TYPE_DICTIONARY: continue
-	
+		
 		var node_id: String = str(node_dict.get("id", ""))
 		if node_id == "": continue
-	
+		
 		var node: BaseNode = instantiate_node(node_dict, registry)
 		if node == null: continue
 		
@@ -90,7 +90,7 @@ func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> BaseN
 	return node
 
 
-func add_pending_rebuild_nodes(node: BaseNode):
+func add_pending_rebuild_nodes(node: BaseNode) -> void:
 	if pending_rebuild_nodes.has(node):
 		return
 	
@@ -100,16 +100,16 @@ func add_pending_rebuild_nodes(node: BaseNode):
 func apply_all_params(graph: Graph, nodes) -> void:
 	for node_dict in nodes:
 		if typeof(node_dict) != TYPE_DICTIONARY: continue
-	
+		
 		var node_id: String = str(node_dict.get("id", ""))
 		var node: BaseNode = graph.get_node(node_id)
-	
+		
 		if node == null: continue
-	
+		
 		var params: Dictionary = {}
 		if node_dict.has("params") and typeof(node_dict["params"]) == TYPE_DICTIONARY:
 			params = node_dict["params"]
-	
+		
 		apply_params(node, params)
 
 
@@ -117,12 +117,12 @@ func apply_params(node: BaseNode, params: Dictionary) -> void:
 	for pname in params.keys():
 		var key: String = String(pname)
 		var value = params[pname]
-	
+		
 		key = remap_param_name(node, key)
-	
+		
 		if handle_special_cases(node, key, value): continue
 		if should_ignore_param(node, key): continue
-	
+		
 		apply_param(node, key, value)
 
 #region dirty_legacy
@@ -178,7 +178,7 @@ func connect_links(graph: Graph, links) -> void:
 
 
 
-func log_and_skip(link: SocketLink, reason: String, extra_args: Array = []):
+func log_and_skip(link: SocketLink, reason: String, extra_args: Array = []) -> void:
 	var base_args = [link.source_node_id, link.source_socket, link.target_node_id, link.target_socket]
 	logger.log_warning(reason % (base_args + extra_args))
 

@@ -1,6 +1,6 @@
 @tool
-extends SubCollector
-class_name UniformSubCollector
+extends GSLSubCollector
+class_name UniformGSLSubCollector
 
 var logger: GslLogger = GslLogger.get_logger()
 var uniform_block: Array[GLSLUniform] = []
@@ -86,6 +86,3 @@ func normalize_socket_name(socket_name: String) -> String:
 func get_uniform_name(node: BaseNode, key: String) -> String:
 	return "u_%s_%s" % [node.unique_id.replace("-", "_"), key]
 
-
-func reset() -> void:
-	uniform_block.clear()

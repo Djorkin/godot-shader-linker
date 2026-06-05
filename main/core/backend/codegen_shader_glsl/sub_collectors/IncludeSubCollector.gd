@@ -1,15 +1,11 @@
 @tool
-extends SubCollector
-class_name IncludeSubCollector
+extends GSLSubCollector
+class_name IncludeGSLSubCollector
 
 var logger := GslLogger.get_logger()
 
 var unique_includes: Dictionary = {}
 var include_block: Array[String] = []
-
-
-func get_block() -> Array[String]:
-	return include_block
 
 
 func collect(node: NodeShading) -> void:
@@ -30,7 +26,3 @@ func add_include(inc_path: String) -> void:
 func apply(builder: ShaderBuilder) -> void:
 	builder.add_includes(include_block)
 
-
-func reset() -> void:
-	unique_includes.clear()
-	include_block.clear()

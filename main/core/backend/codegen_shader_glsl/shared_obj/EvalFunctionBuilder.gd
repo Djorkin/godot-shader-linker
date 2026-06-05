@@ -3,38 +3,38 @@ extends RefCounted
 class_name EvalFunctionBuilder
 
 
-var graph_context: GraphContext
+var ctx: ShaderContext
 
 
-func _init(_graph_context: GraphContext) -> void:
-	graph_context = _graph_context
+func _init(_ctx: ShaderContext) -> void:
+	ctx = _ctx
 
 
 func build(node: NodeShading, request: GLSLEvalRequest) -> GLSLCodeTemplate:
 	var input_index: int = request.bind.input_socket_index
 	
-	var source_info := get_source_root(node, input_index)
+	var source_info: Dictionary = get_source_root(node, input_index)
 	if source_info.is_empty():
 		return null
 	
-	var shading_nodes := collect_upstream_nodes(source_info.root_node)
-	var body_code := build_eval_body(shading_nodes)
+	var shading_nodes : Array[NodeShading]= collect_upstream_nodes(source_info.root_node)
+	var body_code : String = build_eval_body(shading_nodes)
 	body_code = apply_varying_replacements(body_code, request.eval_struct.dependencies)
-	var ret_expr := get_return_expression(node, input_index)
-	var func_name := make_function_name(node, request.eval_struct.glsl_function_name)
+	var ret_expr : String = get_return_expression(node, input_index)
+	var func_name : String = make_function_name(node, request.eval_struct.glsl_function_name)
 	var glsl_type := SocketCompatibility.TYPE_TO_GLSL.get(request.eval_struct.type, "float")
-	var code := build_function_code(func_name, glsl_type, body_code, ret_expr)
-	graph_context.register_eval_call(node, input_index, func_name)
+	var code : String = build_function_code(func_name, glsl_type, body_code, ret_expr)
+	ctx.register_eval_call(node, input_index, func_name)
 	
 	return get_eval_template(code)
 
 
 func get_source_root(node: NodeShading, input_index: int) -> Dictionary:
-	var src_link := graph_context.get_input_source_link(node, input_index)
+	var src_link: Dictionary = ctx.graph.get_input_source_link(node, input_index)
 	if src_link.is_empty():
 		return {}
 	
-	var root_node: NodeShading = graph_context.graph.get_node(src_link.node_id)
+	var root_node: NodeShading = ctx.graph.get_node(src_link.node_id)
 	if root_node == null:
 		return {}
 	
@@ -42,7 +42,7 @@ func get_source_root(node: NodeShading, input_index: int) -> Dictionary:
 
 
 func collect_upstream_nodes(root_node: NodeShading) -> Array[NodeShading]:
-	var upstream_order: Array[BaseNode] = graph_context.graph.upstream_nodes(root_node, true)
+	var upstream_order: Array[BaseNode] = ctx.graph.upstream_nodes(root_node)
 	var shading_nodes: Array[NodeShading] = []
 	
 	for node in upstream_order:
@@ -53,13 +53,13 @@ func collect_upstream_nodes(root_node: NodeShading) -> Array[NodeShading]:
 
 
 func build_eval_body(shading_nodes: Array[NodeShading]) -> String:
-	var args_builder := TemplateArgsBuilder.new(graph_context, "eval")
+	var args_builder := TemplateArgsBuilder.new(ctx, "eval")
 	var body_code := ""
 	
 	for node in shading_nodes:
 		for template in node.get_requested_templates():
 			if template.stage != GLSLCodeTemplate.Stage.FRAGMENT: continue
-			if not graph_context.is_bind_active(node, template.bind): continue
+			if not ctx.is_bind_active(node, template.bind): continue
 			
 			var args := args_builder.build_template_args(node, template, true)  # skip_eval=true
 			body_code += template.template.format(args).strip_edges() + "\n"
@@ -68,7 +68,7 @@ func build_eval_body(shading_nodes: Array[NodeShading]) -> String:
 
 
 func get_return_expression(node: NodeShading, input_index: int) -> String:
-	return graph_context.build_input_expr(node, input_index, "output", true)
+	return ctx.build_input_expr(node, input_index, "output", true)
 
 
 func make_function_name(node: NodeShading, prefix: String) -> String:
@@ -103,7 +103,6 @@ func apply_varying_replacements(code: String, deps: Array[GLSLEvalStruct.Depende
 			GLSLEvalStruct.Dependency.GENERATED:
 				repl["sv_generated"] = "ctx.generated"
 			GLSLEvalStruct.Dependency.OBJECT:
-				repl["sv_object"] = "ctx.object"
 				repl["v_object"] = "ctx.object"
 			GLSLEvalStruct.Dependency.CAMERA:
 				repl["sv_view_pos"] = "ctx.camera"
@@ -126,15 +125,3 @@ func replace_identifiers(code: String, repl: Dictionary) -> String:
 		else:
 			out = out.replace(String(key), String(repl[key]))
 	return out
-
-
-func preregister(node: NodeShading, request: GLSLEvalRequest) -> void:
-	if request == null or request.bind == null:
-		return
-	
-	var input_index: int = request.bind.input_socket_index
-	if input_index < 0:
-		return
-	
-	var func_name := make_function_name(node, request.eval_struct.glsl_function_name)
-	graph_context.register_eval_call(node, input_index, func_name)

@@ -1,24 +1,15 @@
 @tool
-extends SubCollector
-class_name DefineSubCollector
+extends GSLSubCollector
+class_name DefineGSLSubCollector
 
 
-var graph_context: GraphContext = null
 var unique_defines: Dictionary = {}
 var define_block: Array[String] = []
 
 
-func set_graph_context(_graph_context: GraphContext) -> void:
-	graph_context = _graph_context
-
-
-func get_block() -> Array[String]:
-	return define_block
-
-
 func collect(node: NodeShading) -> void:
 	for request in node.get_requested_defines():
-		if not graph_context.is_bind_active(node, request.bind): continue
+		if not ctx.is_bind_active(node, request.bind): continue
 	
 		add_define(request.define)
 
@@ -41,8 +32,3 @@ func add_define(def: String) -> void:
 func apply(builder: ShaderBuilder) -> void:
 	builder.add_defines(define_block)
 
-
-func reset() -> void:
-	unique_defines.clear()
-	define_block.clear()
-	graph_context = null

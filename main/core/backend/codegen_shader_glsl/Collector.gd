@@ -1,80 +1,45 @@
 @tool
-class_name Collector
+class_name ShaderCollector
+extends GSLCollector
 
 var logger := GslLogger.get_logger()
-
-var sub_render_mode_collector: RenderModeSubCollector = RenderModeSubCollector.new()
-var sub_def_collector: DefineSubCollector = DefineSubCollector.new()
-var sub_inc_collector: IncludeSubCollector = IncludeSubCollector.new()
-var sub_shared_collector: SharedSubCollector = SharedSubCollector.new()
-var sub_inst_uni_collector: InstanceUniformSubCollector = InstanceUniformSubCollector.new()
-var sub_uniform_collector: UniformSubCollector = UniformSubCollector.new()
-var sub_code_blocks_collector: CodeBlocksSubCollector = CodeBlocksSubCollector.new()
-var sub_resource_uniform_collector: ResourceUniformSubCollector = ResourceUniformSubCollector.new()
-var sub_eval_collector: EvalSubCollector = EvalSubCollector.new()
+var execution_order: Array[NodeShading] = []
+var shader_type: String = "spatial"
 
 
 
-func configure(builder: ShaderBuilder, graph: Graph, shader_type: String = "spatial") -> void:
-	var phase1_sub_collectors: Array[SubCollector] = [
-		sub_render_mode_collector,
-		sub_def_collector,
-		sub_inc_collector,
-		sub_shared_collector,
-		sub_inst_uni_collector,
-		sub_uniform_collector,
-		sub_resource_uniform_collector,
-	]
-	var graph_context: GraphContext = GraphContext.new()
-	graph_context.set_graph(graph)
-	graph_context.set_shared_collector(sub_shared_collector)
+func setup(graph: Graph, ctx: ShaderContext) -> void:
+	ctx.set_graph(graph)
+	execution_order = ctx.get_shading_nodes_from_execution_order()
 	
-	var execution_order: Array[NodeShading] = graph_context.get_shading_nodes_from_execution_order()
+	set_sub_collector(RenderModeGSLSubCollector.new())
+	set_sub_collector(DefineGSLSubCollector.new())
+	set_sub_collector(IncludeGSLSubCollector.new())
+	set_sub_collector(SharedGSLSubCollector.new())
+	set_sub_collector(InstanceUniformGSLSubCollector.new())
+	set_sub_collector(UniformGSLSubCollector.new())
+	set_sub_collector(ResourceUniformGSLSubCollector.new())
+	set_sub_collector(CodeBlocksGSLSubCollector.new())
+	set_sub_collector(EvalGSLSubCollector.new())
 	
-	var phase2_sub_collectors: Array[SubCollector] = [sub_code_blocks_collector, sub_eval_collector]
-	
-	reset_sub_collectors(phase1_sub_collectors)
-	preregister_eval_calls(execution_order, graph_context)
-	reset_sub_collectors(phase2_sub_collectors)
-	
-	
-	
-	sub_code_blocks_collector.set_graph_context(graph_context)
-	sub_def_collector.set_graph_context(graph_context)
-	sub_shared_collector.set_graph_context(graph_context)
-	sub_inst_uni_collector.set_graph_context(graph_context)
-	sub_eval_collector.set_graph_context(graph_context)
-	
-	builder.shader_type(shader_type)
-	
-	
-	
-	collect_and_apply(phase1_sub_collectors, execution_order, builder)
-	collect_and_apply(phase2_sub_collectors, execution_order, builder)
+	for sub in sub_collectors:
+		sub.set_ctx(ctx)
 	
 	log_build_summary(shader_type, execution_order)
 
 
-func reset_sub_collectors(sub_collectors: Array[SubCollector]) -> void:
-	for sub_collector in sub_collectors:
-		sub_collector.reset()
-
-
-func collect_and_apply(sub_collectors: Array[SubCollector], execution_order: Array[NodeShading], builder: ShaderBuilder) -> void: 
+func collect() -> void: 
 	for node in execution_order:
 		for sub_collector in sub_collectors:
 			sub_collector.collect(node)
-	
+
+
+func apply(builder: ShaderBuilder) -> void: 
+	builder.shader_type(shader_type)
 	for sub_collector in sub_collectors:
 		sub_collector.apply(builder)
 
 
-func preregister_eval_calls(execution_order: Array[NodeShading], graph_context: GraphContext) -> void:
-	var eval_builder := EvalFunctionBuilder.new(graph_context)
-	
-	for node in execution_order:
-		for request in node.get_requested_evals():
-			eval_builder.preregister(node, request)
 
 
 #region log
@@ -107,13 +72,13 @@ func log_build_summary(shader_type: String, execution_order: Array[NodeShading])
 	logger.log_info("\t\t shader_type: %s" % shader_type)
 	logger.log_info("\t\t nodes: %d" % execution_order.size())
 	logger.log_info("\t\t execution_order: %s" % ", ".join(node_names))
-	logger.log_info("\t\t render_modes: %d" % sub_render_mode_collector.get_block().size())
-	logger.log_info("\t\t defines: %d" % sub_def_collector.get_block().size())
-	logger.log_info("\t\t includes: %d" % sub_inc_collector.get_block().size())
-	logger.log_info("\t\t shared_vars: %d" % sub_shared_collector.unique_shared_vars.size())
-	logger.log_info("\t\t instance_uniforms: %d" % sub_inst_uni_collector.unique_instance_uniforms.size())
-	logger.log_info("\t\t uniforms: %d" % sub_uniform_collector.uniform_block.size())
-	logger.log_info("\t\t code_blocks: %d" % sub_code_blocks_collector.code_blocks.size())
+	#logger.log_info("\t\t render_modes: %d" % sub_render_mode_collector.get_block().size())
+	#logger.log_info("\t\t defines: %d" % sub_def_collector.get_block().size())
+	#logger.log_info("\t\t includes: %d" % sub_inc_collector.get_block().size())
+	#logger.log_info("\t\t shared_vars: %d" % sub_shared_collector.unique_shared_vars.size())
+	#logger.log_info("\t\t instance_uniforms: %d" % sub_inst_uni_collector.unique_instance_uniforms.size())
+	#logger.log_info("\t\t uniforms: %d" % sub_uniform_collector.uniform_block.size())
+	#logger.log_info("\t\t code_blocks: %d" % sub_code_blocks_collector.code_blocks.size())
 
 
 func get_uniform_names(uniforms: Array[GLSLUniform]) -> String:

@@ -1,17 +1,16 @@
 @tool
-extends SubCollector
-class_name EvalSubCollector
+extends GSLSubCollector
+class_name EvalGSLSubCollector
 
 var eval_builder: EvalFunctionBuilder = null
-var graph_context: GraphContext = null
 
 var emitted: Dictionary = {}
 var eval_blocks: Array[GLSLCodeTemplate] = []
 
 
-func set_graph_context(_graph_context: GraphContext) -> void:
-	graph_context = _graph_context
-	eval_builder = EvalFunctionBuilder.new(_graph_context)
+func set_ctx(_ctx: ShaderContext) -> void:
+	ctx = _ctx
+	eval_builder = EvalFunctionBuilder.new(ctx)
 
 
 func collect(node: NodeShading) -> void:
@@ -34,9 +33,3 @@ func add_eval(node: NodeShading, request: GLSLEvalRequest) -> void:
 func apply(builder: ShaderBuilder) -> void:
 	for block in eval_blocks:
 		builder.add_code(block)
-
-
-func reset() -> void:
-	graph_context = null
-	emitted.clear()
-	eval_blocks.clear()

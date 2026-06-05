@@ -1,15 +1,11 @@
 @tool
-extends SubCollector
-class_name RenderModeSubCollector
+extends GSLSubCollector
+class_name RenderModeGSLSubCollector
 
 var logger := GslLogger.get_logger()
 
 var unique_render_modes: Dictionary = {}
 var render_mode_block: Array[String] = []
-
-
-func get_block() -> Array[String]:
-	return render_mode_block
 
 
 func collect(node: NodeShading) -> void:
@@ -36,7 +32,3 @@ func add_render_mode(mode: String) -> void:
 func apply(builder: ShaderBuilder) -> void:
 	builder.add_render_modes(render_mode_block)
 
-
-func reset() -> void:
-	unique_render_modes.clear()
-	render_mode_block.clear()

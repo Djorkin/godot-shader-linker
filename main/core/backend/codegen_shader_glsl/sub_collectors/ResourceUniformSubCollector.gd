@@ -1,6 +1,6 @@
 @tool
-extends SubCollector
-class_name ResourceUniformSubCollector
+extends GSLSubCollector
+class_name ResourceUniformGSLSubCollector
 
 
 var resource_uniform_block: Array[GLSLResourceUniform] = []
@@ -42,9 +42,6 @@ func apply(builder: ShaderBuilder) -> void:
 	builder.add_resource_uniforms(resource_uniform_block)
 
 
-func reset() -> void:
-	unique_resource_uniforms.clear()
-	resource_uniform_block.clear()
 
 
 func get_uniform_key(uniform: GLSLResourceUniform) -> String:

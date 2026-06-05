@@ -29,15 +29,14 @@ func register_all_libs(base_dir: String) -> void:
 	
 	while true:
 		var name := dir.get_next()
-	
 		if name == "":
 			break
-		if name.begins_with("."):
-			continue
-		if not dir.current_is_dir():
-			continue
+		
+		if name.begins_with("."): continue
+		if not dir.current_is_dir(): continue
 		
 		var init_path := base_dir.rstrip("/") + "/" + name + "/init.gd"
+		
 		if ResourceLoader.exists(init_path):
 			register_lib_init(init_path)
 	
@@ -70,7 +69,7 @@ func register_type(type_name: String, cls: Variant) -> void:
 func node_ref_key(lib_id: String, node_id: String) -> String:
 	var lib := lib_id.strip_edges()
 	var node := node_id.strip_edges()
-
+	
 	return "%s:%s" % [lib, node]
 
 
@@ -114,9 +113,8 @@ func register_includes(lib_id: String, items: Array) -> void:
 		return
 	
 	for item in items:
-		if typeof(item) != TYPE_DICTIONARY:
-			continue
-	
+		if typeof(item) != TYPE_DICTIONARY: continue
+		
 		var key := String(item.get("key", ""))
 		var path := String(item.get("path", ""))
 		register_include(lib_id, key, path)
@@ -138,7 +136,7 @@ func has_node(lib_id: String, node_id: String) -> bool:
 func create_node(lib_id: String, node_id: String) -> BaseNode:
 	var key := node_ref_key(lib_id, node_id)
 	var cls: Variant = nodes_by_ref.get(key, null)
-
+	
 	if cls == null:
 		logger.log_error("LibraryRegistry: node not found: %s" % key)
 		return null

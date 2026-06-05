@@ -4,13 +4,17 @@ class_name CoreShell
 
 var logger: GslLogger = GslLogger.get_logger()
 
+#region create_pipeline
+# Временно: пайплайн создаётся вручную.
+# В будущем здесь будет фабрика пайплайнов,
+# чтобы поддерживать несколько бэкендов одновременно.
+var shader_pipeline := ShaderPipeline.new()
+#endregion
 
-var LR_inst: LibraryRegistry = LibraryRegistry.new()
-var Pipeline_inst: ShaderPipeline = ShaderPipeline.new(LR_inst)
 
 var texture_base_dir: String = "res://GSL_Textures"
 var saver: ShaderSaver = null
-var saver_ui: SaverUI = null
+
 
 
 func connect_module() -> void:
@@ -18,20 +22,18 @@ func connect_module() -> void:
 	logger.debug_logging = bool(ProjectSettings.get_setting("gsl/debug_logging", false))
 	request_setting(ModuleSetting.setting_toggle(&"debug_logging", "Debug Logging", logger.debug_logging))
 	texture_base_dir = str(ProjectSettings.get_setting("gsl/texture_base_dir", texture_base_dir))
-	LR_inst.load_libraries()
 	
 	saver = ShaderSaver.new()
 	saver.set_tex_path(texture_base_dir)
-	saver_ui = SaverUI.new(saver)
+	var saver_ui = SaverUI.new(saver)
 	
-	Pipeline_inst.builder_ready.connect(Callable(saver_ui, "save_dialog"))
+	shader_pipeline.builder_ready.connect(Callable(saver_ui, "save_dialog"))
 	
 	request_ui(ModuleUI.new(saver_ui, EditorSlots.Slot.MAIN))
 	
 	request_button(ModuleButton.button(&"create_shader", "Create Shader"))
 	request_button(ModuleButton.button(&"create_material", "Create Material"))
 	request_setting(ModuleSetting.setting_path(&"texture_base_dir", "Texture Base Dir", texture_base_dir))
-
 
 
 func receive_event(event: ModuleEvent) -> void:
@@ -52,7 +54,7 @@ func receive_event(event: ModuleEvent) -> void:
 		
 		&"material_data_received":
 			if event.data is Dictionary:
-				Pipeline_inst.data_transfer(event.data)
+				shader_pipeline.data_transfer(event.data)
 		
 		&"debug_logging":
 			set_debug_logging(bool(event.data))

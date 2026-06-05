@@ -1,6 +1,6 @@
 @tool
 class_name ShaderBuilder
-extends RefCounted
+extends GSLBuilder
 
 
 var resource_uniforms: Array[GLSLResourceUniform] = []

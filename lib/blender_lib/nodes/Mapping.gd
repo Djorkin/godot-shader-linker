@@ -27,7 +27,7 @@ vec3 {local_var} = apply_mapping(
 	{scale}
 );
 """
-	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_connected).bind_to_socket(0, 2, true))
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_connected).bind_to_socket(2, true, 0))
 	
 	var template_unlinked_rotation := """
 // {node}: {uid}
@@ -40,4 +40,4 @@ vec3 {local_var} = apply_mapping(
 );
 """
 	
-	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_unlinked_rotation).bind_to_socket(0, 2, false))
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_unlinked_rotation).bind_to_socket(2, false, 0))

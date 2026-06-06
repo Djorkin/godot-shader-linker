@@ -33,7 +33,7 @@ func setup() -> void:
 			CLEARCOAT = mat_{uid}.coat_weight;
 			CLEARCOAT_ROUGHNESS = mat_{uid}.coat_roughness;
 			"""
-		).bind_to_socket(-1, 0, true)
+		).bind_to_socket( 0, true, SocketBind.ANY_SOCKET)
 	)
 
 	request_template(
@@ -64,7 +64,7 @@ func setup() -> void:
 			CLEARCOAT = mat_{uid}.coat_weight;
 			CLEARCOAT_ROUGHNESS = mat_{uid}.coat_roughness;
 			"""
-		).bind_to_socket(-1, 0, false)
+		).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 	)
 	
 	request_render_mode("depth_draw_always")

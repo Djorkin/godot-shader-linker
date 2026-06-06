@@ -145,7 +145,7 @@ func setup() -> void:
 	float {local_var} = %s;
 	{local_var} = {clamp_result} ? clamp({local_var}, 0.0, 1.0) : {local_var};
 	""" % get_expr("{a}", "{b}", "{c}")
-		).bind_to_socket(0, -1, true)
+		).bind_to_socket(SocketBind.ANY_SOCKET, false, 0)
 	)
 
 

@@ -17,5 +17,5 @@ func setup() -> void:
 	// {node}: {uid}
 	vec3 {local_var} = vec3({x}, {y}, {z});
 	"""
-		).bind_to_socket(0, -1, true)
+		).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 	)

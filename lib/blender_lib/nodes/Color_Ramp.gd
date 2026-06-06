@@ -49,14 +49,19 @@ func setup() -> void:
 		GLSLCodeTemplate.Stage.FRAGMENT,
 		_build_fragment_color_code()
 	)
-	color_frag.bind = SocketBind.new(0, -1, true).when_output_active(true)
+	color_frag.bind.output_socket_index = 0
+	color_frag.bind.output_active = true
+	color_frag.bind.input_socket_index = SocketBind.ANY_SOCKET
+	
 	request_template(color_frag)
 	
 	var alpha_frag := GLSLCodeTemplate.new(
 		GLSLCodeTemplate.Stage.FRAGMENT,
 		_build_fragment_alpha_code()
 	)
-	alpha_frag.bind = SocketBind.new(1, -1, true).when_output_active(true)
+	alpha_frag.bind.output_socket_index = 1
+	alpha_frag.bind.output_active = true
+	alpha_frag.bind.input_socket_index = SocketBind.ANY_SOCKET
 	request_template(alpha_frag)
 
 

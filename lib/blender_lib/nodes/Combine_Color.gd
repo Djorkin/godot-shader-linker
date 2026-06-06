@@ -37,21 +37,21 @@ func setup() -> void:
 				GLSLCodeTemplate.new(
 					GLSLCodeTemplate.Stage.FRAGMENT,
 					template_rgb
-				).bind_to_socket(0, -1, true)
+				).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 			)
 		Mode.HSV:
 			request_template(
 				GLSLCodeTemplate.new(
 					GLSLCodeTemplate.Stage.FRAGMENT,
 					template_hsv
-				).bind_to_socket(0, -1, true)
+				).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 			)
 		Mode.HSL:
 			request_template(
 				GLSLCodeTemplate.new(
 					GLSLCodeTemplate.Stage.FRAGMENT,
 					template_hsl
-				).bind_to_socket(0, -1, true)
+				).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 			)
 
 

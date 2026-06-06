@@ -31,19 +31,19 @@ func setup() -> void:
 	
 	if dimensions != DimensionType.D1:
 		request_define(
-			GLSLDefineRequest.new("NEED_AABB").bind_to_socket(-1, 0, false)
+			GLSLDefineRequest.new("NEED_AABB").bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 		request_instance_uniform(
-			GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MIN).bind_to_socket(-1, 0, false)
+			GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MIN).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 		request_instance_uniform(
-			GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MAX).bind_to_socket(-1, 0, false)
+			GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MAX).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 		request_shared_var(
 			GLSLSharedVarRequest.new(
 				-1,
 				GLSLSharedVar.new("wn_generated_%s" % unique_id, Socket.Type.VEC3, GLSLCodeTemplate.Stage.VERTEX)
-			).bind_to_socket(-1, 0, false)
+			).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 		request_template(
 			GLSLCodeTemplate.new(
@@ -52,7 +52,7 @@ func setup() -> void:
 	// {node}: {uid}
 	{wn_generated_%s} = get_generated(VERTEX);
 	""" % unique_id
-			).bind_to_socket(-1, 0, false)
+			).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 	
 	var vector_expr := "vec3(0.0)"
@@ -62,32 +62,32 @@ func setup() -> void:
 			GLSLCodeTemplate.new(
 				GLSLCodeTemplate.Stage.FRAGMENT,
 				_get_fragment_code("{vector}", "{w}")
-			).bind_to_socket(0, -1, true)
+			).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 		)
 		request_template(
 			GLSLCodeTemplate.new(
 				GLSLCodeTemplate.Stage.FRAGMENT,
 				_get_fragment_code("{vector}", "{w}")
-			).bind_to_socket(1, -1, true)
+			).bind_to_socket(SocketBind.ANY_SOCKET, true, 1)
 		)
 		request_template(
 			GLSLCodeTemplate.new(
 				GLSLCodeTemplate.Stage.FRAGMENT,
 				_get_fragment_code("{wn_generated_%s}" % unique_id, "{w}") 
-			).bind_to_socket(-1, 0, false)
+			).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 	else:
 		request_template(
 			GLSLCodeTemplate.new(
 				GLSLCodeTemplate.Stage.FRAGMENT,
 				_get_fragment_code(vector_expr, "{w}")
-			).bind_to_socket(0, -1, true)
+			).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 		)
 		request_template(
 			GLSLCodeTemplate.new(
 				GLSLCodeTemplate.Stage.FRAGMENT,
 				_get_fragment_code(vector_expr, "{w}")
-			).bind_to_socket(1, -1, true)
+			).bind_to_socket(SocketBind.ANY_SOCKET, true, 1)
 		)
 
 

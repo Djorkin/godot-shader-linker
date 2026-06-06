@@ -70,7 +70,7 @@ func setup() -> void:
 	vec3 t_used_{uid} = {clamp} ? clamp(t_{uid}, vec3(0.0), vec3(1.0)) : t_{uid};
 	vec3 {local_var} = %s;
 	""" % result_expr
-			).bind_to_socket(0, -1, true)
+			).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 		)
 	else:
 		request_template(
@@ -84,7 +84,7 @@ func setup() -> void:
 	float t_used_{uid} = {clamp} ? clamp(t_{uid}, 0.0, 1.0) : t_{uid};
 	float {local_var} = %s;
 	"""% result_expr
-			).bind_to_socket(0, -1, true)
+			).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 		)
 
 

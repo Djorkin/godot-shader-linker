@@ -17,7 +17,7 @@ func setup() -> void:
 	// {node}: {uid}
 	float {local_var} = ({vector}).x;
 	"""
-		).bind_to_socket(0, -1, true)
+		).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 	)
 	
 	request_template(
@@ -27,7 +27,7 @@ func setup() -> void:
 	// {node}: {uid}
 	float {local_var} = ({vector}).y;
 	"""
-		).bind_to_socket(1, -1, true)
+		).bind_to_socket(SocketBind.ANY_SOCKET, true, 1)
 	)
 	
 	request_template(
@@ -37,5 +37,5 @@ func setup() -> void:
 	// {node}: {uid}
 	float {local_var} = ({vector}).z;
 	"""
-		).bind_to_socket(2, -1, true)
+		).bind_to_socket(SocketBind.ANY_SOCKET, true, 2)
 	)

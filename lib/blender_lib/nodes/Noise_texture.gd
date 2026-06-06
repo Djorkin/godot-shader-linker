@@ -62,16 +62,15 @@ func setup() -> void:
 	
 	if dimensions != DimensionType.D1:
 		request_define(
-			GLSLDefineRequest.new("NEED_AABB").bind_to_socket(-1, 0, false)
+			GLSLDefineRequest.new("NEED_AABB").bind_to_socket(0, false, SocketBind.ANY_SOCKET)
+		)
+		request_instance_uniform(GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MIN).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 		request_instance_uniform(
-			GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MIN).bind_to_socket(-1, 0, false)
-		)
-		request_instance_uniform(
-			GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MAX).bind_to_socket(-1, 0, false)
+			GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MAX).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 		request_shared_var(
-			GLSLSharedVarRequest.new(GLSLSharedVars.Var.GENERATED).bind_to_socket(-1, 0, false)
+			GLSLSharedVarRequest.new(GLSLSharedVars.Var.GENERATED).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 	
 	var connected_fragment_code := build_fragment_code("{vector}")
@@ -89,13 +88,13 @@ func setup() -> void:
 		GLSLCodeTemplate.new(
 			GLSLCodeTemplate.Stage.FRAGMENT,
 			connected_fragment_code
-		).bind_to_socket(0, 0, true)
+		).bind_to_socket(0, true, 0)
 	)
 	request_template(
 		GLSLCodeTemplate.new(
 			GLSLCodeTemplate.Stage.FRAGMENT,
 			connected_fragment_code
-		).bind_to_socket(1, 0, true)
+		).bind_to_socket(0, true, 1)
 	)
 	
 	if dimensions == DimensionType.D1:
@@ -103,14 +102,14 @@ func setup() -> void:
 			GLSLCodeTemplate.new(
 				GLSLCodeTemplate.Stage.FRAGMENT,
 				d1_fragment_code
-			).bind_to_socket(-1, 0, false)
+			).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 	else:
 		request_template(
 			GLSLCodeTemplate.new(
 				GLSLCodeTemplate.Stage.FRAGMENT,
 				generated_fragment_code
-			).bind_to_socket(-1, 0, false)
+			).bind_to_socket(0, false, SocketBind.ANY_SOCKET)
 		)
 
 

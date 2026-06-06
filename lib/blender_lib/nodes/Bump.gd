@@ -23,7 +23,7 @@ func setup() -> void:
 	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.WORLD_POS))
 	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.GENERATED))
 	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.OBJECT))
-	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.WORLD_NORMAL).bind_to_socket(-1, 4, false))
+	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.WORLD_NORMAL).bind_to_socket(4, false, SocketBind.ANY_SOCKET))
 	
 	request_eval(
 		GLSLEvalRequest.new(
@@ -31,7 +31,7 @@ func setup() -> void:
 				Socket.Type.FLOAT,
 				[GLSLEvalStruct.Dependency.GENERATED, GLSLEvalStruct.Dependency.OBJECT, GLSLEvalStruct.Dependency.WORLD_POS],
 				"eval_height")
-				).bind_to_socket(0, 3, true))
+				).bind_to_socket(3, true, 0))
 	
 	var ctx_gen := """
 // {node}: {uid} eval-ctx init
@@ -57,7 +57,7 @@ float h_{uid} = {fname}(ctxx0_{uid}, svCtx);
 vec2 hxy_{uid} = vec2({fname}(ctxx_{uid}, svCtx), {fname}(ctxy_{uid}, svCtx));
 """
 	
-	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, ctx_gen).bind_to_socket(0, 3, true))
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, ctx_gen).bind_to_socket(3, true, 0))
 	
 	var bump_func_unlinked_normal := """
 // {node}: {uid}
@@ -94,5 +94,5 @@ vec3 tmpN_{uid} = node_bump(
 vec3 {local_var} = world_to_view_normal_ctx(tmpN_{uid}, svCtx);
 """
 	
-	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, bump_func_unlinked_normal).bind_to_socket(0, 4, false))
-	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, bump_func_linked_normal).bind_to_socket(0, 4, true))
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, bump_func_unlinked_normal).bind_to_socket(4, false, 0))
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, bump_func_linked_normal).bind_to_socket(4, true, 0))

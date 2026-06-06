@@ -14,7 +14,7 @@ func assemble(data: Dictionary, registry: LibraryRegistry = null) -> Graph:
 	create_nodes(graph, data["nodes"], registry)
 	apply_all_params(graph, data["nodes"])
 	connect_links(graph, data["links"])
-	regenerate_graph(graph) # Этап ребилда нод
+	regenerate_graph(graph)
 	
 	return graph
 

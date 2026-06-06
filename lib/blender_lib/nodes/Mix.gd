@@ -111,7 +111,7 @@ func setup() -> void:
 	vec3 res_col_{uid} = mix_color_{uid}({clamp_factor}, {clamp_result}, {factor}, {a_color}.rgb, {b_color}.rgb);
 	vec4 {local_var} = vec4(res_col_{uid}, 1.0);
 	"""
-				).bind_to_socket(0, -1, true)
+				).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 			)
 		DataType.VECTOR_TYPE:
 			request_uniform(
@@ -129,7 +129,7 @@ func setup() -> void:
 	"""
 	// {node}: {uid}
 	vec3 {local_var} = %s({clamp_factor}, %s, {a_vector}, {b_vector});
-	""" % [func_name, factor_expr]).bind_to_socket(1, -1, true))
+	""" % [func_name, factor_expr]).bind_to_socket(SocketBind.ANY_SOCKET, true, 1))
 			
 			request_template(
 				GLSLCodeTemplate.new(
@@ -138,7 +138,7 @@ func setup() -> void:
 	// {node}: {uid}
 	vec3 vec_out_{uid} = %s({clamp_factor}, %s, {a_vector}, {b_vector});
 	float {local_var} = ((vec_out_{uid}).x + (vec_out_{uid}).y + (vec_out_{uid}).z) / 3.0;
-	""" % [func_name, factor_expr]).bind_to_socket(2, -1, true))
+	""" % [func_name, factor_expr]).bind_to_socket(SocketBind.ANY_SOCKET, true, 2))
 			
 			request_template(
 				GLSLCodeTemplate.new(
@@ -149,7 +149,7 @@ func setup() -> void:
 					vec4 {local_var} = vec4(vec_out_{uid}, 1.0);
 					"""
 					% [func_name, factor_expr]
-				).bind_to_socket(0, -1, true)
+				).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 			)
 		_:
 			request_template(
@@ -158,7 +158,7 @@ func setup() -> void:
 	"""
 	// {node}: {uid}
 	float {local_var} = mix_float({clamp_factor}, {factor}, {a_float}, {b_float});
-	""").bind_to_socket(2, -1, true)
+	""").bind_to_socket(SocketBind.ANY_SOCKET, true, 2)
 			)
 			request_template(
 				GLSLCodeTemplate.new(
@@ -167,7 +167,7 @@ func setup() -> void:
 	// {node}: {uid}
 	float val_out_{uid} = mix_float({clamp_factor}, {factor}, {a_float}, {b_float});
 	vec3 {local_var} = vec3(val_out_{uid});
-	""").bind_to_socket(1, -1, true)
+	""").bind_to_socket(SocketBind.ANY_SOCKET, true, 1)
 			)
 			request_template(
 				GLSLCodeTemplate.new(
@@ -176,7 +176,7 @@ func setup() -> void:
 	// {node}: {uid}
 	float val_out_{uid} = mix_float({clamp_factor}, {factor}, {a_float}, {b_float});
 	vec4 {local_var} = vec4(val_out_{uid}, val_out_{uid}, val_out_{uid}, 1.0);
-	""").bind_to_socket(0, -1, true)
+	""").bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 			)
 
 

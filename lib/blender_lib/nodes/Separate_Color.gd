@@ -63,17 +63,17 @@ func setup() -> void:
 	
 	match int(mode):
 		Mode.RGB:
-			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_rgb_r).bind_to_socket(0, -1, true))
-			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_rgb_g).bind_to_socket(1, -1, true))
-			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_rgb_b).bind_to_socket(2, -1, true))
+			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_rgb_r).bind_to_socket(SocketBind.ANY_SOCKET, true, 0))
+			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_rgb_g).bind_to_socket(SocketBind.ANY_SOCKET, true, 1))
+			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_rgb_b).bind_to_socket(SocketBind.ANY_SOCKET, true, 2))
 		Mode.HSV:
-			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsv_r).bind_to_socket(0, -1, true))
-			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsv_g).bind_to_socket(1, -1, true))
-			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsv_b).bind_to_socket(2, -1, true))
+			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsv_r).bind_to_socket(SocketBind.ANY_SOCKET, true, 0))
+			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsv_g).bind_to_socket(SocketBind.ANY_SOCKET, true, 1))
+			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsv_b).bind_to_socket(SocketBind.ANY_SOCKET, true, 2))
 		Mode.HSL:
-			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsl_r).bind_to_socket(0, -1, true))
-			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsl_g).bind_to_socket(1, -1, true))
-			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsl_b).bind_to_socket(2, -1, true))
+			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsl_r).bind_to_socket(SocketBind.ANY_SOCKET, true, 0))
+			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsl_g).bind_to_socket(SocketBind.ANY_SOCKET, true, 1))
+			request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_hsl_b).bind_to_socket(SocketBind.ANY_SOCKET, true, 2))
 
 
 func set_uniform_override(name: String, value) -> void:

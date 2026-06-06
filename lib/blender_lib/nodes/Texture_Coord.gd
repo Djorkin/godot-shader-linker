@@ -15,97 +15,55 @@ func setup() -> void:
 	
 	request_inc("COORDS")
 	request_inc("TEX_COORD")
-	request_define(
-		GLSLDefineRequest.new("NEED_AABB").bind_to_socket(0, -1, true)
-	)
+	request_define(GLSLDefineRequest.new("NEED_AABB").bind_to_socket(SocketBind.ANY_SOCKET, true, 0))
 	
 	request_instance_uniform(
-		GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MIN).bind_to_socket(0, -1, true)
+		GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MIN).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 	)
 	request_instance_uniform(
-		GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MAX).bind_to_socket(0, -1, true)
+		GLSLInstanceUniformRequest.new(GLSLInstanceUniforms.InstanceUniform.BBOX_MAX).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 	)
-	request_shared_var(
-		GLSLSharedVarRequest.new(GLSLSharedVars.Var.GENERATED)
-			.bind_to_socket(0, -1, true)
-			.export_output_socket(0)
-	)
+	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.GENERATED).bind_to_socket(SocketBind.ANY_SOCKET, true, 0))
 	request_shared_var(
 		GLSLSharedVarRequest.new(
 			-1,
-			GLSLSharedVar.new("sv_normal", Socket.Type.VEC3, GLSLCodeTemplate.Stage.VERTEX)
+			GLSLSharedVar.new("sv_normal", Socket.Type.VEC3, GLSLCodeTemplate.Stage.VERTEX))
+			.bind_to_socket(SocketBind.ANY_SOCKET, true, 1)
 		)
-			.bind_to_socket(1, -1, true)
-			.export_output_socket(1)
-	)
-	request_shared_var(
-		GLSLSharedVarRequest.new(GLSLSharedVars.Var.OBJECT)
-			.bind_to_socket(3, -1, true)
-			.export_output_socket(3)
-	)
-	request_shared_var(
-		GLSLSharedVarRequest.new(GLSLSharedVars.Var.VIEW_POS)
-			.bind_to_socket(4, -1, true)
-	)
-	request_shared_var(
-		GLSLSharedVarRequest.new(GLSLSharedVars.Var.WORLD_POS)
-			.bind_to_socket(6, -1, true)
-	)
-	request_shared_var(
-		GLSLSharedVarRequest.new(GLSLSharedVars.Var.WORLD_NORMAL)
-			.bind_to_socket(6, -1, true)
-	)
-
+	
+	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.OBJECT).bind_to_socket(SocketBind.ANY_SOCKET, true, 3))
+	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.VIEW_POS).bind_to_socket(SocketBind.ANY_SOCKET, true, 4))
+	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.WORLD_POS).bind_to_socket(SocketBind.ANY_SOCKET, true, 6))
+	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.WORLD_NORMAL).bind_to_socket(SocketBind.ANY_SOCKET, true, 6))
+	
 	# Generated is provided by shared var (sv_generated).
-
-	request_template(
-		GLSLCodeTemplate.new(
-			GLSLCodeTemplate.Stage.VERTEX,
-	"""
-	// {node}
-	{local_var} = normalize(NORMAL * ROT_X(-90.0));
-	"""
-		).bind_to_socket(1, -1, true)
-	)
-
-	request_template(
-		GLSLCodeTemplate.new(
-			GLSLCodeTemplate.Stage.FRAGMENT,
-	"""
-	// {node}
-	vec3 {local_var} = get_uv(UV);
-	"""
-		).bind_to_socket(2, -1, true)
-	)
-
+	var code_normal := """
+// {node}
+vec3 {local_var} = normalize(NORMAL * ROT_X(-90.0));
+"""
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.VERTEX,code_normal).bind_to_socket(SocketBind.ANY_SOCKET, true, 1))
+	
+	var code_uv := """
+// {node}
+vec3 {local_var} = get_uv(UV);
+"""
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, code_uv).bind_to_socket(SocketBind.ANY_SOCKET, true, 2))
+	
 	# Object is provided by shared var (sv_object).
-
-	request_template(
-		GLSLCodeTemplate.new(
-			GLSLCodeTemplate.Stage.FRAGMENT,
-	"""
-	// {node}
-	vec3 {local_var} = {sv_view_pos} * ROT_Y(180.0);
-	"""
-		).bind_to_socket(4, -1, true)
-	)
-
-	request_template(
-		GLSLCodeTemplate.new(
-			GLSLCodeTemplate.Stage.FRAGMENT,
-	"""
-	// {node}
-	vec3 {local_var} = get_window(SCREEN_UV);
-	"""
-		).bind_to_socket(5, -1, true)
-	)
-
-	request_template(
-		GLSLCodeTemplate.new(
-			GLSLCodeTemplate.Stage.FRAGMENT,
-	"""
-	// {node}
-	vec3 {local_var} = get_reflection(VIEW_MATRIX, {sv_world_pos}, {sv_world_normal});
-	"""
-		).bind_to_socket(6, -1, true)
-	)
+	var code_object := """
+// {node}
+vec3 {local_var} = {sv_view_pos} * ROT_Y(180.0);
+"""
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, code_object).bind_to_socket(SocketBind.ANY_SOCKET, true, 4))
+	
+	var code_window := """
+// {node}
+vec3 {local_var} = get_window(SCREEN_UV);
+"""
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, code_window).bind_to_socket(SocketBind.ANY_SOCKET, true, 5))
+	
+	var code_reflection := """
+// {node}
+vec3 {local_var} = get_reflection(VIEW_MATRIX, {sv_world_pos}, {sv_world_normal});
+"""
+	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, code_reflection).bind_to_socket(SocketBind.ANY_SOCKET, true, 6))

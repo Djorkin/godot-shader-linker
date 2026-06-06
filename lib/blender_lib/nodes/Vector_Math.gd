@@ -129,7 +129,7 @@ func setup() -> void:
 				vec3 {local_var} = %s;
 				"""
 				% vec_expr
-			).bind_to_socket(0, -1, true)
+			).bind_to_socket(SocketBind.ANY_SOCKET, true, 0)
 		)
 	
 	if val_expr != "":
@@ -141,7 +141,7 @@ func setup() -> void:
 				float {local_var} = %s;
 				"""
 				% val_expr
-			).bind_to_socket(1, -1, true)
+			).bind_to_socket(SocketBind.ANY_SOCKET, true, 1)
 		)
 
 

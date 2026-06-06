@@ -10,7 +10,7 @@ var define_block: Array[String] = []
 func collect(node: NodeShading) -> void:
 	for request in node.get_requested_defines():
 		if not ctx.is_bind_active(node, request.bind): continue
-	
+		
 		add_define(request.define)
 
 

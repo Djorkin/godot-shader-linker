@@ -87,19 +87,19 @@ func setup() -> void:
 	
 	request_define(
 		GLSLDefineRequest.new("TRANSMISSION")
-			.bind_to_socket(-1, 18, true)
+			.bind_to_socket(18, true, SocketBind.ANY_SOCKET)
 			.when_condition(SocketCondition.greater_than(18, 0.0))
 	)
 	
 	request_define(
 		GLSLDefineRequest.new("ALPHA_TRANSFER")
-			.bind_to_socket(-1, 18, true)
+			.bind_to_socket(18, true, SocketBind.ANY_SOCKET)
 			.when_condition(SocketCondition.greater_than(18, 0.0))
 	)
 	
 	request_define(
 		GLSLDefineRequest.new("ALPHA_TRANSFER")
-			.bind_to_socket(-1, 4, true)
+			.bind_to_socket(4, true, SocketBind.ANY_SOCKET)
 			.when_condition(SocketCondition.not_equal(4, 1.0).with_epsilon(0.0001))
 	)
 	
@@ -135,7 +135,7 @@ Material {local_var} = bsdf_mini(
 	SCREEN_UV
 );
 """
-		).bind_to_socket(0, 5, true)
+		).bind_to_socket(5, true, 0)
 	)
 	
 	request_template(
@@ -168,4 +168,4 @@ Material {local_var} = bsdf_mini(
 	true,
 	SCREEN_UV
 );
-""").bind_to_socket(0, 5, false))
+""").bind_to_socket(5, false, 0))

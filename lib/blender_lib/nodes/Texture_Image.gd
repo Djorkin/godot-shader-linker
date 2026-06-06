@@ -101,28 +101,38 @@ func setup() -> void:
 		GLSLCodeTemplate.Stage.FRAGMENT,
 		build_fragment_code("{vector}", "{local_var}")
 	)
-	color_connected.bind = SocketBind.new(0, 0, true).when_output_active(true).when_input_active(true)
+	color_connected.bind.output_socket_index = 0
+	color_connected.bind.output_active = true
+	color_connected.bind.input_socket_index = 0
 	request_template(color_connected)
 
 	var alpha_connected := GLSLCodeTemplate.new(
 		GLSLCodeTemplate.Stage.FRAGMENT,
 		build_fragment_alpha_code("{vector}", "{local_var}")
 	)
-	alpha_connected.bind = SocketBind.new(1, 0, true).when_output_active(true).when_input_active(true)
+	alpha_connected.bind.output_socket_index = 1
+	alpha_connected.bind.output_active = true
+	alpha_connected.bind.input_socket_index = 0
 	request_template(alpha_connected)
 
 	var color_fallback := GLSLCodeTemplate.new(
 		GLSLCodeTemplate.Stage.FRAGMENT,
 		build_fragment_code("vec3(UV, 0.0)", "output_%s_color" % unique_id)
 	)
-	color_fallback.bind = SocketBind.new(0, 0, true).when_output_active(true).when_input_active(false)
+	color_fallback.bind.output_socket_index = 0
+	color_fallback.bind.output_active = true
+	color_fallback.bind.input_socket_index = 0
+	color_fallback.bind.input_active = false
 	request_template(color_fallback)
 
 	var alpha_fallback := GLSLCodeTemplate.new(
 		GLSLCodeTemplate.Stage.FRAGMENT,
 		build_fragment_alpha_code("vec3(UV, 0.0)", "output_%s_alpha" % unique_id)
 	)
-	alpha_fallback.bind = SocketBind.new(1, 0, true).when_output_active(true).when_input_active(false)
+	alpha_fallback.bind.output_socket_index = 1
+	alpha_fallback.bind.output_active = true
+	alpha_fallback.bind.input_socket_index = 0
+	alpha_fallback.bind.input_active = false
 	request_template(alpha_fallback)
 
 

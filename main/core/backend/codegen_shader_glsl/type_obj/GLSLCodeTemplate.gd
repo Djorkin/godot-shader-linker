@@ -4,6 +4,7 @@ class_name GLSLCodeTemplate
 
 enum Stage {FUNCTIONS, VERTEX, FRAGMENT}
 
+
 const STAGE_TO_STR := {
 	Stage.FUNCTIONS: "functions",
 	Stage.VERTEX: "vertex",
@@ -24,6 +25,19 @@ func get_stage_name() -> String:
 	return Stage.get(stage, "")
 
 
-func bind_to_socket(output_socket_index: int, input_socket_index: int, active: bool = true) -> GLSLCodeTemplate:
-	bind = SocketBind.new(output_socket_index, input_socket_index, active)
+func bind_to_socket(
+		input_socket_index: int = SocketBind.ANY_SOCKET,
+		is_input_active: bool = true,
+		output_socket_index: int = SocketBind.ANY_SOCKET,
+		is_output_active: bool = true
+		) -> GLSLCodeTemplate:
+	
+	bind = SocketBind.new()
+	
+	bind.input_socket_index = input_socket_index
+	bind.input_active = is_input_active
+	
+	bind.output_socket_index = output_socket_index
+	bind.output_active = is_output_active
+	
 	return self

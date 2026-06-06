@@ -51,4 +51,4 @@ func setup() -> void:
 		NORMAL,
 		TANGENT
 	);
-	""").bind_to_socket(0, -1, true))
+	""").bind_to_socket(-1, true, 0))

@@ -21,7 +21,7 @@ vec3 apply_mapping(
 ) {
     vec3 coord = vector;
     vec3 angles = rotation;
-
+    
     if(mapping_type == 0) {
         coord *= scale;
         coord = rodri_rotate(coord, vec3(1.0, 0.0, 0.0), angles.x);
@@ -58,17 +58,17 @@ vec3 apply_mapping(
             vec3(sin(angles.z), cos(angles.z), 0.0),
             vec3(0.0, 0.0, 1.0)
         );
-
+        
         mat3 R = rx * ry * rz;
-
+        
         mat3 S_inv = mat3(
             vec3(1.0 / scale.x, 0.0, 0.0),
             vec3(0.0, 1.0 / scale.y, 0.0),
             vec3(0.0, 0.0, 1.0 / scale.z)
         );
-
+        
         coord = normalize(inverse(R) * S_inv * vector);
     }
-
+    
     return coord;
 }

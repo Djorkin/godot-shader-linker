@@ -2,11 +2,12 @@
 extends Resource
 
 const LIB_ID := "gsl.main"
-const MaterialOutputNode := preload("res://addons/godot_shader_linker_(gsl)/lib/main_lib/nodes/Material_Output.gd")
+#const MaterialOutputNode := preload("res://addons/godot_shader_linker_(gsl)/lib/main_lib/nodes/Material_Output.gd")
 
 
 static func register(registry: LibraryRegistry) -> void:
-	registry.register_node(LIB_ID, "material_output", MaterialOutputNode, ["OutputMaterialModule"])
+	#registry.register_node(LIB_ID, "material_output", MaterialOutputNode, ["OutputMaterialModule"])
+	pass
 
 
 static func register_includes(registry: LibraryRegistry) -> void:

@@ -32,8 +32,10 @@ func register_all_libs(base_dir: String) -> void:
 		if name == "":
 			break
 		
-		if name.begins_with("."): continue
-		if not dir.current_is_dir(): continue
+		if name.begins_with("."): 
+			continue
+		if not dir.current_is_dir(): 
+			continue
 		
 		var init_path := base_dir.rstrip("/") + "/" + name + "/init.gd"
 		
@@ -113,7 +115,8 @@ func register_includes(lib_id: String, items: Array) -> void:
 		return
 	
 	for item in items:
-		if typeof(item) != TYPE_DICTIONARY: continue
+		if typeof(item) != TYPE_DICTIONARY: 
+			continue
 		
 		var key := String(item.get("key", ""))
 		var path := String(item.get("path", ""))

@@ -15,13 +15,23 @@ func build_from_data(data: Dictionary) -> GSLBuilder:
 	var builder := ShaderBuilder.new()
 	var assembler := GraphAssembler.new()
 	var ctx := ShaderContext.new()
+	var shader_desc := ShaderDescription.new()
+	var linker := Linker.new()
+	var emitter := GLSLEmitter.new()
+	
 	
 	var graph: Graph = assembler.assemble(data, lib)
 	var root: BaseNode = graph.select_active_root()
 	var active_subgraph: Graph = graph.upstream_subgraph(root)
 	
-	collector.setup(active_subgraph, ctx)
+	collector.setup(active_subgraph, ctx, shader_desc)
 	collector.collect()
-	collector.apply(builder)
+	#collector.apply(builder)
+	
+	linker.link(ctx, shader_desc)
+	var program: GLSLProgram = emitter.emit(shader_desc)
+	
+	
+	builder.code = builder.build_glsl(program)
 	
 	return builder

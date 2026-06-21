@@ -1,11 +1,8 @@
 @tool
 extends GSLSubCollector
-class_name IncludeGSLSubCollector
+class_name IncludeSubCollector
 
 var logger := GslLogger.get_logger()
-
-var unique_includes: Dictionary = {}
-var include_block: Array[String] = []
 
 
 func collect(node: NodeShading) -> void:
@@ -13,16 +10,9 @@ func collect(node: NodeShading) -> void:
 		add_include(inc_path)
 
 
-func add_include(inc_path: String) -> void:
-	var abs_path = ProjectSettings.globalize_path(inc_path).to_lower()
+func add_include(inc_path: GLSLInc) -> void:
+	var abs_path = ProjectSettings.globalize_path(inc_path.path).to_lower()
+	var inc := GLSLInc.new(abs_path)
 	
-	if unique_includes.has(abs_path):
-		return
-	unique_includes[abs_path] = true
-	
-	include_block.append(inc_path)
-
-
-func apply(builder: ShaderBuilder) -> void:
-	builder.add_includes(include_block)
-
+	if code_desc.is_unique_entity(inc):
+		code_desc.add_global_entity(inc)

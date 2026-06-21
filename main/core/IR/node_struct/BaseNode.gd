@@ -14,6 +14,7 @@ var unique_id: String
 var input_sockets: Array[InputSocket] = []
 var output_sockets: Array[OutputSocket] = []
 
+
 @abstract
 func setup()
 
@@ -37,7 +38,11 @@ func set_node_name(name: String) -> void:
 	node_name = name
 
 
-func create_socket(socket) -> void:
+func get_node_name() -> String:
+	return node_name
+
+
+func create_socket(socket: Socket) -> void:
 	if socket is InputSocket:
 		input_sockets.append(socket)
 	elif socket is OutputSocket:

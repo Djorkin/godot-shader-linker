@@ -14,7 +14,8 @@ func bind_and_collect_waiting(material: ShaderMaterial, builder: ShaderBuilder, 
 		return waiting
 	
 	for uniform in builder.resource_uniforms:
-		if uniform == null: continue
+		if uniform == null: 
+			continue
 	
 		if uniform.source_object != null:
 			var adapted := adapter.adapt(uniform.source_object)
@@ -24,13 +25,15 @@ func bind_and_collect_waiting(material: ShaderMaterial, builder: ShaderBuilder, 
 			if uniform.source_path.is_empty():
 				continue
 	
-		if uniform.source_path.is_empty(): continue
+		if uniform.source_path.is_empty(): 
+			continue
 	
 		var res_path := uniform.source_path
 		if file_manager != null:
 			res_path = file_manager.ensure_texture_path(uniform.source_path, material_name)
 	
-		if try_bind_texture_from_path(material, uniform.name, res_path): continue
+		if try_bind_texture_from_path(material, uniform.name, res_path): 
+			continue
 		
 		# Ждать импорт имеет смысл только для ресурсов проекта (res://).
 		if uniform.wait_for_import and res_path.begins_with("res://"):

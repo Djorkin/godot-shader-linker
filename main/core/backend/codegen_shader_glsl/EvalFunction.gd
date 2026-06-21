@@ -33,15 +33,18 @@ func collect_requests(nodes: Array[NodeShading]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	
 	for node in nodes:
-		if not node.has_method("get_eval_requests"): continue
+		if not node.has_method("get_eval_requests"): 
+			continue
 		
 		var reqs = node.get_eval_requests()
-		if typeof(reqs) != TYPE_ARRAY: continue
+		if typeof(reqs) != TYPE_ARRAY: 
+			continue
 		
-		for r in reqs:
-			if typeof(r) != TYPE_DICTIONARY: continue
+		for req in reqs:
+			if typeof(req) != TYPE_DICTIONARY: 
+				continue
 			
-			var item: Dictionary = r.duplicate()
+			var item: Dictionary = req.duplicate()
 			item["node"] = node
 			out.append(item)
 	

@@ -16,6 +16,10 @@ var function_blocks := []
 var vertex_blocks := []
 var fragment_blocks := []
 
+var code: String
+
+func get_code() -> String:
+	return code
 
 func shader_type(type: String) -> void:
 	_shader_type = type
@@ -128,9 +132,72 @@ func build_shader() -> String:
 	return "\n".join(parts)
 
 
+func build_glsl(program: GLSLProgram) -> String:
+	var parts := []
+	
+	
+	print_debug("=== GLSL Builder Debug ===")
+	print_debug("shader_type: ", program.shader_type)
+	
+	if not program.render_modes.is_empty():
+		print_debug("render_modes: ", ", ".join(program.render_modes))
+	if not program.defines.is_empty():
+		print_debug("defines: ", program.defines)
+	if not program.globals.is_empty():
+		print_debug("globals: ", program.globals)
+	if not program.uniforms.is_empty():
+		print_debug("uniforms: ", program.uniforms)
+	if not program.includes.is_empty():
+		print_debug("includes: ", program.includes)
+	if not program.gen.is_empty():
+		print_debug("gen: ", program.gen)
+	if not program.vertex.is_empty():
+		print_debug("vertex: ", program.vertex)
+	if not program.fragment.is_empty():
+		print_debug("fragment: ", program.fragment)
+	
+	
+	
+	parts.append("shader_type %s;" % program.shader_type)
+	
+	if not program.render_modes.is_empty():
+		parts.append_array((program.render_modes))
+	
+	if not program.defines.is_empty():
+		parts.append("// DEFINES")
+		parts.append("\n".join(program.defines))
+	
+	if not program.globals.is_empty():
+		parts.append("// GLOBAL")
+		parts.append("\n".join(program.globals))
+	
+	if not program.uniforms.is_empty():
+		parts.append("// UNIFORMS")
+		parts.append("\n".join(program.uniforms))
+	
+	if not program.includes.is_empty():
+		parts.append("#define INCLUDE_WRAPPER" + "\n") 
+		parts.append("// INCLUDES")
+		parts.append("\n".join(program.includes) + "\n")
+	
+	if not program.gen.is_empty():
+		parts.append("// GEN STAGE")
+		parts.append("\n".join(program.gen) + "\n")
+	
+	if not program.vertex.is_empty():
+		parts.append("\n".join(program.vertex) + "\n")
+	
+	if not program.fragment.is_empty():
+		parts.append("\n".join(program.fragment) + "\n")
+	
+	code = "\n".join(parts)
+	return code
+
+
 func build_stage_code(stage_name: String, blocks: Array) -> String:
 	var code := []
 	code.append("void %s() {" % stage_name)
+	
 	for block in blocks:
 		for line in str(block).split("\n"):
 			if line.strip_edges():

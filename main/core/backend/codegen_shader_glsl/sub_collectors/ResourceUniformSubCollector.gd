@@ -1,6 +1,6 @@
 @tool
 extends GSLSubCollector
-class_name ResourceUniformGSLSubCollector
+class_name ResourceUniformSubCollector
 
 
 var resource_uniform_block: Array[GLSLResourceUniform] = []
@@ -9,7 +9,8 @@ var unique_resource_uniforms := {}
 
 func collect(node) -> void:
 	for uniform in node.get_requested_resource_uniforms():
-		if uniform == null: continue
+		if uniform == null: 
+			continue
 		
 		add_resource_uniform(node, uniform)
 

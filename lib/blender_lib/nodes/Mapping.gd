@@ -1,8 +1,7 @@
-﻿@tool
+@tool
 extends NodeShading
 
 enum MappingType { POINT, TEXTURE, VECTOR, NORMAL}
-var mapping_type: int = MappingType.POINT
 
 
 func setup() -> void:
@@ -13,31 +12,39 @@ func setup() -> void:
 	create_socket(InputSocket.new("Scale", Socket.Type.VEC3, Vector3.ONE))
 	create_socket(OutputSocket.new("Vector", Socket.Type.VEC3))
 	
-	request_uniform(GLSLUniform.new(Socket.Type.INT, "mapping_type", mapping_type, GLSLUniform.Hint.ENUM, ["Point","Texture","Vector","Normal"]))
+	request_uniform(
+		GLSLUniform.new(
+			Socket.Type.INT, 
+			"mapping_type", 
+			MappingType.POINT, 
+			GLSLUniform.Hint.ENUM, 
+			["Point","Texture","Vector","Normal"]
+		)
+	)
 	
-	request_inc("MAPPING")
+	request_inc(GLSLInc.new("MAPPING"))
 	
-	var template_connected := """
-// {node}: {uid}
-vec3 {local_var} = apply_mapping(
-	{mapping_type},
-	{vector},
-	{location},
-	{rotation},
-	{scale}
-);
-"""
-	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_connected).bind_to_socket(2, true, 0))
 	
-	var template_unlinked_rotation := """
-// {node}: {uid}
-vec3 {local_var} = apply_mapping(
-	{mapping_type},
-	{vector},
-	{location},
-	radians({rotation}),
-	{scale}
-);
-"""
-	
-	request_template(GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FRAGMENT, template_unlinked_rotation).bind_to_socket(2, false, 0))
+	request_operation(
+		OpRequest.new(
+			OpAssign.new(
+				RefSocket.new(RefSocket.Direction.OUTPUT, 0), 
+					OpCall.new(
+						"apply_mapping", 
+						[
+							RefUniform.new("mapping_type"),
+							RefSocket.new(RefSocket.Direction.INPUT, 0),
+							RefSocket.new(RefSocket.Direction.INPUT, 1),
+							RefSocket.new(RefSocket.Direction.INPUT, 2).bind_to_socket(2, true, 0),
+							OpCall.new("radians", RefSocket.new(RefSocket.Direction.INPUT, 2)).bind_to_socket(2, false, 0),
+							RefSocket.new(RefSocket.Direction.INPUT, 3),
+						]
+					)
+				), 
+			ShaderDescription.Stage.FRAGMENT
+			)
+		)
+
+
+func is_root_node() -> bool:
+	return true

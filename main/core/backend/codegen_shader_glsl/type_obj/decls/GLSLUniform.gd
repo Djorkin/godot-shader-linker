@@ -1,5 +1,5 @@
 @tool
-extends RefCounted
+extends GSLDefinition
 class_name GLSLUniform
 
 # https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html <- ref
@@ -146,28 +146,28 @@ func get_default_value_string() -> String:
 	match type:
 		Socket.Type.BOOL:
 			return "true" if bool(default_value) else "false"
-
+		
 		Socket.Type.INT:
 			return str(int(default_value))
-
+		
 		Socket.Type.FLOAT:
 			var f := float(default_value)
 			return "%s" % f
-
+		
 		Socket.Type.VEC2:
 			var v: Vector2 = default_value
 			return "vec2(%s, %s)" % [v.x, v.y]
-
+		
 		Socket.Type.VEC3:
 			var v: Vector3 = default_value
 			return "vec3(%s, %s, %s)" % [v.x, v.y, v.z]
-
+		
 		Socket.Type.VEC4:
 			if default_value is Vector4:
 				var v: Vector4 = default_value
 				return "vec4(%s, %s, %s, %s)" % [v.x, v.y, v.z, v.w]
 			return "vec4(0.0, 0.0, 0.0, 1.0)"
-
+		
 		_:
 			return ""
 
@@ -180,20 +180,15 @@ func is_hint_compatible() -> bool:
 		return true
 	
 	var allowed_types: Array = HINT_COMPATIBILITY[hint]
-
+	
 	if allowed_types.is_empty():
 		return true
 	
 	return allowed_types.has(type)
 
 
-func with_hint(_hint: Hint, _hint_params = null) -> GLSLUniform:
-	hint = _hint
-	hint_params = _hint_params
-	return self
 
-
-static func format_hint_params(params) -> String:
+func format_hint_params(params) -> String:
 	if params == null:
 		return ""
 	
@@ -211,7 +206,7 @@ static func format_hint_params(params) -> String:
 	return str(params)
 
 
-static func format_hint_suffix(params) -> String:
+func format_hint_suffix(params) -> String:
 	if params == null:
 		return ""
 	

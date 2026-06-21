@@ -4,17 +4,18 @@ extends RefCounted
 
 var logger: GslLogger = GslLogger.get_logger()
 
-var nodes_by_node_id: Dictionary = {}
-var node_id_by_node: Dictionary = {}
-var nodes: Array[BaseNode] = []
+var nodes_by_node_id: Dictionary = {} # node_id -> BaseNode
+var node_id_by_node: Dictionary = {} # BaseNode -> node_id
+var nodes: Array[BaseNode] = [] # points
 
-var source_by_target: Dictionary = {} 
-var targets_by_source: Dictionary = {}
-var links: Array[SocketLink] = []
+var source_by_target: Dictionary = {} # 1:1 mapping !!!
+var targets_by_source: Dictionary = {} # 1:N mapping
+var links: Array[SocketLink] = [] # edges
 
-var node_ids: Array[String] = []
-var outgoing: Dictionary = {}
-var incoming: Dictionary = {}
+var node_ids: Array[String] = [] # list
+var outgoing: Dictionary = {} # forward edges
+var incoming: Dictionary = {} # reverse edges
+
 var deps_dirty: bool = true
 
 
@@ -42,13 +43,11 @@ func add_link(link: SocketLink) -> void:
 	var source_key: String = socket_key(link.source_node_id, link.source_socket)
 	var target_key: String = socket_key(link.target_node_id, link.target_socket)
 	
-	# В одном входном сокете не должно иметь нескольких источников (Blender гарантирует это)
 	if source_by_target.has(target_key):
 		logger.log_warning("Graph: multiple sources for input: %s" % [target_key])
 	
 	source_by_target[target_key] = source_key
 	
-	# Один выход может быть связан с множеством входов
 	if not targets_by_source.has(source_key):
 		targets_by_source[source_key] = []
 	
@@ -90,13 +89,16 @@ func ensure_dependency_graph() -> void:
 		incoming[id] = []
 	
 	for link in links:
-		if link == null: continue
+		if link == null: 
+			continue
 		
 		var source_id: String = link.source_node_id
 		var target_id: String = link.target_node_id
 		
-		if source_id == "" or target_id == "": continue
-		if not outgoing.has(source_id) or not incoming.has(target_id): continue
+		if source_id == "" or target_id == "": 
+			continue
+		if not outgoing.has(source_id) or not incoming.has(target_id): 
+			continue
 		
 		var out_arr: Array = outgoing.get(source_id, [])
 		if not out_arr.has(target_id):
@@ -149,7 +151,8 @@ func topo_sort_subset(keep_ids: Dictionary) -> Array[String]:
 	var queue: Array[String] = []
 	
 	for id in node_ids:
-		if not keep_ids.has(id): continue
+		if not keep_ids.has(id): 
+			continue
 		
 		var count: int = 0
 		
@@ -170,7 +173,8 @@ func topo_sort_subset(keep_ids: Dictionary) -> Array[String]:
 		order.append(id)
 		
 		for target_id in get_outgoing_ids(id):
-			if not keep_ids.has(target_id): continue
+			if not keep_ids.has(target_id): 
+				continue
 			
 			indeg[target_id] = int(indeg[target_id]) - 1
 			
@@ -248,7 +252,8 @@ func make_subgraph(keep_ids: Array[String]) -> Graph:
 		keep[id] = true
 	
 	for node in nodes:
-		if node == null: continue
+		if node == null: 
+			continue
 		
 		var node_id: String = node_id_by_node.get(node, "")
 		
@@ -258,7 +263,8 @@ func make_subgraph(keep_ids: Array[String]) -> Graph:
 	var filtered_links: Array[SocketLink] = []
 	
 	for link in links:
-		if link == null: continue
+		if link == null: 
+			continue
 		
 		var source_id: String = link.source_node_id
 		var target_id: String = link.target_node_id
@@ -316,12 +322,14 @@ func get_root_nodes() -> Array[BaseNode]:
 func is_input_active(node: BaseNode, input_index: int) -> bool:
 	return has_connection(node, input_index, true)
 
+
 func is_output_active(node: BaseNode, output_index: int) -> bool:
 	return has_connection(node, output_index, false)
 
 
 func get_node_id(node: BaseNode) -> String:
 	return node_id_by_node.get(node, "")
+
 
 func get_input_socket(node: BaseNode, input_index: int) -> InputSocket:
 	var sockets: Array[InputSocket] = node.get_input_sockets()
@@ -330,6 +338,7 @@ func get_input_socket(node: BaseNode, input_index: int) -> InputSocket:
 		return null
 	
 	return sockets[input_index]
+
 
 func get_input_source_link(node: BaseNode, input_index: int) -> Dictionary:
 	var node_id: String = node_id_by_node.get(node, "")
@@ -342,6 +351,7 @@ func get_input_source_link(node: BaseNode, input_index: int) -> Dictionary:
 		return {}
 	
 	return parse_socket_key(source_key)
+
 
 func get_output_socket_name_by_index(node: BaseNode, output_index: int) -> String:
 	var output_sockets: Array[OutputSocket] = node.get_output_sockets()

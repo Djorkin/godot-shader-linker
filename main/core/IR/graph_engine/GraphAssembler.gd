@@ -57,13 +57,16 @@ func regenerate_graph(graph: Graph) -> void:
 
 func create_nodes(graph: Graph, nodes, registry: LibraryRegistry) -> void:
 	for node_dict in nodes:
-		if typeof(node_dict) != TYPE_DICTIONARY: continue
+		if typeof(node_dict) != TYPE_DICTIONARY: 
+			continue
 		
 		var node_id: String = str(node_dict.get("id", ""))
-		if node_id == "": continue
+		if node_id == "": 
+			continue
 		
 		var node: BaseNode = instantiate_node(node_dict, registry)
-		if node == null: continue
+		if node == null: 
+			continue
 		
 		node.connect("request_rebuild", Callable(self, "add_pending_rebuild_nodes"))
 		graph.add_node(node_id, node)
@@ -99,12 +102,14 @@ func add_pending_rebuild_nodes(node: BaseNode) -> void:
 
 func apply_all_params(graph: Graph, nodes) -> void:
 	for node_dict in nodes:
-		if typeof(node_dict) != TYPE_DICTIONARY: continue
+		if typeof(node_dict) != TYPE_DICTIONARY: 
+			continue
 		
 		var node_id: String = str(node_dict.get("id", ""))
 		var node: BaseNode = graph.get_node(node_id)
 		
-		if node == null: continue
+		if node == null: 
+			continue
 		
 		var params: Dictionary = {}
 		if node_dict.has("params") and typeof(node_dict["params"]) == TYPE_DICTIONARY:
@@ -120,8 +125,10 @@ func apply_params(node: BaseNode, params: Dictionary) -> void:
 		
 		key = remap_param_name(node, key)
 		
-		if handle_special_cases(node, key, value): continue
-		if should_ignore_param(node, key): continue
+		if handle_special_cases(node, key, value): 
+			continue
+		if should_ignore_param(node, key): 
+			continue
 		
 		apply_param(node, key, value)
 
@@ -171,7 +178,8 @@ func connect_links(graph: Graph, links) -> void:
 		if typeof(item) == TYPE_STRING:
 			# TEMP MAPPING: Blender link CSV uses from/to naming. Internally we use source/target
 			var parts := (item as String).split(",")
-			if parts.size() < 4: continue
+			if parts.size() < 4: 
+				continue
 			
 			var link = (SocketLink.new(parts[0],int(parts[1]), parts[2],int(parts[3])))
 			graph.add_link(link)

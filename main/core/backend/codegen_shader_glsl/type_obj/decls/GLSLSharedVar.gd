@@ -1,6 +1,6 @@
 @tool
 class_name GLSLSharedVar
-extends RefCounted
+extends GSLDefinition
 
 
 var glsl_name: String
@@ -22,3 +22,8 @@ func _init(
 	stage = _stage 
 	stage_code = _stage_code
 	needs_ctx = _needs_ctx
+
+
+
+func get_hash_key() -> Variant:
+	return [glsl_name]

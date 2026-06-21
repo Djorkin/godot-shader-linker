@@ -13,11 +13,11 @@ func _init(_ctx: ShaderContext) -> void:
 func build(node: NodeShading, request: GLSLEvalRequest) -> GLSLCodeTemplate:
 	var input_index: int = request.bind.input_socket_index
 	
-	var source_info: Dictionary = get_source_root(node, input_index)
+	var source_info: Dictionary = ctx.get_source_root(node, input_index)
 	if source_info.is_empty():
 		return null
 	
-	var shading_nodes : Array[NodeShading]= collect_upstream_nodes(source_info.root_node)
+	var shading_nodes : Array[NodeShading]= ctx.collect_upstream_nodes(source_info.root_node)
 	var body_code : String = build_eval_body(shading_nodes)
 	body_code = apply_varying_replacements(body_code, request.eval_struct.dependencies)
 	var ret_expr : String = get_return_expression(node, input_index)
@@ -26,49 +26,28 @@ func build(node: NodeShading, request: GLSLEvalRequest) -> GLSLCodeTemplate:
 	var code : String = build_function_code(func_name, glsl_type, body_code, ret_expr)
 	ctx.register_eval_call(node, input_index, func_name)
 	
-	return get_eval_template(code)
-
-
-func get_source_root(node: NodeShading, input_index: int) -> Dictionary:
-	var src_link: Dictionary = ctx.graph.get_input_source_link(node, input_index)
-	if src_link.is_empty():
-		return {}
-	
-	var root_node: NodeShading = ctx.graph.get_node(src_link.node_id)
-	if root_node == null:
-		return {}
-	
-	return {"source_link": src_link, "root_node": root_node}
-
-
-func collect_upstream_nodes(root_node: NodeShading) -> Array[NodeShading]:
-	var upstream_order: Array[BaseNode] = ctx.graph.upstream_nodes(root_node)
-	var shading_nodes: Array[NodeShading] = []
-	
-	for node in upstream_order:
-		if node is NodeShading:
-			shading_nodes.append(node)
-	
-	return shading_nodes
+	return GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FUNCTIONS, code)
 
 
 func build_eval_body(shading_nodes: Array[NodeShading]) -> String:
-	var args_builder := TemplateArgsBuilder.new(ctx, "eval")
+	var args_builder := TemplateArgsBuilder.new(ctx)
 	var body_code := ""
 	
 	for node in shading_nodes:
 		for template in node.get_requested_templates():
-			if template.stage != GLSLCodeTemplate.Stage.FRAGMENT: continue
-			if not ctx.is_bind_active(node, template.bind): continue
+			if template.stage != GLSLCodeTemplate.Stage.FRAGMENT: 
+				continue
+			if not ctx.is_bind_active(node, template.bind): 
+				continue
 			
-			var args := args_builder.build_template_args(node, template, true)  # skip_eval=true
+			var args := args_builder.build_template_args(node, template)
 			body_code += template.template.format(args).strip_edges() + "\n"
 	
 	return body_code
 
 
 func get_return_expression(node: NodeShading, input_index: int) -> String:
-	return ctx.build_input_expr(node, input_index, "output", true)
+	return ctx.build_input_expr(node, input_index, "output")
 
 
 func make_function_name(node: NodeShading, prefix: String) -> String:
@@ -90,10 +69,6 @@ func build_function_code(func_name: String, glsl_type: String, body: String, ret
 		"body": body.indent("    "),
 		"ret": ret_expr
 	}).strip_edges()
-
-
-func get_eval_template(code: String) -> GLSLCodeTemplate:
-	return GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FUNCTIONS, code)
 
 
 func apply_varying_replacements(code: String, deps: Array[GLSLEvalStruct.Dependency]) -> String:

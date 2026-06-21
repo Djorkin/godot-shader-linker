@@ -47,7 +47,7 @@ func save_shader_file(path: String, builder: ShaderBuilder) -> void:
 		shader = Shader.new()
 		shader.take_over_path(path)
 	
-	shader.code = builder.build_shader()
+	shader.code = builder.get_code()
 	var err := ResourceSaver.save(shader, path, ResourceSaver.FLAG_REPLACE_SUBRESOURCE_PATHS)
 	handle_save_result(err, path, "Shader")
 
@@ -66,7 +66,7 @@ func save_material_file(path: String, builder: ShaderBuilder) -> void:
 	if material.shader == null:
 		material.shader = Shader.new()
 	
-	material.shader.code = builder.build_shader()
+	material.shader.code = builder.get_code()
 	current_material_name = path.get_file().get_basename()
 	
 	# Пытаемся сразу забиндить все, что уже доступно
@@ -91,7 +91,7 @@ func save_material_file(path: String, builder: ShaderBuilder) -> void:
 func create_material(builder: ShaderBuilder) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	var shader := Shader.new()
-	shader.code = builder.build_shader()
+	shader.code = builder.get_code()
 	material.shader = shader
 	return material
 

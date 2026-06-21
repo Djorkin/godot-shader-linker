@@ -12,13 +12,21 @@ func _init(_define: String) -> void:
 	define = _define
 
 
-func bind_to_socket(output_socket_index: int, input_socket_index: int, active: bool = true) -> GLSLDefineRequest:
-	bind = SocketBind.new(output_socket_index, input_socket_index, active)
-	return self
-
-
-func when_input_value(input_socket_index: int, op: SocketCondition.Op, expected_value) -> GLSLDefineRequest:
-	value_condition = SocketCondition.new(input_socket_index, op, expected_value)
+func bind_to_socket(
+		input_socket_index: int = SocketBind.ANY_SOCKET,
+		is_input_active: bool = true,
+		output_socket_index: int = SocketBind.ANY_SOCKET,
+		is_output_active: bool = true
+		) -> GLSLDefineRequest:
+	
+	bind = SocketBind.new()
+	
+	bind.input_socket_index = input_socket_index
+	bind.input_active = is_input_active
+	
+	bind.output_socket_index = output_socket_index
+	bind.output_active = is_output_active
+	
 	return self
 
 

@@ -2,8 +2,8 @@
 class_name RefSource
 extends NodeEntity
 
-var source
+var source: NodeEntity
 
 
-func set_source(_source) -> void:
+func set_source(_source: NodeEntity) -> void:
 	source = _source

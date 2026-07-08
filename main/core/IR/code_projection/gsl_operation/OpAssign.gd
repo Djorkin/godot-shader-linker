@@ -3,11 +3,10 @@ class_name OpAssign
 extends GSLOperation
 
 
-var rv: RefSource
-var lv: GSLOperation
+var rv: GSLOperation
+var lv: RefSource
 
 
 func _init(_ref: RefSource, _expr: GSLOperation) -> void:
-	rv = _ref
-	lv = _expr
-
+	lv = _ref
+	rv = _expr

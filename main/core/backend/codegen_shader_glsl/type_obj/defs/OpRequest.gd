@@ -4,9 +4,13 @@ class_name OpRequest
 
 
 var operation: GSLOperation
-var stage: ShaderDescription.Stage
+var stage: int
 
 
-func _init(_operation: GSLOperation, _stage: ShaderDescription.Stage) -> void:
+func _init(_operation: GSLOperation) -> void:
 	operation = _operation
+
+
+func bind_stage(_stage: int) -> OpRequest:
 	stage = _stage
+	return self

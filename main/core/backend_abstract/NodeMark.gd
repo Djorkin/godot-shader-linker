@@ -4,8 +4,16 @@ extends RefCounted
 
 var node_id: String
 var key: String
+var dir: String
 
 
-func _init(_node_id: String, _key: String) -> void:
-	node_id = _node_id
-	key = _key
+func bind_id_node(node: BaseNode) -> void:
+	node_id = node.unique_id
+
+
+func set_dir(_dir: RefSocket.Direction) -> void:
+	match _dir:
+		RefSocket.Direction.INPUT:
+			dir = "input"
+		RefSocket.Direction.OUTPUT:
+			dir = "output"

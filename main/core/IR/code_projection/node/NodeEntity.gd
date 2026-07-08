@@ -3,8 +3,9 @@
 class_name NodeEntity
 extends RefCounted
 
+var stage: int = 0
 var bind: SocketBind
-var mark: NodeMark
+var mark: NodeMark = NodeMark.new()
 
 
 func bind_to_socket(
@@ -23,17 +24,3 @@ func bind_to_socket(
 	bind.output_active = is_output_active
 	
 	return self
-
-
-func set_mark(_mark: NodeMark) -> void: 
-	mark = _mark
-
-## -> node_id:key
-func get_mark_key() -> String:
-	return "%s:%s" % [mark.node_id, mark.key]
-
-func get_entity_key() -> String:
-	return str(get_instance_id())
-
-func get_hash_key() -> Variant:
-	return null

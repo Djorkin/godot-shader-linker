@@ -4,6 +4,7 @@ extends GSLBuilder
 
 
 var resource_uniforms: Array[GLSLResourceUniform] = []
+var logger := GslLogger.get_logger()
 
 var _shader_type: String
 var render_modes: Array[String] = []
@@ -135,26 +136,25 @@ func build_shader() -> String:
 func build_glsl(program: GLSLProgram) -> String:
 	var parts := []
 	
-	
-	print_debug("=== GLSL Builder Debug ===")
-	print_debug("shader_type: ", program.shader_type)
+	logger.log_debug("\n" + "=== GLSL Builder Debug ===" + "\n")
+	logger.log_debug("shader_type: %s" % str(program.shader_type) + "\n")
 	
 	if not program.render_modes.is_empty():
-		print_debug("render_modes: ", ", ".join(program.render_modes))
+		print_debug("render_modes: ", "\n".join(program.render_modes) + "\n")
 	if not program.defines.is_empty():
-		print_debug("defines: ", program.defines)
+		logger.log_debug("defines: %s" % "\n".join(program.defines) + "\n")
 	if not program.globals.is_empty():
-		print_debug("globals: ", program.globals)
+		logger.log_debug("globals: %s" % "\n".join(program.globals) + "\n")
 	if not program.uniforms.is_empty():
-		print_debug("uniforms: ", program.uniforms)
+		logger.log_debug("uniforms: %s" % "\n".join(program.uniforms) + "\n")
 	if not program.includes.is_empty():
-		print_debug("includes: ", program.includes)
+		logger.log_debug("includes: %s" % "\n".join(program.includes) + "\n")
 	if not program.gen.is_empty():
-		print_debug("gen: ", program.gen)
+		logger.log_debug("gen: %s" % "\n".join(program.gen) + "\n")
 	if not program.vertex.is_empty():
-		print_debug("vertex: ", program.vertex)
+		logger.log_debug("vertex: %s" % "\n".join(program.vertex) + "\n")
 	if not program.fragment.is_empty():
-		print_debug("fragment: ", program.fragment)
+		logger.log_debug("fragment: %s" % "\n".join(program.fragment) + "\n")
 	
 	
 	

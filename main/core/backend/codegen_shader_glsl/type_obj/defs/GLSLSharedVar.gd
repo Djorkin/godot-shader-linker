@@ -6,7 +6,7 @@ extends GSLDefinition
 var glsl_name: String
 var type: Socket.Type
 var stage_code: String
-var stage: GLSLCodeTemplate.Stage
+#var stage: GLSLCodeTemplate.Stage
 var needs_ctx: bool
 
 func _init( 

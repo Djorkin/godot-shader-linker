@@ -6,4 +6,4 @@ var shared_name: String
 
 
 func _init(_shared_name: String) -> void:
-	shared_name = _shared_name
+	mark.key = _shared_name

@@ -15,7 +15,7 @@ func setup() -> void:
 	request_uniform(
 		GLSLUniform.new(
 			Socket.Type.INT, 
-			"mapping_type", 
+			"MappingType", 
 			MappingType.POINT, 
 			GLSLUniform.Hint.ENUM, 
 			["Point","Texture","Vector","Normal"]
@@ -24,25 +24,23 @@ func setup() -> void:
 	
 	request_inc(GLSLInc.new("MAPPING"))
 	
-	
 	request_operation(
 		OpRequest.new(
 			OpAssign.new(
-				RefSocket.new(RefSocket.Direction.OUTPUT, 0), 
+				RefSocket.new(RefSocket.Direction.OUTPUT, "Vector"), 
 					OpCall.new(
 						"apply_mapping", 
 						[
-							RefUniform.new("mapping_type"),
-							RefSocket.new(RefSocket.Direction.INPUT, 0),
-							RefSocket.new(RefSocket.Direction.INPUT, 1),
-							RefSocket.new(RefSocket.Direction.INPUT, 2).bind_to_socket(2, true, 0),
-							OpCall.new("radians", RefSocket.new(RefSocket.Direction.INPUT, 2)).bind_to_socket(2, false, 0),
-							RefSocket.new(RefSocket.Direction.INPUT, 3),
+							RefUniform.new("MappingType"),
+							RefSocket.new(RefSocket.Direction.INPUT, "Vector"),
+							RefSocket.new(RefSocket.Direction.INPUT, "Location"),
+							RefSocket.new(RefSocket.Direction.INPUT, "Rotation").bind_to_socket(2, true, 0),
+							#OpCall.new("radians", RefSocket.new(RefSocket.Direction.INPUT, "Rotation")).bind_to_socket(2, false, 0),
+							RefSocket.new(RefSocket.Direction.INPUT, "Scale"),
 						]
 					)
-				), 
-			ShaderDescription.Stage.FRAGMENT
-			)
+				),
+			).bind_stage(ShaderDescription.FRAGMENT)
 		)
 
 

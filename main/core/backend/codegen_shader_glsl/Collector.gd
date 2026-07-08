@@ -25,6 +25,7 @@ func setup(graph: Graph, ctx: ShaderContext, shader_desc: ShaderDescription) -> 
 	set_sub_collector(SharedSubCollector.new())
 	set_sub_collector(InstanceUniformSubCollector.new())
 	set_sub_collector(UniformSubCollector.new())
+	set_sub_collector(LocalVarsSubCollector.new())
 	set_sub_collector(OperationSubCollector.new())
 	
 	
@@ -54,7 +55,7 @@ func apply(builder: ShaderBuilder) -> void:
 #region log
 
 func log_node_report(node: NodeShading) -> void:
-	var render_modes := node.get_requested_render_modes()
+	#var render_modes := node.get_requested_render_modes()
 	#var defines := node.get_requested_defines()
 	#var includes := node.get_requested_includes()
 	#var shared_vars := node.get_requested_shared_vars()
@@ -71,6 +72,7 @@ func log_node_report(node: NodeShading) -> void:
 	#logger.log_debug("\t\t instance_uniforms (%d): %s" % [instance_uniforms.size(), str(instance_uniforms)])
 	#logger.log_debug("\t\t uniforms (%d): %s" % [uniforms.size(), get_uniform_names(uniforms)])
 	#logger.log_debug("\t\t templates (%d)" % templates.size())
+	pass
 
 
 func log_build_summary(shader_type: String, execution_order: Array[NodeShading]) -> void:
@@ -89,6 +91,7 @@ func log_build_summary(shader_type: String, execution_order: Array[NodeShading])
 	#logger.log_info("\t\t instance_uniforms: %d" % sub_inst_uni_collector.unique_instance_uniforms.size())
 	#logger.log_info("\t\t uniforms: %d" % sub_uniform_collector.uniform_block.size())
 	#logger.log_info("\t\t code_blocks: %d" % sub_code_blocks_collector.code_blocks.size())
+
 
 
 func get_uniform_names(uniforms: Array[GLSLUniform]) -> String:

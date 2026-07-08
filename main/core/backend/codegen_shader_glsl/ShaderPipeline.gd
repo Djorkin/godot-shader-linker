@@ -28,7 +28,7 @@ func build_from_data(data: Dictionary) -> GSLBuilder:
 	collector.collect()
 	#collector.apply(builder)
 	
-	linker.link(ctx, shader_desc)
+	shader_desc = linker.link(ctx, shader_desc)
 	var program: GLSLProgram = emitter.emit(shader_desc)
 	
 	

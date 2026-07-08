@@ -3,100 +3,82 @@ extends GSLEmitter
 class_name GLSLEmitter
 
 var recurser := OpRecurser.new()
+var logger := GslLogger.get_logger()
 
 
+var reference_emitters: Dictionary[Script, Callable]= {
+	GLSLUniform: glsl_uniform_name,
+	GLSLLocalVar: glsl_local_var_name,
+}
+
+var definition_emitters: Dictionary[Script, Callable]= {
+	GLSLUniform: glsl_uniform_def,
+	GLSLInc: glsl_include_def,
+	GLSLDefine: glsl_define_def,
+}
 
 func emit(shader_desc: ShaderDescription) -> GLSLProgram:
 	var program := GLSLProgram.new()
 	
-	for entity in shader_desc.global:
-		emit_program_entity(program, entity)
-	
-	for entity in shader_desc.gen_body:
-		program.gen.append(emit_entity(entity))
-	
-	program.vertex.append(emit_entity(shader_desc.vertex_func))
-	program.fragment.append(emit_entity(shader_desc.fragment_func))
+	for parts in shader_desc.all_program:
+		for entity in parts:
+			program.uniforms.append(emit_entity(entity))
 	
 	return program
 
 
 func emit_entity(entity: NodeEntity) -> String:
-	return recurser.reduce(entity,
-		func(e: NodeEntity, children: Array):
-			return emit_node(e, children)
-	)
-
-
-func emit_node(entity: NodeEntity, children: Array) -> String:
-	if entity is RefSource:
-		return emit_ref(entity)
+	if entity is GSLDefinition:
+		
+		var cb = definition_emitters.get(entity.get_script())
+		
+		if cb != null:
+			return cb.call(entity)
+		
+		return "null"
 	
-	if entity is OpAssign:
-		return convert_assign(children[0], children[1])
+	if entity is RefSource:
+		
+		var cb = reference_emitters.get(entity.source.get_script())
+		#var type: String = SocketCompatibility.TYPE_TO_GLSL.get(entity.source.type)
+		
+		if cb != null:
+			return cb.call(entity.mark.node_id, entity.mark.key)
+		
+		return "null"
+	
+	
+	## 
 	
 	if entity is OpCall:
-		return convert_call(entity.function_name, children)
-	
-	if entity is OpFunc:
-		var body: Array[String] = []
 		var args: Array[String] = []
-		for op in entity.body:
-			body.append(emit_entity(op))
 		
 		for arg in entity.args:
 			args.append(emit_entity(arg))
 		
+		return convert_call(entity.function_name, args)
+	
+	if entity is OpAssign:
+		return convert_assign(emit_entity(entity.lv), emit_entity(entity.rv))
+		
+	if entity is OpFunc:
+		var args: Array[String] = []
+		
+		for arg in entity.args:
+			args.append(emit_entity(arg))
+		
+		var body: Array[String] = []
+		
+		for e in entity.body:
+			body.append(emit_entity(e))
+		
 		return convert_func(entity.out_type, entity.name, args, body)
-	
-	return ""
-
-
-func emit_program_entity(program: GLSLProgram, entity: NodeEntity) -> void:
-	if entity is GLSLDefine:
-		program.defines.append(glsl_define_def(entity))
-		
-	if entity is GLSLInc:
-		program.includes.append(glsl_include_def(entity))
-		
-	if entity is GLSLRenderMode:
-		program.render_modes.append(entity.name)
-		
-	if entity is GLSLUniform:
-		program.uniforms.append(glsl_uniform_def(entity))
-		
-	if entity is GLSLSharedVar:
-		program.globals.append(glsl_shared_varyings_def(entity))
-		
-	if entity is GLSLInstanceUniform:
-		program.globals.append(glsl_instance_uniforms_def(entity))
-
-
-func emit_ref(ref: RefSource) -> String:
-	if ref is RefUniform:
-		return get_uniform_name(ref.node, ref.name)
-	
-	if ref is RefSocket:
-		return emit_socket_ref(ref)
-	
-	if ref.source != null:
-		return emit_entity(ref.source)
-	
-	return ""
-
-
-func emit_socket_ref(ref: RefSocket) -> String:
-	if ref.direction == RefSocket.Direction.OUTPUT:
-		return get_output_var_name(ref.node, str(ref.socket_index))
-	
-	if ref.source != null:
-		return emit_entity(ref.source)
 	
 	return "null"
 
 
-func convert_assign(rv: String, lv: String) -> String:
-	return "%s = %s;" % [rv, lv]
+func convert_assign(lv: String, rv: String) -> String:
+	return "%s = %s;" % [lv, rv]
 
 
 func convert_call(name: String, args: Array[String]) -> String:
@@ -117,7 +99,7 @@ func convert_func(type: String, name: String, args: Array[String], body: Array[S
 
 
 func glsl_uniform_def(uniform: GLSLUniform) -> String:
-	var uniform_str = "uniform %s %s" % [uniform.get_type_name(), get_uniform_name(uniform.mark.node_id, uniform.name)]
+	var uniform_str = "uniform %s %s" % [uniform.get_type_name(), glsl_uniform_name(uniform.mark.node_id, uniform.name)]
 	
 	if uniform.hint != GLSLUniform.Hint.NONE:
 		uniform_str += " : %s" % uniform.get_hint_string()
@@ -149,19 +131,15 @@ func glsl_instance_uniforms_def(uniform: GLSLInstanceUniform) -> String:
 	return ("instance uniform %s %s : instance_index(%d);" % [type, uniform.name, uniform.index])
 
 
-func get_glsl_uniform_ref(ref: RefSource) -> String:
-	return get_uniform_name(ref.node, ref.name)
+func glsl_uniform_name(node_id: String, key: String) -> String:
+	return glsl_symbol("u", node_id, key)
 
 
-func get_uniform_name(node_id: String, key: String) -> String:
-	return build_symbol("u", node_id, key)
+func glsl_local_var_name(node_id: String, output_name: String) -> String:
+	return glsl_symbol("output", node_id, output_name)
 
 
-func get_output_var_name(node_id: String, output_name: String) -> String:
-	return build_symbol("output", node_id, output_name)
-
-
-func build_symbol(prefix: String, node_id: String, key: String) -> String:
+func glsl_symbol(prefix: String, node_id: String, key: String) -> String:
 	return "%s_%s_%s" % [prefix, node_id.replace("-", "_"), key.to_lower().replace(" ", "_")]
 
 

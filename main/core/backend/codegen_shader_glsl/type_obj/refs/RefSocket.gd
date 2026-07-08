@@ -2,15 +2,9 @@
 class_name RefSocket
 extends RefSource
 
-enum Direction {
-	INPUT,
-	OUTPUT
-}
-
-var socket_index: int
-var dir: Direction
+enum Direction {INPUT, OUTPUT}
 
 
-func _init(_direction: Direction, _socket_index: int) -> void:
-	dir = _direction
-	socket_index = _socket_index
+func _init(_direction: Direction, _socket_name: String) -> void:
+	mark.set_dir(_direction)
+	mark.key = _socket_name

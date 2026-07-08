@@ -18,14 +18,17 @@ func collect_socket_uniform(socket: InputSocket, node: NodeShading) -> void:
 	
 	var uniform := GLSLUniform.new(socket.type, socket.socket_name, socket.default, socket.uniform_hint, socket.uniform_hint_params)
 	
-	uniform.set_mark(NodeMark.new(node.unique_id, uniform.name))
-	code_desc.add_global_entity(uniform)
+	uniform.mark.bind_id_node(node)
+	uniform.mark.key = uniform.name
+	uniform.mark.set_dir(RefSocket.Direction.INPUT)
+	
+	code_desc.add_stage_entity(uniform)
 
 
 func collect_requested_uniform(uniform: GLSLUniform, node: NodeShading) -> void:
-	#uniform.set_owner(node)
-	uniform.set_mark(NodeMark.new(node.unique_id, uniform.name))
-	code_desc.add_global_entity(uniform)
+	uniform.mark.bind_id_node(node)
+	uniform.mark.key = uniform.name
+	code_desc.add_stage_entity(uniform)
 
 
 func should_create_uniform_from_socket(socket: InputSocket) -> bool:

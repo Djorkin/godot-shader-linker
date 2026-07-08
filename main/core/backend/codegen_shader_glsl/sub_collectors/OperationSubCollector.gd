@@ -7,9 +7,9 @@ var recurser := OpRecurser.new()
 
 func collect(node: NodeShading) -> void:
 	for request in node.get_requested_operation():
-		print(request)
-		recurser.recurse_read(request.operation,
-			func(e: NodeEntity):
-				e.set_mark(NodeMark.new(node.unique_id, e.get_entity_key())))
-		
+		recurser.recurse_call(request.operation, set_mark.bind(node))
 		code_desc.add_stage_entity(request.operation, request.stage)
+
+
+func set_mark(entity: NodeEntity, node: NodeShading) -> void: 
+	entity.mark.bind_id_node(node)

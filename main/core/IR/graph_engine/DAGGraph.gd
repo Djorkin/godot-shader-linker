@@ -4,17 +4,17 @@ extends RefCounted
 
 var logger: GslLogger = GslLogger.get_logger()
 
-var nodes_by_node_id: Dictionary = {} # node_id -> BaseNode
-var node_id_by_node: Dictionary = {} # BaseNode -> node_id
+var nodes_by_node_id := {} # node_id -> BaseNode
+var node_id_by_node := {} # BaseNode -> node_id
 var nodes: Array[BaseNode] = [] # points
 
-var source_by_target: Dictionary = {} # 1:1 mapping !!!
-var targets_by_source: Dictionary = {} # 1:N mapping
+var source_by_target := {} # 1:1 mapping !!!
+var targets_by_source := {} # 1:N mapping
 var links: Array[SocketLink] = [] # edges
 
 var node_ids: Array[String] = [] # list
-var outgoing: Dictionary = {} # forward edges
-var incoming: Dictionary = {} # reverse edges
+var outgoing := {} # forward edges
+var incoming := {} # reverse edges
 
 var deps_dirty: bool = true
 

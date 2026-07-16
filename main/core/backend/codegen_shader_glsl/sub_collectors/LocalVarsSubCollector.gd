@@ -11,6 +11,6 @@ func collect(node: NodeShading) -> void:
 		
 		local_var.mark.bind_id_node(node)
 		local_var.mark.key = local_var.name
-		local_var.mark.set_dir(RefSocket.Direction.OUTPUT)
+		local_var.mark.set_dir(RefSource.Direction.OUTPUT)
 		
-		code_desc.add_stage_entity(local_var)
+		code_desc.add(local_var, GLSLStruct.SECTION.GLOBAL) # ??? 

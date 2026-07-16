@@ -59,7 +59,7 @@ const HINT_COMPATIBILITY := {
 	Hint.NORMAL_ROUGHNESS_TEXTURE: [Socket.Type.SAMPLER_2D]
 }
 
-
+var qualifier := GLSLTypeTable.QUALIFIER.UNIFORM
 var type: Socket.Type
 var name: String
 var default_value

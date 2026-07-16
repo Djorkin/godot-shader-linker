@@ -18,13 +18,3 @@ func setup(graph: Graph, ctx: ShaderContext, ir: ShaderDescription) -> void
 @abstract
 func collect() -> void
 
-## [b]Type contract[/b][br]
-## Implementations define their own accepted builder type.[br]
-##
-## [b]Example:[/b]
-## [codeblock]
-## func apply(builder: ShaderBuilder) -> void:
-##     ...
-## [/codeblock]
-@abstract
-func apply(builder) -> void

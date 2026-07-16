@@ -135,60 +135,61 @@ func build_shader() -> String:
 
 func build_glsl(program: GLSLProgram) -> String:
 	var parts := []
+	program.set_mode_spatial()
 	
 	logger.log_debug("\n" + "=== GLSL Builder Debug ===" + "\n")
-	logger.log_debug("shader_type: %s" % str(program.shader_type) + "\n")
+	logger.log_debug("shader_type: %s" % ", ".join(program.struct.shader_type) + "\n")
 	
-	if not program.render_modes.is_empty():
-		print_debug("render_modes: ", "\n".join(program.render_modes) + "\n")
-	if not program.defines.is_empty():
-		logger.log_debug("defines: %s" % "\n".join(program.defines) + "\n")
-	if not program.globals.is_empty():
-		logger.log_debug("globals: %s" % "\n".join(program.globals) + "\n")
-	if not program.uniforms.is_empty():
-		logger.log_debug("uniforms: %s" % "\n".join(program.uniforms) + "\n")
-	if not program.includes.is_empty():
-		logger.log_debug("includes: %s" % "\n".join(program.includes) + "\n")
-	if not program.gen.is_empty():
-		logger.log_debug("gen: %s" % "\n".join(program.gen) + "\n")
-	if not program.vertex.is_empty():
-		logger.log_debug("vertex: %s" % "\n".join(program.vertex) + "\n")
-	if not program.fragment.is_empty():
-		logger.log_debug("fragment: %s" % "\n".join(program.fragment) + "\n")
+	if not program.struct.render_modes.is_empty():
+		print_debug("render_modes: ", "\n".join(program.struct.render_modes) + "\n")
+	if not program.struct.defines.is_empty():
+		logger.log_debug("defines: %s" % "\n".join(program.struct.defines) + "\n")
+	if not program.struct.globals.is_empty():
+		logger.log_debug("globals: %s" % "\n".join(program.struct.globals) + "\n")
+	if not program.struct.uniforms.is_empty():
+		logger.log_debug("uniforms: %s" % "\n".join(program.struct.uniforms) + "\n")
+	if not program.struct.includes.is_empty():
+		logger.log_debug("includes: %s" % "\n".join(program.struct.includes) + "\n")
+	if not program.struct.gen.is_empty():
+		logger.log_debug("gen: %s" % "\n".join(program.struct.gen) + "\n")
+	if not program.struct.vertex.is_empty():
+		logger.log_debug("vertex: %s" % "\n".join(program.struct.vertex) + "\n")
+	if not program.struct.fragment.is_empty():
+		logger.log_debug("fragment: %s" % "\n".join(program.struct.fragment) + "\n")
 	
 	
 	
-	parts.append("shader_type %s;" % program.shader_type)
+	parts.append("shader_type %s;" % str(program.struct.shader_type))
 	
-	if not program.render_modes.is_empty():
-		parts.append_array((program.render_modes))
+	if not program.struct.render_modes.is_empty():
+		parts.append_array(program.struct.render_modes)
 	
-	if not program.defines.is_empty():
+	if not program.struct.defines.is_empty():
 		parts.append("// DEFINES")
-		parts.append("\n".join(program.defines))
+		parts.append("\n".join(program.struct.defines))
 	
-	if not program.globals.is_empty():
+	if not program.struct.globals.is_empty():
 		parts.append("// GLOBAL")
-		parts.append("\n".join(program.globals))
+		parts.append("\n".join(program.struct.globals))
 	
-	if not program.uniforms.is_empty():
+	if not program.struct.uniforms.is_empty():
 		parts.append("// UNIFORMS")
-		parts.append("\n".join(program.uniforms))
+		parts.append("\n".join(program.struct.uniforms))
 	
-	if not program.includes.is_empty():
+	if not program.struct.includes.is_empty():
 		parts.append("#define INCLUDE_WRAPPER" + "\n") 
 		parts.append("// INCLUDES")
-		parts.append("\n".join(program.includes) + "\n")
+		parts.append("\n".join(program.struct.includes) + "\n")
 	
-	if not program.gen.is_empty():
-		parts.append("// GEN STAGE")
-		parts.append("\n".join(program.gen) + "\n")
+	if not program.struct.gen.is_empty():
+		parts.append("// GEN")
+		parts.append("\n".join(program.struct.gen) + "\n")
 	
-	if not program.vertex.is_empty():
-		parts.append("\n".join(program.vertex) + "\n")
+	if not program.struct.vertex.is_empty():
+		parts.append("\n".join(program.struct.vertex) + "\n")
 	
-	if not program.fragment.is_empty():
-		parts.append("\n".join(program.fragment) + "\n")
+	if not program.struct.fragment.is_empty():
+		parts.append("\n".join(program.struct.fragment) + "\n")
 	
 	code = "\n".join(parts)
 	return code

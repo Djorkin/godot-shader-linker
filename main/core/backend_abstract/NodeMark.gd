@@ -11,9 +11,9 @@ func bind_id_node(node: BaseNode) -> void:
 	node_id = node.unique_id
 
 
-func set_dir(_dir: RefSocket.Direction) -> void:
+func set_dir(_dir: int) -> void:
 	match _dir:
-		RefSocket.Direction.INPUT:
+		RefSource.Direction.INPUT:
 			dir = "input"
-		RefSocket.Direction.OUTPUT:
+		RefSource.Direction.OUTPUT:
 			dir = "output"

@@ -27,20 +27,20 @@ func setup() -> void:
 	request_operation(
 		OpRequest.new(
 			OpAssign.new(
-				RefSocket.new(RefSocket.Direction.OUTPUT, "Vector"), 
+				RefSource.new("Vector", RefSource.Direction.OUTPUT), 
 					OpCall.new(
 						"apply_mapping", 
 						[
-							RefUniform.new("MappingType"),
-							RefSocket.new(RefSocket.Direction.INPUT, "Vector"),
-							RefSocket.new(RefSocket.Direction.INPUT, "Location"),
-							RefSocket.new(RefSocket.Direction.INPUT, "Rotation").bind_to_socket(2, true, 0),
-							#OpCall.new("radians", RefSocket.new(RefSocket.Direction.INPUT, "Rotation")).bind_to_socket(2, false, 0),
-							RefSocket.new(RefSocket.Direction.INPUT, "Scale"),
+							RefSource.new("MappingType"),
+							RefSource.new("Vector", RefSource.Direction.INPUT),
+							RefSource.new("Location", RefSource.Direction.INPUT),
+							RefSource.new("Rotation", RefSource.Direction.INPUT).bind_to_socket(2, true, 0),
+							#OpCall.new("radians", RefSource.new(RefSource.Direction.INPUT, "Rotation")).bind_to_socket(2, false, 0),
+							RefSource.new("Scale", RefSource.Direction.INPUT),
 						]
 					)
 				),
-			).bind_stage(ShaderDescription.FRAGMENT)
+			).bind_stage(GLSLStruct.SECTION.FRAGMENT)
 		)
 
 

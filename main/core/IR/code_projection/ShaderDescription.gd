@@ -3,36 +3,46 @@ class_name ShaderDescription
 extends ProgramDescription
 
 
-const GEN: int = 1
-const VERTEX: int = 2
-const FRAGMENT: int = 3
-
+var struct := GLSLStruct.new()
 
 var fragment_body: Array[GSLOperation] = []
 var vertex_body: Array[GSLOperation] = []
 
-
 var gen_body: Array[GSLOperation] = []
-var fragment_func := OpFunc.new("void", "fragment", [], fragment_body)
-var vertex_func := OpFunc.new("void", "vertex", [], vertex_body)
+
+var fragment_func: GSLOperation = OpFunc.new("void", "fragment", [], fragment_body)
+var vertex_func: GSLOperation = OpFunc.new("void", "vertex", [], vertex_body)
 
 
-func add_stage_entity(node_entity: NodeEntity, stage: int = 0) -> void:
-	match stage:
-		GLOBAL:
-			global.append(node_entity)
-		GEN:
-			gen_body.append(node_entity)
-		FRAGMENT:
-			fragment_body.append(node_entity)
-		VERTEX:
-			vertex_body.append(node_entity)
+
+func add(entity: ProgramEntity, section: int = 0) -> void:
+	if entity != null:
+		entity.stage = section
+	
+	match section:
+		#GLSLTypeTable.SECTION.SHADER_TYPE:
+			#struct.shader_type.append(code)
+		GLSLStruct.SECTION.RENDER_MODES:
+			struct.render_modes.append(entity)
+		GLSLStruct.SECTION.DEFINES:
+			struct.defines.append(entity)
+		GLSLStruct.SECTION.INC:
+			struct.includes.append(entity)
+		GLSLStruct.SECTION.UNIFORMS:
+			struct.uniforms.append(entity)
+		GLSLStruct.SECTION.GLOBAL:
+			struct.globals.append(entity)
+		GLSLStruct.SECTION.GEN:
+			struct.gen.append(entity)
+		GLSLStruct.SECTION.VERTEX:
+			vertex_body.append(entity)
+			vertex_func.stage = section
+			struct.vertex.append(vertex_func)
+		GLSLStruct.SECTION.FRAGMENT:
+			fragment_body.append(entity)
+			fragment_func.stage = section
+			struct.fragment.append(fragment_func)
+		GLSLStruct.SECTION.NONE:
+			pass
 		_:
-			return
-
-
-func collect_all() -> void:
-	collect_part(global)
-	collect_part(gen_body)
-	collect_part([vertex_func])
-	collect_part([fragment_func])
+			pass

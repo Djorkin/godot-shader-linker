@@ -15,4 +15,4 @@ func add_include(inc_path: GLSLInc) -> void:
 	var inc := GLSLInc.new(abs_path)
 	
 	if code_desc.is_unique_entity(inc):
-		code_desc.add_stage_entity(inc)
+		code_desc.add(inc, GLSLStruct.SECTION.INC)

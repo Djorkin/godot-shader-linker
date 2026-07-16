@@ -2,8 +2,6 @@
 extends GSLSubCollector
 class_name UniformSubCollector
 
-var logger: GslLogger = GslLogger.get_logger()
-
 
 func collect(node: NodeShading) -> void:
 	for uniform in node.get_requested_uniforms():
@@ -20,15 +18,20 @@ func collect_socket_uniform(socket: InputSocket, node: NodeShading) -> void:
 	
 	uniform.mark.bind_id_node(node)
 	uniform.mark.key = uniform.name
-	uniform.mark.set_dir(RefSocket.Direction.INPUT)
+	uniform.mark.set_dir(RefSource.Direction.INPUT)
 	
-	code_desc.add_stage_entity(uniform)
+	var op: OpAssign = OpAssign.new(uniform, GLSLConstant.new(uniform.get_default_value_string()))
+	
+	code_desc.add(op, GLSLStruct.SECTION.UNIFORMS)
 
 
 func collect_requested_uniform(uniform: GLSLUniform, node: NodeShading) -> void:
 	uniform.mark.bind_id_node(node)
 	uniform.mark.key = uniform.name
-	code_desc.add_stage_entity(uniform)
+	
+	var op := OpAssign.new(uniform, GLSLConstant.new(uniform.get_default_value_string()))
+	
+	code_desc.add(op, GLSLStruct.SECTION.UNIFORMS)
 
 
 func should_create_uniform_from_socket(socket: InputSocket) -> bool:

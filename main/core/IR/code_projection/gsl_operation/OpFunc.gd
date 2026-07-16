@@ -6,17 +6,17 @@ class_name OpFunc
 
 var out_type: String
 var name: String 
-var args: Array[RefSource]
+var args: Array[ProgramEntity]
 var body: Array[GSLOperation]
-var out: Array[RefSource] 
+var out: Array[ProgramEntity] 
 
 
 func _init(
 		_out_type: String, 
 		_name: String, 
-		_args: Array[RefSource] = [], 
+		_args: Array[ProgramEntity] = [], 
 		_body: Array[GSLOperation] = [],
-		_out: Array[RefSource] = []
+		_out: Array[ProgramEntity] = []
 		) -> void:
 	out_type = _out_type
 	name = _name

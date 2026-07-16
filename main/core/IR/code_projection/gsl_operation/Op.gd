@@ -1,4 +1,4 @@
 @tool 
 @abstract
 class_name GSLOperation
-extends NodeEntity
+extends ProgramEntity

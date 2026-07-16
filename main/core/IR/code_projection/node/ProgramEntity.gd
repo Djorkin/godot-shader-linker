@@ -1,6 +1,6 @@
 @tool
 @abstract
-class_name NodeEntity
+class_name ProgramEntity
 extends RefCounted
 
 var stage: int = 0

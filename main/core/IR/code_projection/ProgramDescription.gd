@@ -3,23 +3,11 @@
 class_name ProgramDescription
 extends RefCounted
 
-const GLOBAL: int = 0
-
-var all_program: Array = []
-var global: Array[NodeEntity] = [] 
+var program_structure = null
 
 var unique := {}
 
-
-@abstract
-func collect_all() -> void
-
-
-func collect_part(part: Array) -> void:
-	all_program.append(part)
-
-
-func is_unique_entity(entity: NodeEntity) -> bool:
+func is_unique_entity(entity: ProgramEntity) -> bool:
 	if entity == null:
 		return false
 	
@@ -33,11 +21,3 @@ func is_unique_entity(entity: NodeEntity) -> bool:
 	
 	unique[key] = true
 	return true
-
-
-func add_stage_entity(node_entity: NodeEntity, stage: int = 0) -> void:
-	match stage:
-		GLOBAL:
-			global.append(node_entity)
-		_:
-			return

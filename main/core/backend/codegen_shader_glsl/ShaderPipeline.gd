@@ -17,7 +17,7 @@ func build_from_data(data: Dictionary) -> GSLBuilder:
 	var ctx := ShaderContext.new()
 	var shader_desc := ShaderDescription.new()
 	var linker := Linker.new()
-	var emitter := GLSLEmitter.new()
+	var generator := GLSLGenerator.new()
 	
 	
 	var graph: Graph = assembler.assemble(data, lib)
@@ -29,7 +29,7 @@ func build_from_data(data: Dictionary) -> GSLBuilder:
 	#collector.apply(builder)
 	
 	shader_desc = linker.link(ctx, shader_desc)
-	var program: GLSLProgram = emitter.emit(shader_desc)
+	var program: GLSLProgram = generator.generate(shader_desc)
 	
 	
 	builder.code = builder.build_glsl(program)

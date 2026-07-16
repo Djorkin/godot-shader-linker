@@ -3,7 +3,7 @@ class_name OpRecurser
 extends RefCounted
 
 
-func recurse_call(entity: NodeEntity, refunc: Callable) -> void: 
+func recurse_call(entity: ProgramEntity, refunc: Callable) -> void: 
 	refunc.call(entity)
 	
 	if entity is OpAssign:
@@ -12,7 +12,7 @@ func recurse_call(entity: NodeEntity, refunc: Callable) -> void:
 	
 	if entity is OpCall:
 		for arg in entity.args:
-			if arg is NodeEntity:
+			if arg is ProgramEntity:
 				recurse_call(arg, refunc)
 	
 	if entity is OpFunc:

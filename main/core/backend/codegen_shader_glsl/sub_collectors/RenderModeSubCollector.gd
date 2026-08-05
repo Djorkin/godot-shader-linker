@@ -5,7 +5,7 @@ class_name RenderModeSubCollector
 var logger := GslLogger.get_logger()
 
 
-func collect(node: NodeShading) -> void:
+func collect(node: GLSLModule) -> void:
 	for mode in node.get_requested_render_modes():
 		add_render_mode(mode)
 

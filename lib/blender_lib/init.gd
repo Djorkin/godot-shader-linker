@@ -2,7 +2,7 @@
 extends Resource
 
 const LIB_ID := "gsl.blender"
-const MappingNode := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Mapping.gd")
+const MappingNode := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/Mapping.gd")
 #const TextureCoordModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Texture_Coord.gd")
 #const PrincipledBSDFModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Principled_BSDF.gd")
 #const CombineColorModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Combine_Color.gd")

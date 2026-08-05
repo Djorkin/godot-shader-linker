@@ -4,13 +4,7 @@ class_name CoreShell
 
 var logger: GslLogger = GslLogger.get_logger()
 
-#region create_pipeline
-# Временно: пайплайн создаётся вручную.
-# В будущем здесь будет фабрика пайплайнов,
-# чтобы поддерживать несколько бэкендов одновременно.
-var shader_pipeline := ShaderPipeline.new()
-#endregion
-
+var shader_pipeline := BtoG.new()
 
 var texture_base_dir: String = "res://GSL_Textures"
 var saver: ShaderSaver = null

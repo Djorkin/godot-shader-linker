@@ -5,7 +5,7 @@ class_name IncludeSubCollector
 var logger := GslLogger.get_logger()
 
 
-func collect(node: NodeShading) -> void:
+func collect(node: GLSLModule) -> void:
 	for inc_path in node.get_requested_includes():
 		add_include(inc_path)
 

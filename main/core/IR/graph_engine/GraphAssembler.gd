@@ -5,13 +5,13 @@ extends RefCounted
 var logger: GslLogger = GslLogger.get_logger()
 
 
-var pending_rebuild_nodes: Array[BaseNode] = []
+var pending_rebuild_nodes: Array[GSLGraphNode] = []
 
 var node_id_transport := {}
 
 
-func assemble(data: Dictionary, registry: LibraryRegistry = null) -> Graph:
-	var graph := Graph.new()
+func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLGraph:
+	var graph := GSLGraph.new()
 	
 	create_nodes(graph, data["nodes"], registry)
 	
@@ -25,7 +25,7 @@ func assemble(data: Dictionary, registry: LibraryRegistry = null) -> Graph:
 	return graph
 
 
-func regenerate_graph(graph: Graph) -> void: 
+func regenerate_graph(graph: GSLGraph) -> void: 
 	if pending_rebuild_nodes == []:
 		return
 	
@@ -35,8 +35,8 @@ func regenerate_graph(graph: Graph) -> void:
 	var updated_links: Array[SocketLink] = []
 	
 	for link in graph.links:
-		var source_node: BaseNode = graph.get_node(link.source_node_id)
-		var target_node: BaseNode = graph.get_node(link.target_node_id)
+		var source_node: GSLGraphNode = graph.get_node(link.source_node_id)
+		var target_node: GSLGraphNode = graph.get_node(link.target_node_id)
 		var output_sockets: Array[OutputSocket] = source_node.get_output_sockets()
 		var input_sockets: Array[InputSocket]= target_node.get_input_sockets()
 		
@@ -61,7 +61,7 @@ func regenerate_graph(graph: Graph) -> void:
 	pending_rebuild_nodes.clear()
 
 
-func create_nodes(graph: Graph, data_nodes: Array, registry: LibraryRegistry) -> void:
+func create_nodes(graph: GSLGraph, data_nodes: Array, registry: LibraryRegistry) -> void:
 	for node_dict in data_nodes:
 		if typeof(node_dict) != TYPE_DICTIONARY:
 			continue
@@ -71,7 +71,7 @@ func create_nodes(graph: Graph, data_nodes: Array, registry: LibraryRegistry) ->
 		if transport_id == "": 
 			continue
 		
-		var node: BaseNode = instantiate_node(node_dict, registry)
+		var node: GSLGraphNode = instantiate_node(node_dict, registry)
 		
 		if node == null: 
 			continue
@@ -82,8 +82,8 @@ func create_nodes(graph: Graph, data_nodes: Array, registry: LibraryRegistry) ->
 		graph.add_node(node.unique_id, node)
 
 
-func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> BaseNode:
-	var node: BaseNode = null
+func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLGraphNode:
+	var node: GSLGraphNode = null
 	#logger.log_(str(node_dict))
 	#if node_dict.has("lib_id") and node_dict.has("node_id"):
 		#node = registry.create_node(
@@ -102,14 +102,14 @@ func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> BaseN
 	return node
 
 
-func add_pending_rebuild_nodes(node: BaseNode) -> void:
+func add_pending_rebuild_nodes(node: GSLGraphNode) -> void:
 	if pending_rebuild_nodes.has(node):
 		return
 	
 	pending_rebuild_nodes.append(node)
 
 
-func apply_all_params(graph: Graph, nodes: Array) -> void:
+func apply_all_params(graph: GSLGraph, nodes: Array) -> void:
 	for node_dict in nodes:
 		if typeof(node_dict) != TYPE_DICTIONARY:
 			continue
@@ -117,7 +117,7 @@ func apply_all_params(graph: Graph, nodes: Array) -> void:
 		var transport_id: String = str(node_dict.get("id", ""))
 		var runtime_id: String = node_id_transport.get(transport_id, "")
 		
-		var node: BaseNode = graph.get_node(runtime_id)
+		var node: GSLGraphNode = graph.get_node(runtime_id)
 		
 		if node == null: 
 			continue
@@ -129,7 +129,7 @@ func apply_all_params(graph: Graph, nodes: Array) -> void:
 		apply_params(node, params)
 
 
-func apply_params(node: BaseNode, params: Dictionary) -> void:
+func apply_params(node: GSLGraphNode, params: Dictionary) -> void:
 	for pname in params.keys():
 		var key: String = String(pname)
 		var value = params[pname]
@@ -145,9 +145,9 @@ func apply_params(node: BaseNode, params: Dictionary) -> void:
 
 
 
-#region dirty_legacy
+#region wait to delete 
 
-func remap_param_name(node: BaseNode, key: String) -> String:
+func remap_param_name(node: GSLGraphNode, key: String) -> String:
 	if key == "emission_color":
 		return "emission"
 	
@@ -163,14 +163,14 @@ func remap_param_name(node: BaseNode, key: String) -> String:
 	return key
 
 
-func handle_special_cases(node: BaseNode, key: String, value) -> bool:
+func handle_special_cases(node: GSLGraphNode, key: String, value) -> bool:
 	if key == "bl_operation":
 		return true
 	
 	return false
 
 
-func should_ignore_param(node: BaseNode, key: String) -> bool:
+func should_ignore_param(node: GSLGraphNode, key: String) -> bool:
 	if String(node.node_name) == "Material Output":
 		if key == "displacement" or key == "thickness":
 			return true
@@ -179,16 +179,17 @@ func should_ignore_param(node: BaseNode, key: String) -> bool:
 
 #endregion
 
-func apply_param(node: BaseNode, key: String, value) -> void:
+func apply_param(node: GSLGraphNode, key: String, value) -> void:
 	#if node.has_method("set_%s" % key):
 		#node.call("set_%s" % key, value)
 		#return
 	
 	#logger.log_debug("apply_param: %s, %s, %s, %s" % [node.node_name, key, value, typeof(value)])
-	node.set_uniform_override(key, value)
+	#node.set_uniform_override(key, value)
+	pass
 
 
-func connect_links(graph: Graph, links) -> void:
+func connect_links(graph: GSLGraph, links) -> void:
 	for item in links:
 		if typeof(item) == TYPE_STRING:
 			# TEMP MAPPING: Blender link CSV uses from/to naming. Internally we use source/target

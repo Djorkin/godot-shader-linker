@@ -3,6 +3,8 @@
 class_name GSLCollector
 extends RefCounted
 
+var logger := GslLogger.get_logger()
+
 var sub_collectors: Array[GSLSubCollector] = []
 
 
@@ -13,8 +15,7 @@ func get_sub_collectors() -> Array[GSLSubCollector]:
 	return sub_collectors
 
 @abstract
-func setup(graph: Graph, ctx: ShaderContext, ir: ShaderDescription) -> void
+func setup(graph: GSLGraph) -> void
 
 @abstract
 func collect() -> void
-

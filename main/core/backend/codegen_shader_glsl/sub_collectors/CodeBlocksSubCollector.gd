@@ -12,7 +12,7 @@ func set_ctx(_ctx: ShaderContext) -> void:
 	args_builder = TemplateArgsBuilder.new(ctx)
 
 
-func collect(node: NodeShading):
+func collect(node: GLSLModule):
 	for template in node.get_requested_templates():
 		if not ctx.is_bind_active(node, template.bind): 
 			continue

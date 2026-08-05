@@ -14,7 +14,7 @@ func set_ctx(_ctx: ShaderContext) -> void:
 	eval_builder = EvalFunctionBuilder.new(ctx)
 
 
-func collect(node: NodeShading) -> void:
+func collect(node: GLSLModule) -> void:
 	for request in node.get_requested_evals():
 		if not ctx.is_bind_active(node, request.bind): 
 			continue

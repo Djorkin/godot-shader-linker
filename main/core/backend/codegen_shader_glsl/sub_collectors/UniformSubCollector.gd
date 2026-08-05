@@ -3,14 +3,14 @@ extends GSLSubCollector
 class_name UniformSubCollector
 
 
-func collect(node: NodeShading) -> void:
+func collect(node: GLSLModule) -> void:
 	for uniform in node.get_requested_uniforms():
 		collect_requested_uniform(uniform, node)
 	for socket in node.get_input_sockets():
 		collect_socket_uniform(socket, node)
 
 
-func collect_socket_uniform(socket: InputSocket, node: NodeShading) -> void:
+func collect_socket_uniform(socket: InputSocket, node: GLSLModule) -> void:
 	if not should_create_uniform_from_socket(socket):
 		return
 	
@@ -25,7 +25,7 @@ func collect_socket_uniform(socket: InputSocket, node: NodeShading) -> void:
 	code_desc.add(op, GLSLStruct.SECTION.UNIFORMS)
 
 
-func collect_requested_uniform(uniform: GLSLUniform, node: NodeShading) -> void:
+func collect_requested_uniform(uniform: GLSLUniform, node: GLSLModule) -> void:
 	uniform.mark.bind_id_node(node)
 	uniform.mark.key = uniform.name
 	

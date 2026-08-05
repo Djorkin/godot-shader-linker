@@ -67,12 +67,16 @@ var hint: Hint
 var hint_params
 
 
-func _init(_type: Socket.Type, _name: String, _default_value = null, _hint: int = Hint.NONE, _hint_params = null) -> void:
+func _init(_type: Socket.Type, _name: String, _default_value = null) -> void:
 	type = _type
 	name = _name
 	default_value = _default_value
+
+
+func hint_(_hint: Hint, _params = null) -> GLSLUniform:
 	hint = _hint
-	hint_params = _hint_params
+	hint_params = _params
+	return self
 
 
 func get_type_name() -> String:

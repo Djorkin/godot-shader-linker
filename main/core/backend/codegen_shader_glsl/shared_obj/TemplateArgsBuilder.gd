@@ -8,7 +8,7 @@ func _init(_ctx: ShaderContext) -> void:
 	ctx = _ctx
 
 
-func build_template_args(node: NodeShading, template: GLSLCodeTemplate) -> Dictionary:
+func build_template_args(node: GLSLModule, template: GLSLCodeTemplate) -> Dictionary:
 	var args: Dictionary = {
 		"uid": node.unique_id,
 		"node": node.node_name
@@ -26,7 +26,7 @@ func build_template_args(node: NodeShading, template: GLSLCodeTemplate) -> Dicti
 	return args
 
 
-func build_output_args(args: Dictionary, node: NodeShading, bind) -> void:
+func build_output_args(args: Dictionary, node: GLSLModule, bind) -> void:
 	if bind == null or bind.output_socket_index < 0:
 		return
 	
@@ -45,7 +45,7 @@ func build_output_args(args: Dictionary, node: NodeShading, bind) -> void:
 		args["local_var"] = ctx.get_output_var_name(node, output_name)
 
 
-func build_input_args(args: Dictionary, node: NodeShading) -> void:
+func build_input_args(args: Dictionary, node: GLSLModule) -> void:
 	var inputs = node.get_input_sockets()
 	
 	for i in range(inputs.size()):
@@ -54,7 +54,7 @@ func build_input_args(args: Dictionary, node: NodeShading) -> void:
 		#args[key] = ctx.build_input_expr(node, i, prefix) ?? 
 
 
-func build_uniform_args(args: Dictionary, node: NodeShading) -> void:
+func build_uniform_args(args: Dictionary, node: GLSLModule) -> void:
 	for uniform in node.get_requested_uniforms():
 		if uniform == null: 
 			continue
@@ -63,7 +63,7 @@ func build_uniform_args(args: Dictionary, node: NodeShading) -> void:
 		args[key] = ctx.get_uniform_name(node, key)
 
 
-func build_resource_uniform_args(args: Dictionary, node: NodeShading) -> void:
+func build_resource_uniform_args(args: Dictionary, node: GLSLModule) -> void:
 	for uniform in node.get_requested_resource_uniforms():
 		if uniform == null: 
 			continue
@@ -72,7 +72,7 @@ func build_resource_uniform_args(args: Dictionary, node: NodeShading) -> void:
 		args[key] = ctx.get_uniform_name(node, key)
 
 
-func build_shared_args(args: Dictionary, node: NodeShading) -> void:
+func build_shared_args(args: Dictionary, node: GLSLModule) -> void:
 	for request in node.get_requested_shared_vars():
 		if request == null: 
 			continue
@@ -86,7 +86,7 @@ func build_shared_args(args: Dictionary, node: NodeShading) -> void:
 		args[shared_var.glsl_name] = shared_var.glsl_name
 
 
-func build_eval_args(args: Dictionary, node: NodeShading, bind) -> void:
+func build_eval_args(args: Dictionary, node: GLSLModule, bind) -> void:
 	var input_index: int = bind.input_socket_index
 	if input_index < 0:
 		return

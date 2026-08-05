@@ -9,7 +9,7 @@ var refs: Array[RefSource] = []
 var defs: Array[GSLDefinition] = []
 
 
-func link(ctx: ShaderContext, desc: ProgramDescription) -> ProgramDescription:
+func link(desc: ProgramDescription) -> ProgramDescription:
 	for parts in desc.struct.get_program():
 		for entity in parts:
 			recurser.recurse_call(entity, get_refs_list)
@@ -19,7 +19,7 @@ func link(ctx: ShaderContext, desc: ProgramDescription) -> ProgramDescription:
 	return desc
 
 
-func get_refs_list(entity: ProgramEntity) -> void:
+func get_refs_list(entity: ModuleFragment) -> void:
 	if entity is RefSource:
 		logger.log_("%s -> %s: %s" % [entity.get_script().get_global_name(), entity.mark.key, entity.mark.node_id])
 		refs.append(entity)
@@ -46,5 +46,5 @@ func link_refs() -> void:
 			#logger.log_("source %s, match %s: %s" % [ref.source.get_instance_id(), ref.get_script().get_global_name(), matched_def.get_script().get_global_name()])
 
 
-func log_entity(entity: ProgramEntity) -> void:
+func log_entity(entity: ModuleFragment) -> void:
 	logger.log_("%s" % [entity.get_script().get_global_name()])

@@ -2,23 +2,23 @@
 extends RefCounted
 class_name ShaderContext 
 
-var graph: Graph = null 
+var graph: GSLGraph = null 
 
 
 # инъекция из Collector 
-func set_graph(_graph: Graph):
+func set_graph(_graph: GSLGraph):
 	graph = _graph
 
 
 
 
 
-func resolve_input_source(node: BaseNode, input_index: int, prefix: String = "output") -> Dictionary:
+func resolve_input_source(node: GSLGraphNode, input_index: int, prefix: String = "output") -> Dictionary:
 	var source_link := graph.get_input_source_link(node, input_index)
 	if source_link.is_empty():
 		return {}
 	
-	var source_node: BaseNode = graph.get_node(source_link.node_id)
+	var source_node: GSLGraphNode = graph.get_node(source_link.node_id)
 	if source_node == null:
 		return {}
 	
@@ -47,7 +47,7 @@ func resolve_input_source(node: BaseNode, input_index: int, prefix: String = "ou
 	}
 
 
-func is_bind_active(node: NodeShading, bind) -> bool:
+func is_bind_active(node: GLSLModule, bind) -> bool:
 	if bind == null:
 		return true
 	
@@ -62,53 +62,53 @@ func is_bind_active(node: NodeShading, bind) -> bool:
 	return true
 
 
-func get_shading_nodes_from_execution_order() -> Array[NodeShading]:
-	var shading_nodes: Array[NodeShading] = []
+func get_glsl_nodes_from_execution_order() -> Array[GLSLModule]:
+	var shading_nodes: Array[GLSLModule] = []
 	if graph != null:
-		var execution_order: Array[BaseNode] = graph.execution_order()
+		var execution_order: Array[GSLGraphNode] = graph.execution_order()
 		for node in execution_order:
-			if node is NodeShading:
+			if node is GLSLModule:
 				shading_nodes.append(node)
 	
 	return shading_nodes
 
 
-func get_source_root(node: NodeShading, input_index: int) -> Dictionary:
+func get_source_root(node: GLSLModule, input_index: int) -> Dictionary:
 	var src_link: Dictionary = graph.get_input_source_link(node, input_index)
 	if src_link.is_empty():
 		return {}
 	
-	var root_node: NodeShading = graph.get_node(src_link.node_id)
+	var root_node: GLSLModule = graph.get_node(src_link.node_id)
 	if root_node == null:
 		return {}
 	
 	return {"source_link": src_link, "root_node": root_node}
 
 
-func collect_upstream_nodes(root_node: NodeShading) -> Array[NodeShading]:
-	var upstream_order: Array[BaseNode] = graph.upstream_nodes(root_node)
-	var shading_nodes: Array[NodeShading] = []
+func collect_upstream_nodes(root_node: GLSLModule) -> Array[GLSLModule]:
+	var upstream_order: Array[GSLGraphNode] = graph.upstream_nodes(root_node)
+	var shading_nodes: Array[GLSLModule] = []
 	
 	for node in upstream_order:
-		if node is NodeShading:
+		if node is GLSLModule:
 			shading_nodes.append(node)
 	
 	return shading_nodes
 
 
-func get_uniform_name(node: NodeShading, key: String) -> String:
+func get_uniform_name(node: GLSLModule, key: String) -> String:
 	return build_symbol("u", node, key)
 
 
-func get_output_var_name(node: NodeShading, output_name: String, prefix: String = "output") -> String:
+func get_output_var_name(node: GLSLModule, output_name: String, prefix: String = "output") -> String:
 	return build_symbol(prefix, node, normalize_key(output_name))
 
 
-func build_uniform_expr(node: NodeShading, socket: InputSocket) -> String:
+func build_uniform_expr(node: GLSLModule, socket: InputSocket) -> String:
 	return get_uniform_name(node, normalize_key(socket.socket_name))
 
 
-func build_symbol(prefix: String, node: NodeShading, key: String) -> String:
+func build_symbol(prefix: String, node: GLSLModule, key: String) -> String:
 	return "%s_%s_%s" % [prefix, node.unique_id.replace("-", "_"), key]
 
 

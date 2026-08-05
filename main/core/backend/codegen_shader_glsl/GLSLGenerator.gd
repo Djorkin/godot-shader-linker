@@ -21,7 +21,7 @@ func debug(entity) -> void:
 	print( "entity: ", entity.get_script().get_global_name())
 
 
-func generate_entity(entity: ProgramEntity) -> String:
+func generate_entity(entity: ModuleFragment) -> String:
 	if entity is GSLDefinition:
 		var cb = GLSLTypeTable.definition_emitters.get(entity.get_script())
 		

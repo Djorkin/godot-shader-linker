@@ -10,14 +10,14 @@ func _init(_ctx: ShaderContext) -> void:
 	ctx = _ctx
 
 
-func build(node: NodeShading, request: GLSLEvalRequest) -> GLSLCodeTemplate:
+func build(node: GLSLModule, request: GLSLEvalRequest) -> GLSLCodeTemplate:
 	var input_index: int = request.bind.input_socket_index
 	
 	var source_info: Dictionary = ctx.get_source_root(node, input_index)
 	if source_info.is_empty():
 		return null
 	
-	var shading_nodes : Array[NodeShading]= ctx.collect_upstream_nodes(source_info.root_node)
+	var shading_nodes : Array[GLSLModule]= ctx.collect_upstream_nodes(source_info.root_node)
 	var body_code : String = build_eval_body(shading_nodes)
 	body_code = apply_varying_replacements(body_code, request.eval_struct.dependencies)
 	var ret_expr : String = get_return_expression(node, input_index)
@@ -29,7 +29,7 @@ func build(node: NodeShading, request: GLSLEvalRequest) -> GLSLCodeTemplate:
 	return GLSLCodeTemplate.new(GLSLCodeTemplate.Stage.FUNCTIONS, code)
 
 
-func build_eval_body(shading_nodes: Array[NodeShading]) -> String:
+func build_eval_body(shading_nodes: Array[GLSLModule]) -> String:
 	var args_builder := TemplateArgsBuilder.new(ctx)
 	var body_code := ""
 	
@@ -46,11 +46,11 @@ func build_eval_body(shading_nodes: Array[NodeShading]) -> String:
 	return body_code
 
 
-func get_return_expression(node: NodeShading, input_index: int) -> String:
+func get_return_expression(node: GLSLModule, input_index: int) -> String:
 	return ctx.build_input_expr(node, input_index, "output")
 
 
-func make_function_name(node: NodeShading, prefix: String) -> String:
+func make_function_name(node: GLSLModule, prefix: String) -> String:
 	if prefix == "":
 		prefix = "eval"
 	return "%s_%s" % [prefix, node.unique_id.replace("-", "_")]

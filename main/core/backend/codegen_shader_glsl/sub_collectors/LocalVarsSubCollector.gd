@@ -5,7 +5,7 @@ class_name LocalVarsSubCollector
 
 
 
-func collect(node: NodeShading) -> void:
+func collect(node: GLSLModule) -> void:
 	for socket in node.get_output_sockets():
 		var local_var := GLSLLocalVar.new(socket.type, socket.socket_name)
 		

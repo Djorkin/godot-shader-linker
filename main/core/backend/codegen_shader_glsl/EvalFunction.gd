@@ -6,8 +6,8 @@ var logger: GslLogger = GslLogger.get_logger()
 
 
 
-func emit_all(builder: ShaderBuilder, graph: Graph) -> void:
-	var nodes: Array[NodeShading] = []
+func emit_all(builder: ShaderBuilder, graph: GSLGraph) -> void:
+	var nodes: Array[GLSLModule] = []
 	
 	for node in graph.nodes: 
 		nodes.append(node)
@@ -29,7 +29,7 @@ func emit_all(builder: ShaderBuilder, graph: Graph) -> void:
 		emit_one(builder, graph, request)
 
 
-func collect_requests(nodes: Array[NodeShading]) -> Array[Dictionary]:
+func collect_requests(nodes: Array[GLSLModule]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	
 	for node in nodes:
@@ -51,8 +51,8 @@ func collect_requests(nodes: Array[NodeShading]) -> Array[Dictionary]:
 	return out
 
 
-func emit_one(builder: ShaderBuilder, graph: Graph, request: Dictionary) -> void:
-	var node: NodeShading = request.get("node", null)
+func emit_one(builder: ShaderBuilder, graph: GSLGraph, request: Dictionary) -> void:
+	var node: GLSLModule = request.get("node", null)
 	
 	var idx := int(request.get("input_socket_index", -1))
 	
@@ -70,7 +70,7 @@ func emit_one(builder: ShaderBuilder, graph: Graph, request: Dictionary) -> void
 		#builder.add_code(code, "functions")
 
 
-func apply_eval_meta(node: NodeShading, srcs: Dictionary) -> void:
+func apply_eval_meta(node: GLSLModule, srcs: Dictionary) -> void:
 	if srcs.get("generated", "") != "":
 		node.set_meta("eval_src_generated", srcs["generated"])
 	if srcs.get("object", "") != "":
@@ -81,19 +81,19 @@ func apply_eval_meta(node: NodeShading, srcs: Dictionary) -> void:
 		node.set_meta("eval_src_screen_uv", srcs["screen_uv"])
 
 
-func build_eval_function_code(graph: Graph, target_module: NodeShading, input_idx: int, fn_name: String, srcs: Dictionary) -> String:
+func build_eval_function_code(graph: GSLGraph, target_module: GLSLModule, input_idx: int, fn_name: String, srcs: Dictionary) -> String:
 	# Collect upstream modules subgraph from input source
 	var src_socket = target_module.get_input_sockets()[input_idx].source
 	if src_socket == null:
 		return ""
-	var root_node: NodeShading = src_socket.parent_node
+	var root_node: GLSLModule = src_socket.parent_node
 	if root_node == null:
 		return ""
 	
-	var ordered: Array[BaseNode] = graph.upstream_modules(root_node, true)
-	var shading_ordered: Array[NodeShading] = []
+	var ordered: Array[GSLGraphNode] = graph.upstream_modules(root_node, true)
+	var shading_ordered: Array[GLSLModule] = []
 	for n in ordered:
-		if n is NodeShading:
+		if n is GLSLModule:
 			shading_ordered.append(n)
 	
 	# Concatenate fragment code of the subgraph
@@ -154,7 +154,7 @@ func replace_identifiers(code: String, repl: Dictionary) -> String:
 	return out
 
 
-func detect_eval_sources(target_node: NodeShading, input_idx: int) -> Dictionary:
+func detect_eval_sources(target_node: GLSLModule, input_idx: int) -> Dictionary:
 	var result := {
 		"generated": "",
 		"object": "",
@@ -172,7 +172,7 @@ func detect_eval_sources(target_node: NodeShading, input_idx: int) -> Dictionary
 func detect_sources_from_output(out_socket, result: Dictionary, visited_nodes: Dictionary) -> void:
 	if out_socket == null:
 		return
-	var node: NodeShading = out_socket.parent_node
+	var node: GLSLModule = out_socket.parent_node
 	if node == null:
 		return
 	if visited_nodes.has(node.unique_id):

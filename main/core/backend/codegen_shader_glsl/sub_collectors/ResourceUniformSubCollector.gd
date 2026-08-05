@@ -15,7 +15,7 @@ func collect(node) -> void:
 		add_resource_uniform(node, uniform)
 
 
-func add_resource_uniform(node: NodeShading, uniform: GLSLResourceUniform) -> void:
+func add_resource_uniform(node: GLSLModule, uniform: GLSLResourceUniform) -> void:
 	if uniform == null:
 		return
 	
@@ -60,5 +60,5 @@ func normalize_uniform_name(uniform_name: String) -> String:
 	return uniform_name.to_lower().replace(" ", "_")
 
 
-func get_uniform_name(node: BaseNode, key: String) -> String:
+func get_uniform_name(node: GSLGraphNode, key: String) -> String:
 	return "u_%s_%s" % [node.unique_id.replace("-", "_"), key]

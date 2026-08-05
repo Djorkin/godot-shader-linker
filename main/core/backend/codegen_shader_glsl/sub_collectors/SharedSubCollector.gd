@@ -6,7 +6,7 @@ class_name SharedSubCollector
 var shared_vars: GLSLSharedVars = GLSLSharedVars.new()
 
 
-func collect(node: NodeShading) -> void:
+func collect(node: GLSLModule) -> void:
 	for request in node.get_requested_shared_vars():
 		add_shared_var(request, node)
 

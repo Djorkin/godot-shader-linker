@@ -6,7 +6,7 @@ class_name InstanceUniformSubCollector
 var instance_uniforms := GLSLInstanceUniforms.new()
 
 
-func collect(node: NodeShading) -> void:
+func collect(node: GLSLModule) -> void:
 	for request in node.get_requested_instance_uniforms():
 		var uniform := instance_uniforms.get_uniform(request.uniform_id)
 		

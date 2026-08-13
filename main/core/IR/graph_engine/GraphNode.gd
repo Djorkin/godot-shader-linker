@@ -1,3 +1,3 @@
 @tool
-class_name GraphNode
+class_name GSLGraphNode
 extends GSLGraph

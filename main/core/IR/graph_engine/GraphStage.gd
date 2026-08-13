@@ -1,4 +1,4 @@
 @tool
-class_name GraphStage
+class_name GSLGraphStage
 extends GSLGraph
 

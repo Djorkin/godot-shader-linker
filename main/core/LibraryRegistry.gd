@@ -136,7 +136,7 @@ func has_node(lib_id: String, node_id: String) -> bool:
 	return nodes_by_ref.has(node_ref_key(lib_id, node_id))
 
 
-func create_node(lib_id: String, node_id: String) -> GSLGraphNode:
+func create_node(lib_id: String, node_id: String) -> GSLNode:
 	var key := node_ref_key(lib_id, node_id)
 	var cls: Variant = nodes_by_ref.get(key, null)
 	
@@ -144,11 +144,11 @@ func create_node(lib_id: String, node_id: String) -> GSLGraphNode:
 		logger.log_error("LibraryRegistry: node not found: %s" % key)
 		return null
 	
-	var node: GSLGraphNode = cls.new()
+	var node: GSLNode = cls.new()
 	return node
 
 
-func create_legacy_node(type_name: String) -> GSLGraphNode:
+func create_legacy_node(type_name: String) -> GSLNode:
 	var key := type_name.strip_edges()
 	var cls: Variant = factories_by_type.get(key, null)
 	
@@ -156,5 +156,5 @@ func create_legacy_node(type_name: String) -> GSLGraphNode:
 		logger.log_error("legacy node not found: %s" % key)
 		return null
 	
-	var node: GSLGraphNode = cls.new()
+	var node: GSLNode = cls.new()
 	return node

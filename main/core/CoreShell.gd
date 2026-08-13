@@ -4,7 +4,7 @@ class_name CoreShell
 
 var logger: GslLogger = GslLogger.get_logger()
 
-var shader_pipeline := BtoG.new()
+var shader_pipeline := ShadingPipeline.new()
 
 var texture_base_dir: String = "res://GSL_Textures"
 var saver: ShaderSaver = null

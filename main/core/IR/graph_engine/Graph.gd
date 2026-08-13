@@ -4,9 +4,9 @@ extends RefCounted
 
 var logger: GslLogger = GslLogger.get_logger()
 
-var nodes_by_node_id := {} # node_id -> GSLGraphNode
-var node_id_by_node := {} # GSLGraphNode -> node_id
-var nodes: Array[GSLGraphNode] = [] # points
+var nodes_by_node_id := {} # node_id -> GSLNode
+var node_id_by_node := {} # GSLNode -> node_id
+var nodes: Array[GSLNode] = [] # points
 
 var source_by_target := {} # 1:1 mapping !!!
 var targets_by_source := {} # 1:N mapping
@@ -19,7 +19,7 @@ var incoming := {} # reverse edges
 var deps_dirty: bool = true
 
 
-func add_node(node_id: String, node: GSLGraphNode) -> void:
+func add_node(node_id: String, node: GSLNode) -> void:
 	if node_id == "": 
 		return
 	
@@ -32,7 +32,7 @@ func add_node(node_id: String, node: GSLGraphNode) -> void:
 	deps_dirty = true
 
 
-func get_node(node_id: String) -> GSLGraphNode:
+func get_node(node_id: String) -> GSLNode:
 	return nodes_by_node_id.get(node_id, null)
 
 
@@ -187,21 +187,21 @@ func topo_sort_subset(keep_ids: Dictionary) -> Array[String]:
 	return order
 
 
-func execution_order() -> Array[GSLGraphNode]:
+func execution_order() -> Array[GSLNode]:
 	ensure_dependency_graph()
 	
 	var order_ids: Array[String] = topo_sort()
-	var out: Array[GSLGraphNode] = []
+	var out: Array[GSLNode] = []
 	
 	for id in order_ids:
-		var node: GSLGraphNode = get_node(id)
+		var node: GSLNode = get_node(id)
 		if node != null:
 			out.append(node)
 	
 	return out
 
 
-func upstream_nodes(root: GSLGraphNode) -> Array[GSLGraphNode]:
+func upstream_nodes(root: GSLNode) -> Array[GSLNode]:
 	if root == null: 
 		return []
 	
@@ -213,10 +213,10 @@ func upstream_nodes(root: GSLGraphNode) -> Array[GSLGraphNode]:
 		keep[id] = true
 	
 	var order_ids: Array[String] = topo_sort_subset(keep)
-	var out: Array[GSLGraphNode] = []
+	var out: Array[GSLNode] = []
 	
 	for id in order_ids:
-		var node: GSLGraphNode = get_node(id)
+		var node: GSLNode = get_node(id)
 		
 		if node != null:
 			out.append(node)
@@ -224,7 +224,7 @@ func upstream_nodes(root: GSLGraphNode) -> Array[GSLGraphNode]:
 	return out
 
 
-func upstream_subgraph(root: GSLGraphNode) -> GSLGraph:
+func upstream_subgraph(root: GSLNode) -> GSLGraph:
 	if root == null:
 		return GSLGraph.new()
 	
@@ -238,7 +238,7 @@ func upstream_subgraph(root: GSLGraphNode) -> GSLGraph:
 	return make_subgraph(ids)
 
 
-func dependencies_of(root: GSLGraphNode) -> Array[GSLGraphNode]:
+func dependencies_of(root: GSLNode) -> Array[GSLNode]:
 	var result := upstream_nodes(root)
 	result.erase(root)
 	return result
@@ -307,8 +307,8 @@ func topo_sort() -> Array[String]:
 	return topo_sort_subset(keep)
 
 
-func get_root_nodes() -> Array[GSLGraphNode]:
-	var roots: Array[GSLGraphNode] = []
+func get_root_nodes() -> Array[GSLNode]:
+	var roots: Array[GSLNode] = []
 	
 	for node in nodes:
 		if node != null and node.is_root_node():
@@ -319,19 +319,19 @@ func get_root_nodes() -> Array[GSLGraphNode]:
 
 #region interactions
 
-func is_input_active(node: GSLGraphNode, input_index: int) -> bool:
+func is_input_active(node: GSLNode, input_index: int) -> bool:
 	return has_connection(node, input_index, true)
 
 
-func is_output_active(node: GSLGraphNode, output_index: int) -> bool:
+func is_output_active(node: GSLNode, output_index: int) -> bool:
 	return has_connection(node, output_index, false)
 
 
-func get_node_id(node: GSLGraphNode) -> String:
+func get_node_id(node: GSLNode) -> String:
 	return node_id_by_node.get(node, "")
 
 
-func get_input_socket(node: GSLGraphNode, input_index: int) -> InputSocket:
+func get_input_socket(node: GSLNode, input_index: int) -> InputSocket:
 	var sockets: Array[InputSocket] = node.get_input_sockets()
 	
 	if input_index < 0 or input_index >= sockets.size():
@@ -340,7 +340,7 @@ func get_input_socket(node: GSLGraphNode, input_index: int) -> InputSocket:
 	return sockets[input_index]
 
 
-func get_input_source_link(node: GSLGraphNode, input_index: int) -> Dictionary:
+func get_input_source_link(node: GSLNode, input_index: int) -> Dictionary:
 	var node_id: String = node_id_by_node.get(node, "")
 	if node_id == "":
 		return {}
@@ -353,7 +353,7 @@ func get_input_source_link(node: GSLGraphNode, input_index: int) -> Dictionary:
 	return parse_socket_key(source_key)
 
 
-func get_output_socket_name_by_index(node: GSLGraphNode, output_index: int) -> String:
+func get_output_socket_name_by_index(node: GSLNode, output_index: int) -> String:
 	var output_sockets: Array[OutputSocket] = node.get_output_sockets()
 	if output_index < 0 or output_index >= output_sockets.size():
 		return ""
@@ -361,7 +361,7 @@ func get_output_socket_name_by_index(node: GSLGraphNode, output_index: int) -> S
 	return output_sockets[output_index].socket_name
 
 
-func has_connection(node: GSLGraphNode, socket_index: int, is_input: bool) -> bool:
+func has_connection(node: GSLNode, socket_index: int, is_input: bool) -> bool:
 	var node_id := get_node_id(node)
 	if node_id == "":
 		return false
@@ -374,14 +374,14 @@ func has_connection(node: GSLGraphNode, socket_index: int, is_input: bool) -> bo
 	return targets_by_source.has(key)
 
 
-func select_active_root(root_node_id: String = "") -> GSLGraphNode:
-	var root_nodes: Array[GSLGraphNode] = get_root_nodes()
+func select_active_root(root_node_id: String = "") -> GSLNode:
+	var root_nodes: Array[GSLNode] = get_root_nodes()
 	
 	if root_nodes.is_empty():
 		return null
 	
 	if root_node_id != "":
-		var explicit_root: GSLGraphNode = get_node(root_node_id)
+		var explicit_root: GSLNode = get_node(root_node_id)
 		
 		if explicit_root == null:
 			return null

@@ -2,7 +2,7 @@
 extends GSLDefinition
 class_name GLSLUniform
 
-# https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html <- ref
+# https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html
 
 
 enum Hint {
@@ -68,6 +68,7 @@ var hint_params
 
 
 func _init(_type: Socket.Type, _name: String, _default_value = null) -> void:
+	stage = GLSLStruct.STAGE.UNIFORMS
 	type = _type
 	name = _name
 	default_value = _default_value

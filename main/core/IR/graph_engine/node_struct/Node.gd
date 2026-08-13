@@ -1,9 +1,9 @@
 @tool
 @abstract
-class_name GSLGraphNode
+class_name GSLNode
 extends Resource
 
-signal request_rebuild(node: GSLGraphNode)
+signal request_rebuild(node: GSLNode)
 
 var node_name: String = "Unnamed"
 var registry : LibraryRegistry
@@ -16,7 +16,7 @@ var output_sockets: Array[OutputSocket] = []
 var params: Array = [] # Заготовка под UI
 
 @abstract
-func interface()
+func graph_interface()
 
 @abstract
 func build()
@@ -28,7 +28,7 @@ func _init() -> void:
 
 func ensure_setup() -> void:
 	if not _is_setup_done:
-		interface()
+		graph_interface()
 		build()
 		_is_setup_done = true
 

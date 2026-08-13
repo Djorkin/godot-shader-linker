@@ -1,5 +1,5 @@
 @tool
-class_name BtoG
+class_name ShadingPipeline
 extends GSLPipeline
 
 

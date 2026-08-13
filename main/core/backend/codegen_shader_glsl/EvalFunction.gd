@@ -90,7 +90,7 @@ func build_eval_function_code(graph: GSLGraph, target_module: GLSLModule, input_
 	if root_node == null:
 		return ""
 	
-	var ordered: Array[GSLGraphNode] = graph.upstream_modules(root_node, true)
+	var ordered: Array[GSLNode] = graph.upstream_modules(root_node, true)
 	var shading_ordered: Array[GLSLModule] = []
 	for n in ordered:
 		if n is GLSLModule:

@@ -8,4 +8,4 @@ extends RefCounted
 
 
 @abstract
-func generate(shader_desc: ShaderDescription) -> GLSLProgram
+func generate(shader_desc)

@@ -22,7 +22,7 @@ func data_transfer(data: Dictionary) -> void:
 func build_from_data(data: Dictionary) -> GSLBuilder
 
 
-func create_graph_from_data(data: Dictionary)-> GSLGraph:
+func create_graph_from_data(data: Dictionary) -> GSLGraph:
 	var assembler := GraphAssembler.new()
 	var graph: GSLGraph = assembler.assemble(data, lib)
 	var active_subgraph: GSLGraph = graph.upstream_subgraph(graph.select_active_root())

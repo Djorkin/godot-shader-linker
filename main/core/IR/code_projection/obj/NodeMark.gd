@@ -3,7 +3,7 @@ class_name NodeMark
 extends RefCounted
 
 var node_id: String
-var key: String
+var name_id: String
 var dir: String
 
 

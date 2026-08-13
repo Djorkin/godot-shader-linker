@@ -1,22 +1,20 @@
 @tool
+@abstract
+class_name ModuleFragment
 extends RefCounted
-class_name GLSLEvalRequest
 
 
-var eval_struct: GLSLEvalStruct
+
+var mark := NodeMark.new()
 var bind: SocketBind
-
-
-func _init(_eval_struct: GLSLEvalStruct) -> void:
-	eval_struct = _eval_struct
-
+var stage: int = -1
 
 func bind_to_socket(
 		input_socket_index: int = SocketBind.ANY_SOCKET,
 		is_input_active: bool = true,
 		output_socket_index: int = SocketBind.ANY_SOCKET,
 		is_output_active: bool = true
-		) -> GLSLEvalRequest:
+		) -> ModuleFragment:
 	
 	bind = SocketBind.new()
 	
@@ -27,3 +25,7 @@ func bind_to_socket(
 	bind.output_active = is_output_active
 	
 	return self
+
+
+func recurse(refunc: Callable) -> void:
+	refunc.call(self)

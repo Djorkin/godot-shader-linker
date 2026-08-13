@@ -13,12 +13,12 @@ func set_graph(_graph: GSLGraph):
 
 
 
-func resolve_input_source(node: GSLGraphNode, input_index: int, prefix: String = "output") -> Dictionary:
+func resolve_input_source(node: GSLNode, input_index: int, prefix: String = "output") -> Dictionary:
 	var source_link := graph.get_input_source_link(node, input_index)
 	if source_link.is_empty():
 		return {}
 	
-	var source_node: GSLGraphNode = graph.get_node(source_link.node_id)
+	var source_node: GSLNode = graph.get_node(source_link.node_id)
 	if source_node == null:
 		return {}
 	
@@ -65,7 +65,7 @@ func is_bind_active(node: GLSLModule, bind) -> bool:
 func get_glsl_nodes_from_execution_order() -> Array[GLSLModule]:
 	var shading_nodes: Array[GLSLModule] = []
 	if graph != null:
-		var execution_order: Array[GSLGraphNode] = graph.execution_order()
+		var execution_order: Array[GSLNode] = graph.execution_order()
 		for node in execution_order:
 			if node is GLSLModule:
 				shading_nodes.append(node)
@@ -86,7 +86,7 @@ func get_source_root(node: GLSLModule, input_index: int) -> Dictionary:
 
 
 func collect_upstream_nodes(root_node: GLSLModule) -> Array[GLSLModule]:
-	var upstream_order: Array[GSLGraphNode] = graph.upstream_nodes(root_node)
+	var upstream_order: Array[GSLNode] = graph.upstream_nodes(root_node)
 	var shading_nodes: Array[GLSLModule] = []
 	
 	for node in upstream_order:

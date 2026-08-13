@@ -60,5 +60,5 @@ func normalize_uniform_name(uniform_name: String) -> String:
 	return uniform_name.to_lower().replace(" ", "_")
 
 
-func get_uniform_name(node: GSLGraphNode, key: String) -> String:
+func get_uniform_name(node: GSLNode, key: String) -> String:
 	return "u_%s_%s" % [node.unique_id.replace("-", "_"), key]

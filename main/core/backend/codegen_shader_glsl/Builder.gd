@@ -74,16 +74,16 @@ func add_instance_uniforms(_uniforms: Array[GLSLInstanceUniform]) -> void:
 		global_blocks.append("instance uniform %s %s : instance_index(%d);" % [type, uniform.name, uniform.index])
 
 
-func add_code(block: GLSLCodeTemplate) -> void:
-	var code := String(block.template).strip_edges()
-	
-	match block.stage:
-		GLSLCodeTemplate.Stage.FUNCTIONS:
-			function_blocks.append(code)
-		GLSLCodeTemplate.Stage.VERTEX:
-			vertex_blocks.append(code)
-		GLSLCodeTemplate.Stage.FRAGMENT:
-			fragment_blocks.append(code)
+#func add_code(block: GLSLCodeTemplate) -> void:
+	#var code := String(block.template).strip_edges()
+	#
+	#match block.stage:
+		#GLSLCodeTemplate.Stage.FUNCTIONS:
+			#function_blocks.append(code)
+		#GLSLCodeTemplate.Stage.VERTEX:
+			#vertex_blocks.append(code)
+		#GLSLCodeTemplate.Stage.FRAGMENT:
+			#fragment_blocks.append(code)
 
 
 func add_vertex_code(code: String) -> void:

@@ -10,10 +10,10 @@ const I_SCALE: String = "Scale"
 
 const O_VECTOR: String = "Vector"
 
-const PARAM_MAPPING_TYPE: String = "MappingType"
+const P_MAPPING_TYPE: String = "MappingType"
 
 
-func interface():
+func graph_interface():
 	set_node_name("Mapping")
 	create_socket(InputSocket.new(I_VECTOR, Socket.Type.VEC3, Vector3.ZERO))
 	create_socket(InputSocket.new(I_LOCATION, Socket.Type.VEC3, Vector3.ZERO))
@@ -25,12 +25,12 @@ func interface():
 func build():
 	inc_("MAPPING")
 	
-	register_fragment_(uniform_(Socket.Type.INT, PARAM_MAPPING_TYPE, MappingType.POINT)
+	register_fragment_(uniform_(Socket.Type.INT, P_MAPPING_TYPE, MappingType.POINT)
 		.hint_(GLSLUniform.Hint.ENUM, ["Point","Texture","Vector","Normal"]))
 	
 	var mapping := call_("apply_mapping").bind_args(
 		[
-		param_(PARAM_MAPPING_TYPE),
+		param_(P_MAPPING_TYPE),
 		in_socket_(I_VECTOR),
 		in_socket_(I_LOCATION), 
 		#in_socket_(I_ROTATION).if_not_active(call_("radians").bind_args(in_socket_(I_ROTATION))),

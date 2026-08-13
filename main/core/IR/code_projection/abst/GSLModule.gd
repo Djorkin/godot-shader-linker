@@ -1,7 +1,7 @@
 @tool
 @abstract
 class_name GSLModule
-extends GSLGraphNode
+extends GSLNode
 
 
 var fragments: Array[ModuleFragment] = []

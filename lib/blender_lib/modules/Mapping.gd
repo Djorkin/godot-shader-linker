@@ -40,7 +40,7 @@ func setup() -> void:
 						]
 					)
 				),
-			).bind_stage(GLSLStruct.SECTION.FRAGMENT)
+			).bind_stage(GLSLStruct.STAGE.FRAGMENT)
 		)
 
 

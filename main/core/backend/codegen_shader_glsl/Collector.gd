@@ -34,7 +34,7 @@ func collect() -> void:
 	for node in execution_order:
 		for sub in get_sub_collectors():
 			sub.collect(node)
-	for frag in sub.frag_pull:
+	for frag in sub.global_fragmets:
 		logger.log_info("Collected fragment: %s (%s) %s" % [frag.get_script().get_global_name(), frag.mark.node_id, str(frag.stage)])
 
 #func apply(builder: ShaderBuilder) -> void: 

@@ -2,7 +2,6 @@
 extends RefCounted
 class_name Linker
 
-var recurser := OpRecurser.new()
 var logger := GslLogger.get_logger()
 
 var refs: Array[RefSource] = []

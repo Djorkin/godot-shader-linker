@@ -5,7 +5,7 @@ extends RefCounted
 var logger: GslLogger = GslLogger.get_logger()
 
 
-var pending_rebuild_nodes: Array[GSLGraphNode] = []
+var pending_rebuild_nodes: Array[GSLNode] = []
 
 var node_id_transport := {}
 
@@ -35,8 +35,8 @@ func regenerate_graph(graph: GSLGraph) -> void:
 	var updated_links: Array[SocketLink] = []
 	
 	for link in graph.links:
-		var source_node: GSLGraphNode = graph.get_node(link.source_node_id)
-		var target_node: GSLGraphNode = graph.get_node(link.target_node_id)
+		var source_node: GSLNode = graph.get_node(link.source_node_id)
+		var target_node: GSLNode = graph.get_node(link.target_node_id)
 		var output_sockets: Array[OutputSocket] = source_node.get_output_sockets()
 		var input_sockets: Array[InputSocket]= target_node.get_input_sockets()
 		
@@ -71,7 +71,7 @@ func create_nodes(graph: GSLGraph, data_nodes: Array, registry: LibraryRegistry)
 		if transport_id == "": 
 			continue
 		
-		var node: GSLGraphNode = instantiate_node(node_dict, registry)
+		var node: GSLNode = instantiate_node(node_dict, registry)
 		
 		if node == null: 
 			continue
@@ -82,8 +82,8 @@ func create_nodes(graph: GSLGraph, data_nodes: Array, registry: LibraryRegistry)
 		graph.add_node(node.unique_id, node)
 
 
-func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLGraphNode:
-	var node: GSLGraphNode = null
+func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLNode:
+	var node: GSLNode = null
 	#logger.log_(str(node_dict))
 	#if node_dict.has("lib_id") and node_dict.has("node_id"):
 		#node = registry.create_node(
@@ -102,7 +102,7 @@ func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLGr
 	return node
 
 
-func add_pending_rebuild_nodes(node: GSLGraphNode) -> void:
+func add_pending_rebuild_nodes(node: GSLNode) -> void:
 	if pending_rebuild_nodes.has(node):
 		return
 	
@@ -117,7 +117,7 @@ func apply_all_params(graph: GSLGraph, nodes: Array) -> void:
 		var transport_id: String = str(node_dict.get("id", ""))
 		var runtime_id: String = node_id_transport.get(transport_id, "")
 		
-		var node: GSLGraphNode = graph.get_node(runtime_id)
+		var node: GSLNode = graph.get_node(runtime_id)
 		
 		if node == null: 
 			continue
@@ -129,7 +129,7 @@ func apply_all_params(graph: GSLGraph, nodes: Array) -> void:
 		apply_params(node, params)
 
 
-func apply_params(node: GSLGraphNode, params: Dictionary) -> void:
+func apply_params(node: GSLNode, params: Dictionary) -> void:
 	for pname in params.keys():
 		var key: String = String(pname)
 		var value = params[pname]
@@ -147,7 +147,7 @@ func apply_params(node: GSLGraphNode, params: Dictionary) -> void:
 
 #region wait to delete 
 
-func remap_param_name(node: GSLGraphNode, key: String) -> String:
+func remap_param_name(node: GSLNode, key: String) -> String:
 	if key == "emission_color":
 		return "emission"
 	
@@ -163,14 +163,14 @@ func remap_param_name(node: GSLGraphNode, key: String) -> String:
 	return key
 
 
-func handle_special_cases(node: GSLGraphNode, key: String, value) -> bool:
+func handle_special_cases(node: GSLNode, key: String, value) -> bool:
 	if key == "bl_operation":
 		return true
 	
 	return false
 
 
-func should_ignore_param(node: GSLGraphNode, key: String) -> bool:
+func should_ignore_param(node: GSLNode, key: String) -> bool:
 	if String(node.node_name) == "Material Output":
 		if key == "displacement" or key == "thickness":
 			return true
@@ -179,7 +179,7 @@ func should_ignore_param(node: GSLGraphNode, key: String) -> bool:
 
 #endregion
 
-func apply_param(node: GSLGraphNode, key: String, value) -> void:
+func apply_param(node: GSLNode, key: String, value) -> void:
 	#if node.has_method("set_%s" % key):
 		#node.call("set_%s" % key, value)
 		#return

@@ -29,6 +29,7 @@ func set_status(status: Status) -> void:
 	current_status = status
 	server_status_changed.emit(current_status)
 
+
 func check_server() -> void:
 	set_status(Status.CHECKING_PORT)
 	var main_loop := Engine.get_main_loop()

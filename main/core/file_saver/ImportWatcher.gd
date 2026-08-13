@@ -1,9 +1,8 @@
+##Даёт коллбек, который будет вызываться при изменениях
 @tool
 class_name ImportWatcher
 extends RefCounted
 
-# Отвечает только за подписку на изменения ResourceFilesystem и запуск scan()
-# ShaderSaver дает коллбек, который будет вызываться при изменениях
 
 var logger: GslLogger = GslLogger.get_logger()
 
@@ -19,7 +18,7 @@ func connect_to_fs(cb: Callable) -> void:
 	if fs == null:
 		logger.log_warning("ResourceFilesystem is unavailable; watcher is not connected")
 		return
-
+	
 	# Сигналы ресурсной БД (editor-only)
 	SignalUtils.object_signal_connect_safe(fs, SIGNAL_FILESYSTEM_CHANGED, Callable(self, "on_filesystem_changed"))
 	if fs.has_signal(SIGNAL_RESOURCES_REIMPORTED):
@@ -32,7 +31,7 @@ func disconnect_from_fs() -> void:
 		SignalUtils.object_signal_disconnect_safe(fs, SIGNAL_FILESYSTEM_CHANGED, Callable(self, "on_filesystem_changed"))
 		if fs.has_signal(SIGNAL_RESOURCES_REIMPORTED):
 			SignalUtils.object_signal_disconnect_safe(fs, SIGNAL_RESOURCES_REIMPORTED, Callable(self, "on_resources_reimported"))
-
+	
 	callback = Callable()
 
 

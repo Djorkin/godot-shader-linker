@@ -1,8 +1,3 @@
-/* SPDX-FileCopyrightText: 2025 D.Jorkin
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-
 struct Tex_img_params {
 	int interpolation;
 	int projection;

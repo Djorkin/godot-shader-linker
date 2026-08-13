@@ -1,14 +1,9 @@
-/* SPDX-FileCopyrightText: 2025 D.Jorkin
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-
 mat3 RODRI_ROT(vec3 axis, float angle) {
     axis = normalize(axis);
     float c = cos(angle);
     float s = sin(angle);
     float ic = 1.0 - c;
-
+    
     return mat3(
         vec3(
             c + axis.x * axis.x * ic,

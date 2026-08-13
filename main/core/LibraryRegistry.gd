@@ -20,24 +20,25 @@ func load_libraries(base_dir: String = "res://addons/godot_shader_linker_(gsl)/l
 
 func register_all_libs(base_dir: String) -> void:
 	var dir := DirAccess.open(base_dir)
-
+	
 	if dir == null:
 		logger.log_warning("LibraryRegistry: cannot open lib dir: %s" % base_dir)
 		return
-
+	
 	dir.list_dir_begin()
-
+	
 	while true:
 		var name := dir.get_next()
-
 		if name == "":
 			break
-		if name.begins_with("."):
+		
+		if name.begins_with("."): 
 			continue
-		if not dir.current_is_dir():
+		if not dir.current_is_dir(): 
 			continue
 		
 		var init_path := base_dir.rstrip("/") + "/" + name + "/init.gd"
+		
 		if ResourceLoader.exists(init_path):
 			register_lib_init(init_path)
 	
@@ -46,20 +47,21 @@ func register_all_libs(base_dir: String) -> void:
 
 func register_lib_init(init_path: String) -> void:
 	var init_script = load(init_path)
-
+	
 	if init_script == null:
 		logger.log_warning("LibraryRegistry: failed to load init: %s" % init_path)
 		return
-
+	
 	if init_script.has_method("register_includes"):
 		init_script.call("register_includes", self)
 	
 	if init_script.has_method("register"):
 		init_script.call("register", self)
 
+
 func register_type(type_name: String, cls: Variant) -> void:
 	var key := type_name.strip_edges()
-
+	
 	if key == "" or cls == null:
 		return
 	
@@ -69,41 +71,25 @@ func register_type(type_name: String, cls: Variant) -> void:
 func node_ref_key(lib_id: String, node_id: String) -> String:
 	var lib := lib_id.strip_edges()
 	var node := node_id.strip_edges()
-
+	
 	return "%s:%s" % [lib, node]
 
 
 func register_node(lib_id: String, node_id: String, cls: Variant, legacy_type_names: Array[String] = []) -> void:
 	var lib := lib_id.strip_edges()
 	var node := node_id.strip_edges()
-
+	
 	if lib == "" or node == "" or cls == null:
 		return
 	
 	var key := node_ref_key(lib, node)
 	nodes_by_ref[key] = cls
-
+	
 	logger.log_success("Registered node: %s" % key)
-
+	
 	# Register legacy type names for backward compatibility (TODO: Remove this when all legacy nodes are updated)
 	for legacy in legacy_type_names:
 		register_type(String(legacy), cls)
-
-
-func has_node(lib_id: String, node_id: String) -> bool:
-	return nodes_by_ref.has(node_ref_key(lib_id, node_id))
-
-
-func create_node(lib_id: String, node_id: String) -> BaseModule:
-	var key := node_ref_key(lib_id, node_id)
-	var cls: Variant = nodes_by_ref.get(key, null)
-
-	if cls == null:
-		logger.log_error("LibraryRegistry: node not found: %s" % key)
-		return null
-	
-	var module: BaseModule = cls.new()
-	return module
 
 
 func register_include(lib_id: String, include_key: String, path: String) -> void:
@@ -113,10 +99,10 @@ func register_include(lib_id: String, include_key: String, path: String) -> void
 	
 	if lib == "" or key == "" or path_str == "":
 		return
-
+	
 	var scoped := "%s:%s" % [lib, key]
 	includes_by_scoped_key[scoped] = path_str
-
+	
 	if includes_by_key.has(key) and String(includes_by_key[key]) != path_str:
 		logger.log_warning("LibraryRegistry: include key collision: %s" % key)
 		return
@@ -129,9 +115,9 @@ func register_includes(lib_id: String, items: Array) -> void:
 		return
 	
 	for item in items:
-		if typeof(item) != TYPE_DICTIONARY:
+		if typeof(item) != TYPE_DICTIONARY: 
 			continue
-	
+		
 		var key := String(item.get("key", ""))
 		var path := String(item.get("path", ""))
 		register_include(lib_id, key, path)
@@ -139,17 +125,36 @@ func register_includes(lib_id: String, items: Array) -> void:
 
 func get_include(include_key: String) -> String:
 	var key := include_key.strip_edges()
-	return String(includes_by_key.get(key, ""))
+	var inc: String = includes_by_key.get(key, "")
+	if inc == "":
+		logger.log_error("include not found: %s" % [key])
+	
+	return inc
 
-func has_type(type_name: String) -> bool:
-	return factories_by_type.has(type_name)
 
-func create(type_name: String) -> BaseModule:
-	var cls: Variant = factories_by_type.get(type_name, null)
+func has_node(lib_id: String, node_id: String) -> bool:
+	return nodes_by_ref.has(node_ref_key(lib_id, node_id))
 
+
+func create_node(lib_id: String, node_id: String) -> GSLNode:
+	var key := node_ref_key(lib_id, node_id)
+	var cls: Variant = nodes_by_ref.get(key, null)
+	
 	if cls == null:
-		logger.log_error("LibraryRegistry: type not found: %s" % type_name)
+		logger.log_error("LibraryRegistry: node not found: %s" % key)
 		return null
 	
-	var module: BaseModule = cls.new()
-	return module
+	var node: GSLNode = cls.new()
+	return node
+
+
+func create_legacy_node(type_name: String) -> GSLNode:
+	var key := type_name.strip_edges()
+	var cls: Variant = factories_by_type.get(key, null)
+	
+	if cls == null:
+		logger.log_error("legacy node not found: %s" % key)
+		return null
+	
+	var node: GSLNode = cls.new()
+	return node

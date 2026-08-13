@@ -1,8 +1,3 @@
-/* SPDX-FileCopyrightText: 2025 D.Jorkin
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-
 
 Material material_from_color(vec4 c) {
     Material m;

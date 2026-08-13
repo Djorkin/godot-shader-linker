@@ -1,7 +1,4 @@
-/* SPDX-FileCopyrightText: 2025 D.Jorkin
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- *
+/* 
  * Portions adapted from Blender Cycles mix helpers (OSL):
  *   node_mix_float.osl, node_mix_vector.osl, node_mix_vector_non_uniform.osl, node_mix_color.osl
  * Copyright (c) Blender Foundation/Authors, licensed under GPL-2.0-or-later.

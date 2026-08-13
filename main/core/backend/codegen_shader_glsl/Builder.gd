@@ -1,101 +1,97 @@
-# SPDX-FileCopyrightText: 2025 D.Jorkin
-# SPDX-License-Identifier: GPL-3.0-or-later
 @tool
 class_name ShaderBuilder
+extends GSLBuilder
+
+
+var resource_uniforms: Array[GLSLResourceUniform] = []
 
 var _shader_type: String
-var render_modes := {}
-var uniforms := []
+var render_modes: Array[String] = []
+var defines: Array[String] = []
+var includes: Array[String] = []
+var uniforms: Array[String] = []
+
+var global_blocks := []
+var function_blocks := []
 var vertex_blocks := []
 var fragment_blocks := []
-var added_uniforms := {}
-var added_includes := {}
-var include_blocks := [] 
-var added_function_hashes := {}  
-var function_blocks := []
-var global_blocks := []
-var defines := {} 
-var uniform_resources := {}
-var uniform_object_resources := {}
 
+var code: String
+
+func get_code() -> String:
+	return code
 
 func shader_type(type: String) -> void:
 	_shader_type = type
 
 
-func add_render_mode(mode: String) -> void:
-	if not mode:
-		return
+func add_render_modes(render_mode_block: Array[String]) -> void:
+	render_modes.append_array(render_mode_block)
+
+
+func add_defines(define_block: Array[String]) -> void:
+	for def in define_block:
+		defines.append("#define %s" % def)
+
+
+func add_resource_uniforms(resource_uniform_block: Array[GLSLResourceUniform]) -> void:
+	for uniform in resource_uniform_block:
+		add_uniform(uniform)
+		resource_uniforms.append(uniform)
+
+
+func add_includes(include_block: Array[String]):
+	for inc in include_block:
+		includes.append('#include "%s"' % inc)
+
+
+func add_uniform(uniform: GLSLUniform) -> void:
+	var uniform_str = "uniform %s %s" % [uniform.get_type_name(), uniform.name]
 	
-	var key = mode.strip_edges().to_lower()
-	if render_modes.has(key):
-		return
-	render_modes[key] = mode.strip_edges()
-
-
-func add_define(name: String) -> void:
-	if not name:
-		return
-
-	var key = name.strip_edges()
-	if defines.has(key):
-		return
-	defines[key] = "#define %s" % key
-
-
-func add_include(path: String) -> void:
-	var abs_path = ProjectSettings.globalize_path(path).to_lower()
-	if added_includes.has(abs_path):
-		return
-	added_includes[abs_path] = true
-	include_blocks.append('#include "%s"' % path)
-
-
-func normalize_braces(s: String) -> String:
-	return String(s).replace("{{", "{").replace("}}", "}")
-
-
-func add_uniform(type: String, name: String, default_value = null, hint = null, hint_params = null) -> void:
-	if added_uniforms.has(name):
-		return
+	if uniform.hint != GLSLUniform.Hint.NONE:
+		uniform_str += " : %s" % uniform.get_hint_string()
 	
-	var uniform_str = "uniform %s %s" % [type, name]
+	var default_value_str := uniform.get_default_value_string()
 	
-	var hint_str := ShaderSpec.format_uniform_hint(hint, hint_params)
-	if hint_str != "":
-		uniform_str += " : %s" % hint_str
-	
-	if default_value != null:
-		uniform_str += " = %s" % ShaderSpec.format_uniform_value(default_value, type)
+	if default_value_str != "":
+		uniform_str += " = %s" % default_value_str
 	
 	uniform_str += ";"
 	
 	uniforms.append(uniform_str)
-	added_uniforms[name] = true
 
 
-func add_code(code: String, stage) -> void:
-	if not code:
-		return
+func add_shared_varyings(_vars: Array[GLSLSharedVar]) -> void:
+	for _var in _vars:
+		var type: String = SocketCompatibility.TYPE_TO_GLSL.get(_var.type, "") 
+		var name: String = _var.glsl_name
+		global_blocks.append("varying %s %s;" % [type, name])
 
-	var stage_enum = ShaderSpec.stage_from(stage)
-	code = normalize_braces(code)
-	var key = "%s:%s" % [stage_enum, code.hash()]
 
-	if added_function_hashes.has(key):
-		return
-	added_function_hashes[key] = true
+func add_instance_uniforms(_uniforms: Array[GLSLInstanceUniform]) -> void:
+	for uniform in _uniforms:
+		var type: String = SocketCompatibility.TYPE_TO_GLSL.get(uniform.type, "")
+		global_blocks.append("instance uniform %s %s : instance_index(%d);" % [type, uniform.name, uniform.index])
 
-	match stage_enum:
-		ShaderSpec.Stage.GLOBAL:
-			global_blocks.append(code)
-		ShaderSpec.Stage.FUNCTIONS:
-			function_blocks.append(code)
-		ShaderSpec.Stage.VERTEX:
-			vertex_blocks.append(code)
-		ShaderSpec.Stage.FRAGMENT:
-			fragment_blocks.append(code)
 
+#func add_code(block: GLSLCodeTemplate) -> void:
+	#var code := String(block.template).strip_edges()
+	#
+	#match block.stage:
+		#GLSLCodeTemplate.Stage.FUNCTIONS:
+			#function_blocks.append(code)
+		#GLSLCodeTemplate.Stage.VERTEX:
+			#vertex_blocks.append(code)
+		#GLSLCodeTemplate.Stage.FRAGMENT:
+			#fragment_blocks.append(code)
+
+
+func add_vertex_code(code: String) -> void:
+	vertex_blocks.append(code)
+
+
+func add_fragment_code(code: String) -> void:
+	fragment_blocks.append(code)
 
 
 func build_shader() -> String:
@@ -104,11 +100,11 @@ func build_shader() -> String:
 	parts.append("shader_type %s;" % _shader_type)
 	
 	if render_modes:
-		parts.append("render_mode %s;" % ", ".join(render_modes.values()) + "\n")
+		parts.append("render_mode %s;" % ", ".join(render_modes) + "\n")
 	
 	if defines:
 		parts.append("// DEFINES")
-		parts.append("\n".join(defines.values()))
+		parts.append("\n".join(defines))
 	
 	if global_blocks:
 		parts.append("// GLOBAL")
@@ -117,28 +113,91 @@ func build_shader() -> String:
 	if uniforms:
 		parts.append("// UNIFORMS")
 		parts.append("\n".join(uniforms))
-
-	if include_blocks:
+	
+	if includes:
 		parts.append("#define INCLUDE_WRAPPER" + "\n") 
 		parts.append("// INCLUDES")
-		parts.append("\n".join(include_blocks) + "\n")
+		parts.append("\n".join(includes) + "\n")
 	
 	if function_blocks:
 		parts.append("// FUNCTIONS")
 		parts.append("\n".join(function_blocks) + "\n")
 	
 	if vertex_blocks.size() > 0:
-		parts.append(build_stage_code(ShaderSpec.Stage.VERTEX, vertex_blocks) + "\n")
+		parts.append(build_stage_code("vertex", vertex_blocks) + "\n")
 	
 	if fragment_blocks.size() > 0:
-		parts.append(build_stage_code(ShaderSpec.Stage.FRAGMENT, fragment_blocks) + "\n")
+		parts.append(build_stage_code("fragment", fragment_blocks) + "\n")
 	
 	return "\n".join(parts)
 
 
-func build_stage_code(stage_enum: int, blocks: Array) -> String:
-	var code = []
-	code.append("void %s() {" % ShaderSpec.stage_function_name(stage_enum))
+#func build_glsl(program: GLSLProgram) -> String:
+	#var parts := []
+	#program.set_mode_spatial()
+	#
+	#logger.log_debug("\n" + "=== GLSL Builder Debug ===" + "\n")
+	#logger.log_debug("shader_type: %s" % ", ".join(program.struct.shader_type) + "\n")
+	#
+	#if not program.struct.render_modes.is_empty():
+		#print_debug("render_modes: ", "\n".join(program.struct.render_modes) + "\n")
+	#if not program.struct.defines.is_empty():
+		#logger.log_debug("defines: %s" % "\n".join(program.struct.defines) + "\n")
+	#if not program.struct.globals.is_empty():
+		#logger.log_debug("globals: %s" % "\n".join(program.struct.globals) + "\n")
+	#if not program.struct.uniforms.is_empty():
+		#logger.log_debug("uniforms: %s" % "\n".join(program.struct.uniforms) + "\n")
+	#if not program.struct.includes.is_empty():
+		#logger.log_debug("includes: %s" % "\n".join(program.struct.includes) + "\n")
+	#if not program.struct.gen.is_empty():
+		#logger.log_debug("gen: %s" % "\n".join(program.struct.gen) + "\n")
+	#if not program.struct.vertex.is_empty():
+		#logger.log_debug("vertex: %s" % "\n".join(program.struct.vertex) + "\n")
+	#if not program.struct.fragment.is_empty():
+		#logger.log_debug("fragment: %s" % "\n".join(program.struct.fragment) + "\n")
+	#
+	#
+	#
+	#parts.append("shader_type %s;" % str(program.struct.shader_type))
+	#
+	#if not program.struct.render_modes.is_empty():
+		#parts.append_array(program.struct.render_modes)
+	#
+	#if not program.struct.defines.is_empty():
+		#parts.append("// DEFINES")
+		#parts.append("\n".join(program.struct.defines))
+	#
+	#if not program.struct.globals.is_empty():
+		#parts.append("// GLOBAL")
+		#parts.append("\n".join(program.struct.globals))
+	#
+	#if not program.struct.uniforms.is_empty():
+		#parts.append("// UNIFORMS")
+		#parts.append("\n".join(program.struct.uniforms))
+	#
+	#if not program.struct.includes.is_empty():
+		#parts.append("#define INCLUDE_WRAPPER" + "\n") 
+		#parts.append("// INCLUDES")
+		#parts.append("\n".join(program.struct.includes) + "\n")
+	#
+	#if not program.struct.gen.is_empty():
+		#parts.append("// GEN")
+		#parts.append("\n".join(program.struct.gen) + "\n")
+	#
+	#if not program.struct.vertex.is_empty():
+		#parts.append("\n".join(program.struct.vertex) + "\n")
+	#
+	#if not program.struct.fragment.is_empty():
+		#parts.append("\n".join(program.struct.fragment) + "\n")
+	#
+	#code = "\n".join(parts)
+	#return code
+
+
+func build_stage_code(stage_name: String, blocks: Array) -> String:
+	var code := []
+	code.append("void %s() {" % stage_name)
+	
 	for block in blocks:
 		for line in str(block).split("\n"):
 			if line.strip_edges():

@@ -1,10 +1,3 @@
-/* SPDX-FileCopyrightText: 2025 D.Jorkin
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-
-
-
 
 #ifdef NEED_AABB 
 vec3 normalize_to_aabb(vec3 vertex_pos) {

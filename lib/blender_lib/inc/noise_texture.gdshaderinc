@@ -1,7 +1,4 @@
-/* SPDX-FileCopyrightText: 2025 D.Jorkin
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- *
+/*
  * Portions adapted from Blender noise texture shader:
  *  - source/blender/gpu/shaders/material/gpu_shader_material_tex_noise.glsl
  *    https://raw.githubusercontent.com/blender/blender/main/source/blender/gpu/shaders/material/gpu_shader_material_tex_noise.glsl

@@ -5,104 +5,106 @@ extends RefCounted
 var logger: GslLogger = GslLogger.get_logger()
 
 
-func collect_requests(modules: Array[BaseModule]) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for module in modules:
-		if module == null:
-			continue
-		if not module.has_method("get_eval_requests"):
-			continue
-		var reqs = module.get_eval_requests()
-		if typeof(reqs) != TYPE_ARRAY:
-			continue
-		for r in reqs:
-			if typeof(r) != TYPE_DICTIONARY:
-				continue
-			var item := r.duplicate()
-			item["module"] = module
-			out.append(item)
-	return out
 
-
-func emit_all(builder: ShaderBuilder, graph: ModuleGraph) -> void:
-	if graph == null:
-		return
-	var modules: Array[BaseModule] = graph.modules
-	var requests := collect_requests(modules)
+func emit_all(builder: ShaderBuilder, graph: GSLGraph) -> void:
+	var nodes: Array[GLSLModule] = []
+	
+	for node in graph.nodes: 
+		nodes.append(node)
+	
+	var requests := collect_requests(nodes)
+	
 	if requests.is_empty():
 		return
-
-# TODO: Пересмотреть подход к добавлению includes
-	var inc := ""
-	for module in modules:
-		if module != null:
-			inc = module.inc("EVAL_CTX")
-			if inc != "":
-				break
-	if inc != "":
-		builder.add_include(inc)
-
+	
+	#for node in nodes:
+		#
+		#var inc := node.inc("EVAL_CTX")
+		#if inc != "":
+			#builder.add_include(inc)
+			#break
+	
 	# Emit eval functions last, so all GEN functions they call are already defined
 	for request in requests:
 		emit_one(builder, graph, request)
 
 
-func emit_one(builder: ShaderBuilder, graph: ModuleGraph, request: Dictionary) -> void:
-	var module: BaseModule = request.get("module", null)
-	if module == null:
-		return
+func collect_requests(nodes: Array[GLSLModule]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	
+	for node in nodes:
+		if not node.has_method("get_eval_requests"): 
+			continue
+		
+		var reqs = node.get_eval_requests()
+		if typeof(reqs) != TYPE_ARRAY: 
+			continue
+		
+		for req in reqs:
+			if typeof(req) != TYPE_DICTIONARY: 
+				continue
+			
+			var item: Dictionary = req.duplicate()
+			item["node"] = node
+			out.append(item)
+	
+	return out
+
+
+func emit_one(builder: ShaderBuilder, graph: GSLGraph, request: Dictionary) -> void:
+	var node: GLSLModule = request.get("node", null)
+	
 	var idx := int(request.get("input_socket_index", -1))
-	if idx < 0:
-		return
-	var sockets: Array = module.get_input_sockets()
-	if idx >= sockets.size():
-		return
-	if sockets[idx].source == null:
-		return
-
+	
+	var sockets: Array = node.get_input_sockets()
+	
 	var fn_prefix := String(request.get("function_prefix", "eval"))
-	var fn_name := "%s_%s" % [fn_prefix, String(module.unique_id)]
-
+	var fn_name := "%s_%s" % [fn_prefix, String(node.unique_id)]
+	
 	# Optional: store detected sources on module meta for modules that build ctx initialization code
-	var srcs := detect_eval_sources(module, idx)
-	apply_eval_meta(module, srcs)
+	var srcs := detect_eval_sources(node, idx)
+	apply_eval_meta(node, srcs)
+	
+	var code := build_eval_function_code(graph, node, idx, fn_name, srcs)
+	#if code != "":
+		#builder.add_code(code, "functions")
 
-	var code := build_eval_function_code(graph, module, idx, fn_name, srcs)
-	if code != "":
-		builder.add_code(code, "functions")
 
-
-func apply_eval_meta(module: BaseModule, srcs: Dictionary) -> void:
+func apply_eval_meta(node: GLSLModule, srcs: Dictionary) -> void:
 	if srcs.get("generated", "") != "":
-		module.set_meta("eval_src_generated", srcs["generated"])
+		node.set_meta("eval_src_generated", srcs["generated"])
 	if srcs.get("object", "") != "":
-		module.set_meta("eval_src_object", srcs["object"])
+		node.set_meta("eval_src_object", srcs["object"])
 	if srcs.get("camera", "") != "":
-		module.set_meta("eval_src_camera", srcs["camera"])
+		node.set_meta("eval_src_camera", srcs["camera"])
 	if srcs.get("screen_uv", "") != "":
-		module.set_meta("eval_src_screen_uv", srcs["screen_uv"])
+		node.set_meta("eval_src_screen_uv", srcs["screen_uv"])
 
 
-func build_eval_function_code(graph: ModuleGraph, target_module: BaseModule, input_idx: int, fn_name: String, srcs: Dictionary) -> String:
+func build_eval_function_code(graph: GSLGraph, target_module: GLSLModule, input_idx: int, fn_name: String, srcs: Dictionary) -> String:
 	# Collect upstream modules subgraph from input source
 	var src_socket = target_module.get_input_sockets()[input_idx].source
 	if src_socket == null:
 		return ""
-	var root_mod: BaseModule = src_socket.parent_module
-	if root_mod == null:
+	var root_node: GLSLModule = src_socket.parent_node
+	if root_node == null:
 		return ""
-
-	var ordered: Array[BaseModule] = graph.upstream_modules(root_mod, true)
-
+	
+	var ordered: Array[GSLNode] = graph.upstream_modules(root_node, true)
+	var shading_ordered: Array[GLSLModule] = []
+	for n in ordered:
+		if n is GLSLModule:
+			shading_ordered.append(n)
+	
 	# Concatenate fragment code of the subgraph
 	var merged_code := ""
-	for module in ordered:
-		var blocks: Dictionary = module.get_code_blocks()
+	for node in shading_ordered:
+		var blocks: Dictionary = node.get_code_blocks()
 		for key in blocks.keys():
 			var block: Dictionary = blocks[key]
 			if typeof(block) == TYPE_DICTIONARY and String(block.get("stage", "")) == "fragment":
 				merged_code += String(block.get("code", "")) + "\n"
-
+	
 	# Identifier remapping to ctx.*
 	var repl := {
 		"UV": "ctx.uv",
@@ -113,19 +115,19 @@ func build_eval_function_code(graph: ModuleGraph, target_module: BaseModule, inp
 		"sv_world_pos": "ctx.world_pos",
 		"sv_world_normal": "ctx.world_normal",
 	}
-	for module in ordered:
-		var gen_name := "gen_vec_%s" % module.unique_id
+	for node in shading_ordered:
+		var gen_name := "gen_vec_%s" % node.unique_id
 		repl[gen_name] = "ctx.generated"
-
+	
 	merged_code = replace_identifiers(merged_code, repl)
-
+	
 	# Determine expression as seen by target module input
 	var args: Array = target_module.get_input_args()
 	if input_idx >= args.size():
 		return ""
 	var expr: String = String(args[input_idx])
 	expr = replace_identifiers(expr, repl)
-
+	
 	var func_code := """
 	float {fname}(EvalCtx ctx, TransformCtx svCtx) {{
 	{body}
@@ -152,33 +154,33 @@ func replace_identifiers(code: String, repl: Dictionary) -> String:
 	return out
 
 
-func detect_eval_sources(target_module: BaseModule, input_idx: int) -> Dictionary:
+func detect_eval_sources(target_node: GLSLModule, input_idx: int) -> Dictionary:
 	var result := {
 		"generated": "",
 		"object": "",
 		"camera": "",
 		"screen_uv": "",
 	}
-	var src = target_module.get_input_sockets()[input_idx].source
+	var src = target_node.get_input_sockets()[input_idx].source
 	if src == null:
 		return result
-	var visited_mods := {}
-	detect_sources_from_output(src, result, visited_mods)
+	var visited_nodes := {}
+	detect_sources_from_output(src, result, visited_nodes)
 	return result
 
 
-func detect_sources_from_output(out_socket, result: Dictionary, visited_mods: Dictionary) -> void:
+func detect_sources_from_output(out_socket, result: Dictionary, visited_nodes: Dictionary) -> void:
 	if out_socket == null:
 		return
-	var mod: BaseModule = out_socket.parent_module
-	if mod == null:
+	var node: GLSLModule = out_socket.parent_node
+	if node == null:
 		return
-	if visited_mods.has(mod.unique_id):
+	if visited_nodes.has(node.unique_id):
 		return
-	visited_mods[mod.unique_id] = true
-
+	visited_nodes[node.unique_id] = true
+	
 	# Texture Coordinate direct outputs
-	if String(mod.module_name) == "Texture Coordinate":
+	if String(node.module_name) == "Texture Coordinate":
 		var oname := String(out_socket.name)
 		match oname:
 			"Generated":
@@ -193,17 +195,17 @@ func detect_sources_from_output(out_socket, result: Dictionary, visited_mods: Di
 			"Window":
 				if result["screen_uv"] == "":
 					result["screen_uv"] = "SCREEN_UV"
-
+	
 	# Noise Texture with implicit generated coords
-	if String(mod.module_name) == "Noise Texture":
-		var in_socks: Array = mod.get_input_sockets()
+	if String(node.module_name) == "Noise Texture":
+		var in_socks: Array = node.get_input_sockets()
 		if in_socks.size() > 0:
 			var vec_sock = in_socks[0]
 			if vec_sock.source == null:
 				if result["generated"] == "":
-					result["generated"] = "gen_vec_%s" % mod.unique_id
-
+					result["generated"] = "gen_vec_%s" % node.unique_id
+	
 	# Recurse into inputs
-	for s in mod.get_input_sockets():
-		if s.source != null:
-			detect_sources_from_output(s.source, result, visited_mods)
+	for socket in node.get_input_sockets():
+		if socket.source != null:
+			detect_sources_from_output(socket.source, result, visited_nodes)

@@ -1,7 +1,4 @@
-/* SPDX-FileCopyrightText: 2025 D.Jorkin
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- *
+/*
  * Portions adapted from Blender Cycles utility:
  *   node_color.h
  * Copyright (c) Blender Foundation/Authors, licensed under GPL-2.0-or-later.

@@ -1,7 +1,7 @@
 @tool
 @abstract
 class_name GSLNode
-extends Resource
+extends Vertex
 
 signal request_rebuild(node: GSLNode)
 
@@ -10,7 +10,6 @@ var registry : LibraryRegistry
 
 var _is_setup_done := false # Страховка от накопительного эффекта состояний 
 
-var unique_id: String
 var input_sockets: Array[InputSocket] = []
 var output_sockets: Array[OutputSocket] = []
 var params: Array = [] # Заготовка под UI
@@ -23,7 +22,7 @@ func build()
 
 
 func _init() -> void:
-	unique_id = generate_uuid()
+	id = generate_uuid()
 
 
 func ensure_setup() -> void:
@@ -69,10 +68,6 @@ func generate_uuid() -> String:
 	var rng = RandomNumberGenerator.new()
 	rng.randomize()
 	return "%08x" % rng.randi()
-
-
-func get_node_id() -> String:
-	return unique_id
 
 
 func is_root_node() -> bool:

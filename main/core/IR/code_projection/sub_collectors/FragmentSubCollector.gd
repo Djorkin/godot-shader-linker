@@ -27,4 +27,4 @@ func collect_socket_uniform(socket: InputSocket, node: GLSLModule) -> void:
 
 
 func set_mark(frag: ModuleFragment, node: GLSLModule) -> void:
-	frag.mark.node_id = node.get_node_id()
+	frag.mark.node_id = node.get_id()

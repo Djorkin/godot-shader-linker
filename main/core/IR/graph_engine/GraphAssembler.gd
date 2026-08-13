@@ -34,9 +34,9 @@ func regenerate_graph(graph: GSLGraph) -> void:
 	
 	var updated_links: Array[SocketLink] = []
 	
-	for link in graph.links:
-		var source_node: GSLNode = graph.get_node(link.source_node_id)
-		var target_node: GSLNode = graph.get_node(link.target_node_id)
+	for link in graph.edges:
+		var source_node: GSLNode = graph.get_node(link.source_id)
+		var target_node: GSLNode = graph.get_node(link.target_id)
 		var output_sockets: Array[OutputSocket] = source_node.get_output_sockets()
 		var input_sockets: Array[InputSocket]= target_node.get_input_sockets()
 		
@@ -76,10 +76,10 @@ func create_nodes(graph: GSLGraph, data_nodes: Array, registry: LibraryRegistry)
 		if node == null: 
 			continue
 		
-		node_id_transport[transport_id] = node.unique_id
+		node_id_transport[transport_id] = node.id
 		
 		node.connect("request_rebuild", Callable(self, "add_pending_rebuild_nodes"))
-		graph.add_node(node.unique_id, node)
+		graph.add_node(node.id, node)
 
 
 func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLNode:
@@ -210,5 +210,5 @@ func connect_links(graph: GSLGraph, links) -> void:
 
 
 func log_and_skip(link: SocketLink, reason: String, extra_args: Array = []) -> void:
-	var base_args = [link.source_node_id, link.source_socket, link.target_node_id, link.target_socket]
+	var base_args = [link.source_id, link.source_socket, link.target_id, link.target_socket]
 	logger.log_warning(reason % (base_args + extra_args))

@@ -1,4 +1,5 @@
 @tool
 class_name GSLGraphStage
-extends GSLGraph
+extends GenericGraph
 
+var stages: Dictionary[String, GSLStage] = {}

@@ -8,35 +8,37 @@ var logger: GslLogger = GslLogger.get_logger()
 var nodes: Dictionary[String, Vertex] = {}
 var edges: Array[Edge] = []
 
-var node_ids: Array[String] = [] # list
 var outgoing := {} # forward edges
 var incoming := {} # reverse edges
 
 
-func add_node(id: String, node: Vertex) -> void:
-	if id == "" or nodes.has(id): 
-		return
+func add_node(node: Vertex) -> void:
 	if node == null:
-		node = Vertex.new()
+		return
+	
+	var id := node.get_id()
+	
+	if id == "" or nodes.has(id):
+		return
 	
 	nodes[id] = node
-	node_ids.append(id)
 	outgoing[id] = []
 	incoming[id] = []
 
 
-func add_edge(from_id: String, to_id: String, edge: Edge) -> void:
-	if not nodes.has(from_id) or not nodes.has(to_id): 
-		return
-	
-	if to_id in outgoing[from_id]: 
-		return
-	
+func add_edge(edge: Edge) -> void:
 	if edge == null:
-		edge = Edge.new()
+		return
 	
-	edge.source_id = from_id
-	edge.target_id = to_id
+	var from_id := edge.source_id
+	var to_id := edge.target_id
+	
+	if not nodes.has(from_id) or not nodes.has(to_id):
+		return
+	
+	if to_id in outgoing[from_id]:
+		return
+	
 	edges.append(edge)
 	outgoing[from_id].append(to_id)
 	incoming[to_id].append(from_id)
@@ -67,7 +69,7 @@ func topo_sort_subset(keep_ids: Dictionary) -> Array[String]:
 	var indeg: Dictionary = {}
 	var queue: Array[String] = []
 	
-	var sorted_ids := node_ids.duplicate()
+	var sorted_ids := nodes.keys().duplicate()
 	sorted_ids.sort()
 	
 	for id in sorted_ids:
@@ -110,7 +112,7 @@ func topo_sort_subset(keep_ids: Dictionary) -> Array[String]:
 func topo_sort() -> Array[String]:
 	var keep: Dictionary = {}
 	
-	for id in node_ids:
+	for id in nodes.keys():
 		keep[id] = true
 	
 	return topo_sort_subset(keep)
@@ -118,6 +120,6 @@ func topo_sort() -> Array[String]:
 
 func clear_edges() -> void:
 	edges.clear()
-	for id in node_ids:
+	for id in nodes.keys():
 		outgoing[id] = []
 		incoming[id] = []

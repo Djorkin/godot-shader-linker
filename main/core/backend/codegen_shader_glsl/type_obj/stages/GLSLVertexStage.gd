@@ -5,6 +5,6 @@ extends GSLStage
 var vertex_func: OpFunc = OpFunc.new("void", "vertex", [], [])
 
 
-func add(fragment: ModuleFragment) -> void:
+func add(fragment: GSLFragment) -> void:
 	pass
 

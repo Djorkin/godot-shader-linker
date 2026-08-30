@@ -9,7 +9,7 @@ var uniform_hint_params: Variant
 
 
 func _init(
-	_socket_name: String, 
+	_socket_name: StringName, 
 	_type: Socket.Type, 
 	_default: Variant = null,
 	_socket_semantic: Socket.Semantic = Socket.Semantic.NONE

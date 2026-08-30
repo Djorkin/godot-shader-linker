@@ -3,23 +3,23 @@ extends GLSLModule
 
 enum MappingType {POINT, TEXTURE, VECTOR, NORMAL}
 
-const I_VECTOR: String = "Vector"
-const I_LOCATION: String = "Location"
-const I_ROTATION: String = "Rotation"
-const I_SCALE: String = "Scale"
+const I_VECTOR: StringName = &"Vector"
+const I_LOCATION: StringName = &"Location"
+const I_ROTATION: StringName = &"Rotation"
+const I_SCALE: StringName = &"Scale"
 
-const O_VECTOR: String = "Vector"
+const O_VECTOR: StringName = &"Vector"
 
-const P_MAPPING_TYPE: String = "MappingType"
+const P_MAPPING_TYPE: StringName = &"MappingType"
 
 
 func graph_interface():
 	set_node_name("Mapping")
-	create_socket(InputSocket.new(I_VECTOR, Socket.Type.VEC3, Vector3.ZERO))
-	create_socket(InputSocket.new(I_LOCATION, Socket.Type.VEC3, Vector3.ZERO))
-	create_socket(InputSocket.new(I_ROTATION, Socket.Type.VEC3, Vector3.ZERO))
-	create_socket(InputSocket.new(I_SCALE, Socket.Type.VEC3, Vector3.ONE))
-	create_socket(OutputSocket.new(O_VECTOR, Socket.Type.VEC3))
+	create_in_socket(I_VECTOR, Socket.Type.VEC3, Vector3.ZERO)
+	create_in_socket(I_LOCATION, Socket.Type.VEC3, Vector3.ZERO)
+	create_in_socket(I_ROTATION, Socket.Type.VEC3, Vector3.ZERO)
+	create_in_socket(I_SCALE, Socket.Type.VEC3, Vector3.ONE)
+	create_out_socket(O_VECTOR, Socket.Type.VEC3)
 
 
 func build():

@@ -7,7 +7,7 @@ extends Socket
 
 
 func _init(
-	_socket_name: String, 
+	_socket_name: StringName, 
 	_type: Socket.Type, 
 	_socket_semantic: Socket.Semantic = Socket.Semantic.NONE
 	) -> void:

@@ -3,6 +3,6 @@ class_name GLSLDefinesStage
 extends GSLStage
 
 
-func add(fragment: ModuleFragment) -> void:
+func add(fragment: GSLFragment) -> void:
 	pass
 

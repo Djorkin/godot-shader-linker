@@ -18,10 +18,11 @@ func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLGraph:
 	logger.log_debug(str(data["nodes"]))
 	
 	apply_all_params(graph, data["nodes"])
-	
 	connect_links(graph, data["links"])
 	regenerate_graph(graph)
+	
 	logger.log_debug("transport nodes: %s" % str(node_id_transport))
+	
 	return graph
 
 
@@ -79,7 +80,7 @@ func create_nodes(graph: GSLGraph, data_nodes: Array, registry: LibraryRegistry)
 		node_id_transport[transport_id] = node.id
 		
 		node.connect("request_rebuild", Callable(self, "add_pending_rebuild_nodes"))
-		graph.add_node(node.id, node)
+		graph.add_node(node)
 
 
 func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLNode:

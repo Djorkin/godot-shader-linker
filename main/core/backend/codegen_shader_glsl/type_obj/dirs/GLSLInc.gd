@@ -3,11 +3,10 @@ extends GSLDirective
 class_name GLSLInc
 
 
-var path: String
-
-func get_hash_key() -> Variant:
-	return path
+var value: String
 
 
 func _init(_path: String) -> void:
-	path = _path
+	value = ProjectSettings.globalize_path(_path).to_lower()
+
+

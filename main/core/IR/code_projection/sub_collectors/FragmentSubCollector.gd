@@ -3,28 +3,32 @@ extends GSLSubCollector
 class_name FragmentSubCollector
 
 
-var global_fragmets: Array[ModuleFragment] = []
+
+var fragments_pool := {} # Dictionary[Script, Array[GSLFragment]]
 
 func collect(node) -> void:
 	for socket in node.get_input_sockets():
 		collect_socket_uniform(socket, node)
 	
 	for frag in node.fragments:
+		var script: Variant = frag.get_script()
+		
+		if not fragments_pool.has(script):
+			fragments_pool[script] = []
+		
 		if frag is GSLOperation:
 			frag.recurse(set_mark.bind(node))
-			global_fragmets.append(frag)
+			fragments_pool[script].append(frag)
 			continue
 		
 		set_mark(frag, node)
-		global_fragmets.append(frag)
+		fragments_pool[script].append(frag)
 
 
 func collect_socket_uniform(socket: InputSocket, node: GLSLModule) -> void:
 	var uniform := GLSLUniform.new(socket.type, socket.socket_name, socket.default).hint_(socket.uniform_hint, socket.uniform_hint_params)
-	var op := OpAssign.new(uniform, GLSLConstant.new(uniform.get_default_value_string()))
-	op.stage = GLSLStruct.STAGE.UNIFORMS
-	node.fragments.append(op)
+	node.fragments.append(uniform)
 
 
-func set_mark(frag: ModuleFragment, node: GLSLModule) -> void:
+func set_mark(frag: GSLFragment, node: GLSLModule) -> void:
 	frag.mark.node_id = node.get_id()

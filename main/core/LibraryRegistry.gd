@@ -147,7 +147,9 @@ func create_node(lib_id: String, node_id: String) -> GSLNode:
 	var node: GSLNode = cls.new()
 	return node
 
-
+# TODO: Complete the new transport contract on the Blender side.
+# The Blender exporter still sends the legacy "class" field instead of
+# the "lib_id" and "node_id" fields required by the new registry
 func create_legacy_node(type_name: String) -> GSLNode:
 	var key := type_name.strip_edges()
 	var cls: Variant = factories_by_type.get(key, null)

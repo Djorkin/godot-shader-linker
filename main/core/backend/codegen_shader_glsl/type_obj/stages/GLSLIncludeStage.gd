@@ -5,5 +5,5 @@ extends GSLStage
 var includes: Dictionary = {}
 
 
-func add(fragment: ModuleFragment) -> void:
+func add(fragment: GSLFragment) -> void:
 	pass

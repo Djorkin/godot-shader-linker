@@ -1,5 +1,5 @@
 @tool
-extends GSLModule
+#extends GSLModule
 
 enum MappingType { POINT, TEXTURE, VECTOR, NORMAL}
 

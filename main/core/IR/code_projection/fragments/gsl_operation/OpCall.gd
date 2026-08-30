@@ -4,7 +4,7 @@ class_name OpCall
 
 
 var function_name: String
-var args: Array[ModuleFragment] = []
+var args: Array[GSLFragment] = []
 
 
 func _init(_name: String) -> void:
@@ -14,18 +14,18 @@ func _init(_name: String) -> void:
 func bind_args(_args) -> OpCall:
 	if _args is Array:
 		for item in _args:
-			if item is ModuleFragment:
+			if item is GSLFragment:
 				args.append(item)
 			else:
-				push_error("OpCall.bind_args: expected ModuleFragment")
+				push_error("OpCall.bind_args: expected GSLFragment")
 		return self
 	
-	if _args is ModuleFragment:
+	if _args is GSLFragment:
 		args = [_args]
 		return self
 	
 	push_error("OpCall.bind_args: bad arg type")
 	return self
 
-func get_children() -> Array[ModuleFragment]:
+func get_children() -> Array[GSLFragment]:
 	return args

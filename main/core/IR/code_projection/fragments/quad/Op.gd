@@ -1,12 +1,12 @@
 @tool 
 @abstract
 class_name GSLOperation
-extends ModuleFragment
+extends GSLFragment
 
 
 
 @abstract
-func get_children() -> Array[ModuleFragment]
+func get_children() -> Array[GSLFragment]
 
 
 func recurse(refunc: Callable) -> void:

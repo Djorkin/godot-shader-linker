@@ -18,7 +18,6 @@ func _init(
 	
 	type = _type
 	glsl_name = _glsl_name
-	stage = _stage 
 	stage_code = _stage_code
 	needs_ctx = _needs_ctx
 

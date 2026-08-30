@@ -2,13 +2,10 @@
 class_name GSLGraph
 extends GenericGraph
 
+var links: Array[SocketLink] = []
 
 var source_by_target: Dictionary[String, String] = {}  # 1:1 mapping !!!
 var targets_by_source: Dictionary[String, Array] = {}  # 1:N mapping
-
-
-func add_node(node_id: String, node: Vertex) -> void:
-	super.add_node(node_id, node)
 
 
 func get_node(node_id: String) -> GSLNode:
@@ -24,6 +21,7 @@ func add_link(link: SocketLink) -> void:
 	
 	if source_by_target.has(target_key):
 		logger.log_warning("GSLGraph: multiple sources for input: %s" % [target_key])
+		return
 	
 	source_by_target[target_key] = source_key
 	
@@ -32,7 +30,8 @@ func add_link(link: SocketLink) -> void:
 	
 	targets_by_source[source_key].append(target_key)
 	
-	super.add_edge(link.source_id, link.target_id, link)
+	links.append(link)
+	super.add_edge(link)
 
 
 func socket_key(node_id: String, socket_index: int) -> String:
@@ -40,6 +39,7 @@ func socket_key(node_id: String, socket_index: int) -> String:
 
 
 func set_links(new_links: Array[SocketLink]) -> void:
+	links.clear()
 	source_by_target.clear()
 	targets_by_source.clear()
 	super.clear_edges()
@@ -130,11 +130,11 @@ func make_subgraph(keep_ids: Array[String]) -> GSLGraph:
 		var node_id := node.get_id()
 		
 		if keep.has(node_id):
-			result.add_node(node_id, node)
+			result.add_node(node)
 	
 	var filtered_links: Array[SocketLink] = []
 	
-	for link: SocketLink in edges:
+	for link: SocketLink in links:
 		if link == null:
 			continue
 		

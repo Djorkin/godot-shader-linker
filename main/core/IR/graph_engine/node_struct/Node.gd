@@ -47,8 +47,30 @@ func get_node_name() -> String:
 func create_socket(socket: Socket) -> void:
 	if socket is InputSocket:
 		input_sockets.append(socket)
-	elif socket is OutputSocket:
+	if socket is OutputSocket:
 		output_sockets.append(socket)
+
+
+func create_in_socket(
+	socket_name: StringName, 
+	type: Socket.Type, 
+	default: Variant = null,
+	socket_semantic: Socket.Semantic = Socket.Semantic.NONE
+	) -> void:
+	
+	var socket := InputSocket.new(socket_name, type, default, socket_semantic)
+	input_sockets.append(socket)
+
+
+func create_out_socket(
+	socket_name: StringName, 
+	type: Socket.Type, 
+	socket_semantic: Socket.Semantic = Socket.Semantic.NONE
+	) -> void:
+	
+	var socket := OutputSocket.new(socket_name, type, socket_semantic)
+	output_sockets.append(socket)
+
 
 # На текущий момент заглушка
 func create_param(param_name: String = "") -> void: 

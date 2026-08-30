@@ -19,3 +19,5 @@ func collect_fragments(graph: GSLGraph) -> void:
 	var collector := Collector.new()
 	collector.setup(graph)
 	collector.collect()
+	var assembler := ProgramAssembler.new()
+	assembler.assemble(collector.sub.fragments_pool)

@@ -1,20 +1,20 @@
 @tool
 @abstract
-class_name ModuleFragment
+class_name GSLFragment
 extends RefCounted
 
 
 
 var mark := NodeMark.new()
-var bind: SocketBind
-var stage: int = -1
+var bind: SocketBind 
+
 
 func bind_to_socket(
 		input_socket_index: int = SocketBind.ANY_SOCKET,
 		is_input_active: bool = true,
 		output_socket_index: int = SocketBind.ANY_SOCKET,
 		is_output_active: bool = true
-		) -> ModuleFragment:
+		) -> GSLFragment:
 	
 	bind = SocketBind.new()
 	
@@ -27,5 +27,6 @@ func bind_to_socket(
 	return self
 
 
+## Hook called during recursive traversal of fragment trees. (e.g., GSLOperation)
 func recurse(refunc: Callable) -> void:
 	refunc.call(self)

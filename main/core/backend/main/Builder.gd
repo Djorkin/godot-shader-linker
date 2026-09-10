@@ -68,10 +68,10 @@ func add_shared_varyings(_vars: Array[GLSLSharedVar]) -> void:
 		global_blocks.append("varying %s %s;" % [type, name])
 
 
-func add_instance_uniforms(_uniforms: Array[GLSLInstanceUniform]) -> void:
-	for uniform in _uniforms:
-		var type: String = SocketCompatibility.TYPE_TO_GLSL.get(uniform.type, "")
-		global_blocks.append("instance uniform %s %s : instance_index(%d);" % [type, uniform.name, uniform.index])
+#func add_instance_uniforms(_uniforms: Array[GLSLInstanceUniform]) -> void:
+	#for uniform in _uniforms:
+		#var type: String = SocketCompatibility.TYPE_TO_GLSL.get(uniform.type, "")
+		#global_blocks.append("instance uniform %s %s : instance_index(%d);" % [type, uniform.name, uniform.index])
 
 
 #func add_code(block: GLSLCodeTemplate) -> void:

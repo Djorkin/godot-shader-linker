@@ -12,23 +12,22 @@ var _is_setup_done := false # Страховка от накопительног
 
 var input_sockets: Array[InputSocket] = []
 var output_sockets: Array[OutputSocket] = []
-var params: Array = [] # Заготовка под UI
+
+var input_definitions: Dictionary[StringName, GSLDefinition] = {}
+var output_definitions: Dictionary[StringName, GSLDefinition] = {}
 
 @abstract
-func graph_interface()
+func node_interface()
 
 @abstract
-func build()
-
-
-func _init() -> void:
-	id = generate_uuid()
+func eval_graph_declaration()
 
 
 func ensure_setup() -> void:
 	if not _is_setup_done:
-		graph_interface()
-		build()
+		set_node_name()
+		node_interface()
+		eval_graph_declaration()
 		_is_setup_done = true
 
 
@@ -36,12 +35,11 @@ func set_registry(_registry: LibraryRegistry) -> void:
 	registry = _registry
 
 
-func set_node_name(name: String) -> void: 
-	node_name = name
-
-
-func get_node_name() -> String:
-	return node_name
+func set_node_name(name: String = "") -> void:
+	if name == "": 
+		node_name = self.get_script().get_global_name()
+	else:
+		node_name = name
 
 
 func create_socket(socket: Socket) -> void:
@@ -60,6 +58,7 @@ func create_in_socket(
 	
 	var socket := InputSocket.new(socket_name, type, default, socket_semantic)
 	input_sockets.append(socket)
+	input_definitions[socket.name] = socket
 
 
 func create_out_socket(
@@ -70,11 +69,12 @@ func create_out_socket(
 	
 	var socket := OutputSocket.new(socket_name, type, socket_semantic)
 	output_sockets.append(socket)
+	output_definitions[socket.name] = socket
 
 
-# На текущий момент заглушка
-func create_param(param_name: String = "") -> void: 
-	params.append(param_name)
+
+func get_node_name() -> String:
+	return node_name
 
 
 func get_input_sockets() -> Array[InputSocket]:
@@ -83,13 +83,6 @@ func get_input_sockets() -> Array[InputSocket]:
 
 func get_output_sockets() -> Array[OutputSocket]:
 	return output_sockets
-
-# С очень маленькой вероятностью может создать коллизию
-# TODO: Перейти на более детерминированный подход
-func generate_uuid() -> String:
-	var rng = RandomNumberGenerator.new()
-	rng.randomize()
-	return "%08x" % rng.randi()
 
 
 func is_root_node() -> bool:

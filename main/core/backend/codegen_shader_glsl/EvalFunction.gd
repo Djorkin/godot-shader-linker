@@ -6,7 +6,7 @@ var logger: GslLogger = GslLogger.get_logger()
 
 
 
-func emit_all(builder: ShaderBuilder, graph: GSLGraph) -> void:
+func emit_all(builder: ShaderBuilder, graph: GSLSocketDAGGraph) -> void:
 	var nodes: Array[GLSLModule] = []
 	
 	for node in graph.nodes: 
@@ -51,7 +51,7 @@ func collect_requests(nodes: Array[GLSLModule]) -> Array[Dictionary]:
 	return out
 
 
-func emit_one(builder: ShaderBuilder, graph: GSLGraph, request: Dictionary) -> void:
+func emit_one(builder: ShaderBuilder, graph: GSLSocketDAGGraph, request: Dictionary) -> void:
 	var node: GLSLModule = request.get("node", null)
 	
 	var idx := int(request.get("input_socket_index", -1))
@@ -81,7 +81,7 @@ func apply_eval_meta(node: GLSLModule, srcs: Dictionary) -> void:
 		node.set_meta("eval_src_screen_uv", srcs["screen_uv"])
 
 
-func build_eval_function_code(graph: GSLGraph, target_module: GLSLModule, input_idx: int, fn_name: String, srcs: Dictionary) -> String:
+func build_eval_function_code(graph: GSLSocketDAGGraph, target_module: GLSLModule, input_idx: int, fn_name: String, srcs: Dictionary) -> String:
 	# Collect upstream modules subgraph from input source
 	var src_socket = target_module.get_input_sockets()[input_idx].source
 	if src_socket == null:

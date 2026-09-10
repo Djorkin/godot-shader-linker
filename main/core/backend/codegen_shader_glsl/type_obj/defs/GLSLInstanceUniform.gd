@@ -9,6 +9,7 @@ var index: int
 
 
 func _init(_type: Socket.Type, _name: String, _index: int) -> void:
+	super()
 	type = _type
 	name = _name
 	index = _index

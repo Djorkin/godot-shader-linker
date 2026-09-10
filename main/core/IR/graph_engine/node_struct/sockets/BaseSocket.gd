@@ -1,10 +1,9 @@
 @tool 
 @abstract
 class_name Socket
-extends RefCounted
+extends GSLDefinition
 
 
-var socket_name: String
 var type: Socket.Type
 var socket_semantic: Socket.Semantic
 

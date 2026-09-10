@@ -1,5 +1,5 @@
 @tool
-class_name GSLGraph
+class_name GSLSocketDAGGraph
 extends GenericGraph
 
 var links: Array[SocketLink] = []
@@ -9,8 +9,11 @@ var targets_by_source: Dictionary[String, Array] = {}  # 1:N mapping
 
 
 func get_node(node_id: String) -> GSLNode:
-	return nodes.get(node_id, null)
+	return vertex_set.get(node_id, null)
 
+
+func add_node(vertex: Vertex) -> void:
+	super.add_vertex(vertex)
 
 func add_link(link: SocketLink) -> void:
 	if link == null:
@@ -20,7 +23,7 @@ func add_link(link: SocketLink) -> void:
 	var target_key := socket_key(link.target_id, link.target_socket)
 	
 	if source_by_target.has(target_key):
-		logger.log_warning("GSLGraph: multiple sources for input: %s" % [target_key])
+		logger.log_warning("GSLSocketDAGGraph: multiple sources for input: %s" % [target_key])
 		return
 	
 	source_by_target[target_key] = source_key
@@ -116,14 +119,14 @@ func dependencies_of(root: GSLNode) -> Array[GSLNode]:
 	return result
 
 
-func make_subgraph(keep_ids: Array[String]) -> GSLGraph:
-	var result := GSLGraph.new()
+func make_subgraph(keep_ids: Array[String]) -> GSLSocketDAGGraph:
+	var result := GSLSocketDAGGraph.new()
 	var keep := {}
 	
 	for id in keep_ids:
 		keep[id] = true
 	
-	for node: GSLNode in nodes.values():
+	for node: GSLNode in vertex_set.values():
 		if node == null:
 			continue
 		
@@ -160,7 +163,6 @@ func has_connection(node: GSLNode, socket_index: int, is_input: bool) -> bool:
 	return targets_by_source.has(key)
 
 
-
 func parse_socket_key(socket_key: String) -> Dictionary:
 	var parts := socket_key.rsplit(":", false, 1)
 	
@@ -176,7 +178,7 @@ func parse_socket_key(socket_key: String) -> Dictionary:
 func get_root_nodes() -> Array[GSLNode]:
 	var roots: Array[GSLNode] = []
 	
-	for node in nodes.values():
+	for node in vertex_set.values():
 		if node != null and node.is_root_node():
 			roots.append(node)
 	
@@ -247,9 +249,9 @@ func select_active_root(root_node_id: String = "") -> GSLNode:
 	return null
 
 
-func upstream_subgraph(root: GSLNode) -> GSLGraph:
+func upstream_subgraph(root: GSLNode) -> GSLSocketDAGGraph:
 	if root == null:
-		return GSLGraph.new()
+		return GSLSocketDAGGraph.new()
 	
 	var ids: Array[String] = []
 	

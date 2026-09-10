@@ -7,4 +7,5 @@ var value: String
 
 
 func _init(_value) -> void:
+	super()
 	value = str(_value)

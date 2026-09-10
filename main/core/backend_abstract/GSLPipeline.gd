@@ -22,9 +22,17 @@ func data_transfer(data: Dictionary) -> void:
 func build_from_data(data: Dictionary) -> GSLBuilder
 
 
-func create_graph_from_data(data: Dictionary) -> GSLGraph:
-	var assembler := GraphAssembler.new()
-	var graph: GSLGraph = assembler.assemble(data, lib)
-	var active_subgraph: GSLGraph = graph.upstream_subgraph(graph.select_active_root())
+func create_gir_from_data(data: Dictionary) -> GSLSocketDAGGraph:
+	var assembler_gir := GraphAssembler.new()
+	var graph: GSLSocketDAGGraph = assembler_gir.assemble(data, lib)
 	
-	return active_subgraph
+	#var active_subgraph: GSLSocketDAGGraph = graph.upstream_subgraph(graph.select_active_root())
+	
+	return graph
+
+
+func create_pir_from_gir(_graph: GSLSocketDAGGraph) -> GSLVertexDAGGraph:
+	var assembler_pir := ProgramAssembler.new()
+	var graph: GSLVertexDAGGraph = assembler_pir.assemble(_graph)
+	
+	return graph

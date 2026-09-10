@@ -10,12 +10,17 @@ var pending_rebuild_nodes: Array[GSLNode] = []
 var node_id_transport := {}
 
 
-func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLGraph:
-	var graph := GSLGraph.new()
+func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLSocketDAGGraph:
+	var graph := GSLSocketDAGGraph.new()
 	
 	create_nodes(graph, data["nodes"], registry)
 	
-	logger.log_debug(str(data["nodes"]))
+	logger.log_debug("--------------------------------------------------------")
+	logger.log_debug("Nodes:" + GslLogger.pretty_debug(data["nodes"]) + "\n")
+	logger.log_debug("--------------------------------------------------------")
+	logger.log_debug("--------------------------------------------------------")
+	logger.log_debug("Links:\n" + GslLogger.pretty_debug(data["links"]) + "\n")
+	logger.log_debug("--------------------------------------------------------")
 	
 	apply_all_params(graph, data["nodes"])
 	connect_links(graph, data["links"])
@@ -26,7 +31,7 @@ func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLGraph:
 	return graph
 
 
-func regenerate_graph(graph: GSLGraph) -> void: 
+func regenerate_graph(graph: GSLSocketDAGGraph) -> void: 
 	if pending_rebuild_nodes == []:
 		return
 	
@@ -62,7 +67,7 @@ func regenerate_graph(graph: GSLGraph) -> void:
 	pending_rebuild_nodes.clear()
 
 
-func create_nodes(graph: GSLGraph, data_nodes: Array, registry: LibraryRegistry) -> void:
+func create_nodes(graph: GSLSocketDAGGraph, data_nodes: Array, registry: LibraryRegistry) -> void:
 	for node_dict in data_nodes:
 		if typeof(node_dict) != TYPE_DICTIONARY:
 			continue
@@ -110,7 +115,7 @@ func add_pending_rebuild_nodes(node: GSLNode) -> void:
 	pending_rebuild_nodes.append(node)
 
 
-func apply_all_params(graph: GSLGraph, nodes: Array) -> void:
+func apply_all_params(graph: GSLSocketDAGGraph, nodes: Array) -> void:
 	for node_dict in nodes:
 		if typeof(node_dict) != TYPE_DICTIONARY:
 			continue
@@ -146,7 +151,7 @@ func apply_params(node: GSLNode, params: Dictionary) -> void:
 
 
 
-#region wait to delete 
+#region pending deletion
 
 func remap_param_name(node: GSLNode, key: String) -> String:
 	if key == "emission_color":
@@ -190,7 +195,7 @@ func apply_param(node: GSLNode, key: String, value) -> void:
 	pass
 
 
-func connect_links(graph: GSLGraph, links) -> void:
+func connect_links(graph: GSLSocketDAGGraph, links) -> void:
 	for item in links:
 		if typeof(item) == TYPE_STRING:
 			# TEMP MAPPING: Blender link CSV uses from/to naming. Internally we use source/target

@@ -4,7 +4,7 @@ class_name Linker
 
 var logger := GslLogger.get_logger()
 
-var refs: Array[RefSource] = []
+var refs: Array[GSLRef] = []
 var defs: Array[GSLDefinition] = []
 
 
@@ -19,7 +19,7 @@ func link(desc: ProgramDescription) -> ProgramDescription:
 
 
 func get_refs_list(entity: GSLFragment) -> void:
-	if entity is RefSource:
+	if entity is GSLRef:
 		logger.log_("%s -> %s: %s" % [entity.get_script().get_global_name(), entity.mark.key, entity.mark.node_id])
 		refs.append(entity)
 	

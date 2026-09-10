@@ -7,6 +7,5 @@ var value: String
 
 
 func _init(_path: String) -> void:
+	super()
 	value = ProjectSettings.globalize_path(_path).to_lower()
-
-

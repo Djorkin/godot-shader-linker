@@ -8,6 +8,7 @@ var args: Array[GSLFragment] = []
 
 
 func _init(_name: String) -> void:
+	super()
 	function_name = _name
 
 
@@ -27,5 +28,11 @@ func bind_args(_args) -> OpCall:
 	push_error("OpCall.bind_args: bad arg type")
 	return self
 
+
 func get_children() -> Array[GSLFragment]:
 	return args
+
+
+func build_edges(graph: GenericGraph) -> void:
+	for arg in args:
+		graph.add_edge(Edge.new(arg.get_id(), get_id()))

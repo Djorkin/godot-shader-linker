@@ -14,9 +14,9 @@ func sanitize_data(data: Dictionary) -> Dictionary:
 		return {}
 	if not data.has("links") or typeof(data["links"]) != TYPE_ARRAY:
 		return {}
-
+	
 	var out := data.duplicate(true)
-
+	
 	# Sanitize node params values
 	for i in range(out["nodes"].size()):
 		var node_dict = out["nodes"][i]
@@ -29,7 +29,7 @@ func sanitize_data(data: Dictionary) -> Dictionary:
 			params[k] = sanitize_param_value(params[k])
 		node_dict["params"] = params
 		out["nodes"][i] = node_dict
-
+	
 	return out
 
 func sanitize_param_value(val):
@@ -90,7 +90,7 @@ func save_json(data: Dictionary, dir_path: String) -> void:
 	# Sanitize file name
 	var file_name := material_name.to_lower().replace(" ", "_") + ".json"
 	var full_path := dir_path + "/" + file_name
-
+	
 	# Ensure directory exists (create if needed)
 	var abs_dir := ProjectSettings.globalize_path(dir_path)
 	if not DirAccess.dir_exists_absolute(abs_dir):
@@ -98,12 +98,12 @@ func save_json(data: Dictionary, dir_path: String) -> void:
 		if err != OK:
 			logger.log_error("Failed to create json_exp folder (code %d)" % err)
 			return
-
+	
 	if FileAccess.file_exists(full_path):
 		var rem_err := DirAccess.remove_absolute(full_path)
 		if rem_err != OK:
 			logger.log_warning("Failed to remove old JSON: %s" % full_path)
-
+	
 	var json_text: String
 	if data.has("material") and data.has("nodes") and data.has("links"):
 		var nodes_str := JSON.stringify(data["nodes"], "\t")
@@ -111,7 +111,7 @@ func save_json(data: Dictionary, dir_path: String) -> void:
 		json_text = "{\n\t\"material\": \"%s\",\n\t\"nodes\": %s,\n\t\"links\": %s\n}" % [data["material"], nodes_str, links_str]
 	else:
 		json_text = JSON.stringify(data, "\t")
-
+	
 	var file := FileAccess.open(full_path, FileAccess.WRITE)
 	if file:
 		file.store_string(json_text)

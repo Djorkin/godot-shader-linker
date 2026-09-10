@@ -15,7 +15,7 @@ func _init(
 	_socket_semantic: Socket.Semantic = Socket.Semantic.NONE
 	) -> void:
 	
-	socket_name = _socket_name
+	name = _socket_name
 	type = _type
 	socket_semantic = _socket_semantic
 	default = _default

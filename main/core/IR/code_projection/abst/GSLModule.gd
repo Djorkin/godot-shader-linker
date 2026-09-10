@@ -4,7 +4,13 @@ class_name GSLModule
 extends GSLNode
 
 
-var fragments: Array[GSLFragment] = []
+var registered_definitions: Dictionary[StringName, GSLDefinition] = {}
+
+var eval_graph := GSLVertexDAGGraph.new()
+
+
+func get_eval_graph() -> GSLVertexDAGGraph:
+	return eval_graph
 
 
 func assign_(a: GSLFragment, b: GSLFragment) -> OpAssign:
@@ -17,20 +23,23 @@ func call_(name: StringName) -> OpCall:
 	return call_op
 
 
-func in_socket_(name: StringName) -> RefSource: 
-	var ref := RefSource.new(name, RefSource.Direction.INPUT)
-	return ref
+func in_socket_(name: StringName) -> GSLRef:
+	return GSLRef.new(input_definitions.get(name))
 
 
-func out_socket_(name: StringName) -> RefSource: 
-	var ref := RefSource.new(name, RefSource.Direction.OUTPUT)
-	return ref
+func out_socket_(name: StringName) -> GSLRef:
+	return GSLRef.new(output_definitions.get(name))
 
 
 func register_fragment_(frag: GSLFragment) -> void:
-	fragments.append(frag)
+	registered_definitions[frag.name] = frag
+	if frag is GSLOperation: 
+		frag.recurse(add_vertex)
 
 
-func param_(name: String) -> RefSource: 
-	var ref := RefSource.new(name)
-	return ref
+func param_(name: StringName) -> GSLRef:
+	return GSLRef.new(registered_definitions.get(name))
+
+
+func add_vertex(frag: GSLFragment) -> void:
+	eval_graph.add_vertex(frag)

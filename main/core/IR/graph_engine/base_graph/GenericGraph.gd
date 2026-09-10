@@ -5,35 +5,39 @@ extends RefCounted
 
 var logger: GslLogger = GslLogger.get_logger()
 
-var nodes: Dictionary[String, Vertex] = {}
+var vertex_set: Dictionary[String, Vertex] = {}
 var edges: Array[Edge] = []
 
 var outgoing := {} # forward edges
 var incoming := {} # reverse edges
 
 
-func add_node(node: Vertex) -> void:
-	if node == null:
+func add_vertex(vertex: Vertex) -> void:
+	if vertex == null:
+		logger.log_error("GenericGraph -> add_vertex: vertex is null")
 		return
 	
-	var id := node.get_id()
+	var id := vertex.get_id()
 	
-	if id == "" or nodes.has(id):
+	if id == "" or vertex_set.has(id):
+		logger.log_error("GenericGraph -> add_vertex: vertex(%s) id is empty or already exists" % [vertex.get_script().get_global_name()])
 		return
 	
-	nodes[id] = node
+	vertex_set[id] = vertex
 	outgoing[id] = []
 	incoming[id] = []
 
 
 func add_edge(edge: Edge) -> void:
 	if edge == null:
+		logger.log_error("GenericGraph -> add_edge: edge is null")
 		return
 	
 	var from_id := edge.source_id
 	var to_id := edge.target_id
 	
-	if not nodes.has(from_id) or not nodes.has(to_id):
+	if not vertex_set.has(from_id) or not vertex_set.has(to_id):
+		logger.log_error("GenericGraph -> add_edge: source or target vertex not found")
 		return
 	
 	if to_id in outgoing[from_id]:
@@ -69,7 +73,7 @@ func topo_sort_subset(keep_ids: Dictionary) -> Array[String]:
 	var indeg: Dictionary = {}
 	var queue: Array[String] = []
 	
-	var sorted_ids := nodes.keys().duplicate()
+	var sorted_ids := vertex_set.keys().duplicate()
 	sorted_ids.sort()
 	
 	for id in sorted_ids:
@@ -112,7 +116,7 @@ func topo_sort_subset(keep_ids: Dictionary) -> Array[String]:
 func topo_sort() -> Array[String]:
 	var keep: Dictionary = {}
 	
-	for id in nodes.keys():
+	for id in vertex_set.keys():
 		keep[id] = true
 	
 	return topo_sort_subset(keep)
@@ -120,6 +124,6 @@ func topo_sort() -> Array[String]:
 
 func clear_edges() -> void:
 	edges.clear()
-	for id in nodes.keys():
+	for id in vertex_set.keys():
 		outgoing[id] = []
 		incoming[id] = []

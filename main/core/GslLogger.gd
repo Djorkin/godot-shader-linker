@@ -57,3 +57,40 @@ func log_debug(message: String) -> void:
 
 func log_success(message: String) -> void:
 	log_(message, LogLevel.SUCCESS)
+
+
+static func pretty_debug(value, indent: int = 0) -> String:
+	var prefix := "\t".repeat(indent)
+	
+	match typeof(value):
+		
+		TYPE_DICTIONARY:
+			if value.is_empty():
+				return "{}"
+			
+			var lines: Array[String] = [""]
+			var keys: Array = value.keys()
+			keys.sort()
+			
+			for key in keys:
+				var formatted_key = str(key)
+				var formatted_value = pretty_debug(value[key], indent + 1)
+				lines.append(prefix + "\t%s: %s" % [formatted_key, formatted_value])
+			
+			#lines.append(prefix + "}")
+			return "\n".join(lines)
+		
+		TYPE_ARRAY:
+			if value.is_empty():
+				return "[]"
+			
+			var lines: Array[String] = [""]
+			
+			for item in value:
+				lines.append(prefix + "\t" + pretty_debug(item, indent + 1))
+			
+			#lines.append(prefix + "]")
+			return "\n".join(lines)
+		
+		_:
+			return str(value)

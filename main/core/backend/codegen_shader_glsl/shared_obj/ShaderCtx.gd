@@ -2,11 +2,11 @@
 extends RefCounted
 class_name ShaderContext 
 
-var graph: GSLGraph = null 
+var graph: GSLSocketDAGGraph = null 
 
 
 # инъекция из Collector 
-func set_graph(_graph: GSLGraph):
+func set_graph(_graph: GSLSocketDAGGraph):
 	graph = _graph
 
 

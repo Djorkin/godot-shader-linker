@@ -61,13 +61,13 @@ const HINT_COMPATIBILITY := {
 
 var qualifier := GLSLTypeTable.QUALIFIER.UNIFORM
 var type: Socket.Type
-var name: String
 var default_value
 var hint: Hint
 var hint_params
 
 
-func _init(_type: Socket.Type, _name: String, _default_value = null) -> void:
+func _init(_type: Socket.Type, _name: StringName, _default_value = null) -> void:
+	super()
 	type = _type
 	name = _name
 	default_value = _default_value

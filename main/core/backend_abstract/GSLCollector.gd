@@ -15,7 +15,7 @@ func get_sub_collectors() -> Array[GSLSubCollector]:
 	return sub_collectors
 
 @abstract
-func setup(graph: GSLGraph) -> void
+func setup(graph: GSLSocketDAGGraph) -> void
 
 @abstract
 func collect() -> void

@@ -25,48 +25,46 @@ enum Hint {
 
 
 const HINT_COMPATIBILITY := {
-	Hint.SOURCE_COLOR: [Socket.Type.VEC3, Socket.Type.VEC4, Socket.Type.SAMPLER_2D],
-	Hint.ENUM: [Socket.Type.INT],
-	Hint.RANGE: [Socket.Type.INT, Socket.Type.FLOAT],
-	Hint.NORMAL: [Socket.Type.SAMPLER_2D, Socket.Type.SAMPLER_2D_ARRAY],
+	Hint.SOURCE_COLOR: [Type.VEC3, Type.VEC4, Type.SAMPLER_2D],
+	Hint.ENUM: [Type.INT],
+	Hint.RANGE: [Type.INT, Type.FLOAT],
+	Hint.NORMAL: [Type.SAMPLER_2D, Type.SAMPLER_2D_ARRAY],
 	Hint.DEFAULT_WHITE: [
-		Socket.Type.SAMPLER_2D,
-		Socket.Type.SAMPLER_2D_ARRAY,
-		Socket.Type.SAMPLER_3D,
-		Socket.Type.SAMPLER_CUBE,
-		Socket.Type.SAMPLER_CUBE_ARRAY
+		Type.SAMPLER_2D,
+		Type.SAMPLER_2D_ARRAY,
+		Type.SAMPLER_3D,
+		Type.SAMPLER_CUBE,
+		Type.SAMPLER_CUBE_ARRAY
 	],
 	Hint.DEFAULT_BLACK: [
-		Socket.Type.SAMPLER_2D,
-		Socket.Type.SAMPLER_2D_ARRAY,
-		Socket.Type.SAMPLER_3D,
-		Socket.Type.SAMPLER_CUBE,
-		Socket.Type.SAMPLER_CUBE_ARRAY
+		Type.SAMPLER_2D,
+		Type.SAMPLER_2D_ARRAY,
+		Type.SAMPLER_3D,
+		Type.SAMPLER_CUBE,
+		Type.SAMPLER_CUBE_ARRAY
 	],
 	Hint.DEFAULT_TRANSPARENT: [
-		Socket.Type.SAMPLER_2D,
-		Socket.Type.SAMPLER_2D_ARRAY,
-		Socket.Type.SAMPLER_3D,
-		Socket.Type.SAMPLER_CUBE,
-		Socket.Type.SAMPLER_CUBE_ARRAY
+		Type.SAMPLER_2D,
+		Type.SAMPLER_2D_ARRAY,
+		Type.SAMPLER_3D,
+		Type.SAMPLER_CUBE,
+		Type.SAMPLER_CUBE_ARRAY
 	],
-	Hint.ANISOTROPY: [Socket.Type.SAMPLER_2D, Socket.Type.SAMPLER_2D_ARRAY],
-	Hint.ROUGHNESS: [Socket.Type.SAMPLER_2D],
-	Hint.FILTER: [Socket.Type.SAMPLER_2D],
-	Hint.REPEAT: [Socket.Type.SAMPLER_2D],
-	Hint.SCREEN_TEXTURE: [Socket.Type.SAMPLER_2D],
-	Hint.DEPTH_TEXTURE: [Socket.Type.SAMPLER_2D],
-	Hint.NORMAL_ROUGHNESS_TEXTURE: [Socket.Type.SAMPLER_2D]
+	Hint.ANISOTROPY: [Type.SAMPLER_2D, Type.SAMPLER_2D_ARRAY],
+	Hint.ROUGHNESS: [Type.SAMPLER_2D],
+	Hint.FILTER: [Type.SAMPLER_2D],
+	Hint.REPEAT: [Type.SAMPLER_2D],
+	Hint.SCREEN_TEXTURE: [Type.SAMPLER_2D],
+	Hint.DEPTH_TEXTURE: [Type.SAMPLER_2D],
+	Hint.NORMAL_ROUGHNESS_TEXTURE: [Type.SAMPLER_2D]
 }
 
-var qualifier := GLSLTypeTable.QUALIFIER.UNIFORM
-var type: Socket.Type
 var default_value
 var hint: Hint
 var hint_params
 
 
-func _init(_type: Socket.Type, _name: StringName, _default_value = null) -> void:
+func _init(_type: Type, _name: StringName, _default_value = null) -> void:
 	super()
 	type = _type
 	name = _name
@@ -148,25 +146,25 @@ func get_default_value_string() -> String:
 		return ""
 	
 	match type:
-		Socket.Type.BOOL:
+		Type.BOOL:
 			return "true" if bool(default_value) else "false"
 		
-		Socket.Type.INT:
+		Type.INT:
 			return str(int(default_value))
 		
-		Socket.Type.FLOAT:
+		Type.FLOAT:
 			var f := float(default_value)
 			return "%s" % f
 		
-		Socket.Type.VEC2:
+		Type.VEC2:
 			var v: Vector2 = default_value
 			return "vec2(%s, %s)" % [v.x, v.y]
 		
-		Socket.Type.VEC3:
+		Type.VEC3:
 			var v: Vector3 = default_value
 			return "vec3(%s, %s, %s)" % [v.x, v.y, v.z]
 		
-		Socket.Type.VEC4:
+		Type.VEC4:
 			if default_value is Vector4:
 				var v: Vector4 = default_value
 				return "vec4(%s, %s, %s, %s)" % [v.x, v.y, v.z, v.w]
@@ -223,3 +221,24 @@ func format_hint_suffix(params) -> String:
 		return "_".join(parts)
 	
 	return str(params).strip_edges()
+
+
+func convert_into_declaration() -> String:
+	var code := "%s %s %s_%s" % ["uniform", get_type_name(), name, owner_node_id]
+	
+	var hint_str := get_hint_string()
+	if hint_str != "":
+		code += " : %s" % hint_str
+	
+	var default_value_str := get_default_value_string()
+	if default_value_str != "":
+		code += " = %s" % default_value_str
+	
+	code += ";"
+	return code
+
+
+func convert_into_evaluation() -> String:
+	var code := "%s_%s" % [name, owner_node_id]
+	
+	return code

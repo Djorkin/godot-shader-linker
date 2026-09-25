@@ -4,7 +4,58 @@ extends GSLFragment
 
 
 var name: StringName
+var type: Type
+var semantic: Semantic
 
 
 func get_name() -> StringName:
 	return name
+
+func get_type() -> int:
+	return type
+
+func get_semantic() -> int:
+	return semantic
+
+
+enum Type {
+	BOOL,
+	BVEC2,
+	BVEC3,
+	BVEC4,
+	INT,
+	IVEC2,
+	IVEC3,
+	IVEC4,
+	UINT,
+	UVEC2,
+	UVEC3,
+	UVEC4,
+	FLOAT,
+	VEC2,
+	VEC3,
+	VEC4,
+	MAT2,
+	MAT3,
+	MAT4,
+	SAMPLER_2D,
+	ISAMPLER_2D,
+	USAMPLER_2D,
+	SAMPLER_2D_ARRAY,
+	ISAMPLER_2D_ARRAY,
+	USAMPLER_2D_ARRAY,
+	SAMPLER_3D,
+	ISAMPLER_3D,
+	USAMPLER_3D,
+	SAMPLER_CUBE,
+	SAMPLER_CUBE_ARRAY,
+	SAMPLER_EXTERNAL_OES,
+	SHADER
+}
+
+
+enum Semantic {
+	NONE,
+	COLOR,
+	NORMAL,
+}

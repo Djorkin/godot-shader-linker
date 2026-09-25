@@ -28,3 +28,7 @@ func bind_to_socket(
 	bind.output_active = is_output_active
 	
 	return self
+
+
+func convert_into_evaluation() -> String:
+	return source.convert_into_evaluation()

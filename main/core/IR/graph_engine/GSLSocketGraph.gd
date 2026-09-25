@@ -1,5 +1,5 @@
 @tool
-class_name GSLSocketDAGGraph
+class_name GSLSocketGraph
 extends GenericGraph
 
 var links: Array[SocketLink] = []
@@ -23,7 +23,7 @@ func add_link(link: SocketLink) -> void:
 	var target_key := socket_key(link.target_id, link.target_socket)
 	
 	if source_by_target.has(target_key):
-		logger.log_warning("GSLSocketDAGGraph: multiple sources for input: %s" % [target_key])
+		logger.log_warning("GSLSocketGraph: multiple sources for input: %s" % [target_key])
 		return
 	
 	source_by_target[target_key] = source_key
@@ -119,8 +119,8 @@ func dependencies_of(root: GSLNode) -> Array[GSLNode]:
 	return result
 
 
-func make_subgraph(keep_ids: Array[String]) -> GSLSocketDAGGraph:
-	var result := GSLSocketDAGGraph.new()
+func make_subgraph(keep_ids: Array[String]) -> GSLSocketGraph:
+	var result := GSLSocketGraph.new()
 	var keep := {}
 	
 	for id in keep_ids:
@@ -249,9 +249,9 @@ func select_active_root(root_node_id: String = "") -> GSLNode:
 	return null
 
 
-func upstream_subgraph(root: GSLNode) -> GSLSocketDAGGraph:
+func upstream_subgraph(root: GSLNode) -> GSLSocketGraph:
 	if root == null:
-		return GSLSocketDAGGraph.new()
+		return GSLSocketGraph.new()
 	
 	var ids: Array[String] = []
 	

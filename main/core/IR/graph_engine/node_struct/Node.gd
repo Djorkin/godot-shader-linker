@@ -13,21 +13,21 @@ var _is_setup_done := false # Страховка от накопительног
 var input_sockets: Array[InputSocket] = []
 var output_sockets: Array[OutputSocket] = []
 
-var input_definitions: Dictionary[StringName, GSLDefinition] = {}
-var output_definitions: Dictionary[StringName, GSLDefinition] = {}
+var input_by_name: Dictionary[StringName, InputSocket] = {}
+var output_by_name: Dictionary[StringName, OutputSocket] = {}
 
 @abstract
 func node_interface()
 
 @abstract
-func eval_graph_declaration()
+func eval_graph()
 
 
 func ensure_setup() -> void:
 	if not _is_setup_done:
 		set_node_name()
 		node_interface()
-		eval_graph_declaration()
+		eval_graph()
 		_is_setup_done = true
 
 
@@ -45,36 +45,40 @@ func set_node_name(name: String = "") -> void:
 func create_socket(socket: Socket) -> void:
 	if socket is InputSocket:
 		input_sockets.append(socket)
+		input_by_name[socket.get_name()] = socket
 	if socket is OutputSocket:
 		output_sockets.append(socket)
+		output_by_name[socket.get_name()] = socket
 
 
-func create_in_socket(
-	socket_name: StringName, 
-	type: Socket.Type, 
-	default: Variant = null,
-	socket_semantic: Socket.Semantic = Socket.Semantic.NONE
-	) -> void:
-	
-	var socket := InputSocket.new(socket_name, type, default, socket_semantic)
-	input_sockets.append(socket)
-	input_definitions[socket.name] = socket
+func create_in_socket(source: GSLDefinition) -> void:
+	var socket := InputSocket.new(source)
+	create_socket(socket)
 
 
-func create_out_socket(
-	socket_name: StringName, 
-	type: Socket.Type, 
-	socket_semantic: Socket.Semantic = Socket.Semantic.NONE
-	) -> void:
-	
-	var socket := OutputSocket.new(socket_name, type, socket_semantic)
-	output_sockets.append(socket)
-	output_definitions[socket.name] = socket
-
+func create_out_socket(source: GSLDefinition) -> void:
+	var socket := OutputSocket.new(source)
+	create_socket(socket)
 
 
 func get_node_name() -> String:
 	return node_name
+
+
+func get_input_socket_by_name(name: StringName) -> InputSocket:
+	return input_by_name.get(name)
+
+
+func get_input_socket_by_index(index: int) -> InputSocket:
+	return input_sockets[index]
+
+
+func get_output_socket_by_name(name: StringName) -> OutputSocket:
+	return output_by_name.get(name)
+
+
+func get_output_socket_by_index(index: int) -> OutputSocket:
+	return output_sockets[index]
 
 
 func get_input_sockets() -> Array[InputSocket]:

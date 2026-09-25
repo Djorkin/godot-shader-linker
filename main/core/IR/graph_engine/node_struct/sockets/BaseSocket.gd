@@ -1,57 +1,26 @@
 @tool 
 @abstract
 class_name Socket
-extends GSLDefinition
+extends GSLFragment # Расширение от фрагмента ложно
+# Но это сознательное техническое решение, что бы GSLRef мог иметь типизированный интерфейс 
 
 
-var type: Socket.Type
-var socket_semantic: Socket.Semantic
+var source: GSLDefinition = null
+
+var display_name: String = ""
 
 
-enum Type {
-	BOOL,
-	BVEC2,
-	BVEC3,
-	BVEC4,
-	INT,
-	IVEC2,
-	IVEC3,
-	IVEC4,
-	UINT,
-	UVEC2,
-	UVEC3,
-	UVEC4,
-	FLOAT,
-	VEC2,
-	VEC3,
-	VEC4,
-	MAT2,
-	MAT3,
-	MAT4,
-	SAMPLER_2D,
-	ISAMPLER_2D,
-	USAMPLER_2D,
-	SAMPLER_2D_ARRAY,
-	ISAMPLER_2D_ARRAY,
-	USAMPLER_2D_ARRAY,
-	SAMPLER_3D,
-	ISAMPLER_3D,
-	USAMPLER_3D,
-	SAMPLER_CUBE,
-	SAMPLER_CUBE_ARRAY,
-	SAMPLER_EXTERNAL_OES,
-	SHADER
-}
-
-enum Semantic{
-	NONE,
-	COLOR, 
-	NORMAL
-}
+func _init(_source: GSLDefinition) -> void:
+	source = _source
 
 
-func get_type_name() -> String:
-	return SocketCompatibility.TYPE_TO_GLSL.get(type, "")
+func get_name() -> StringName:
+	return source.name
 
-func get_declaration(var_name: String) -> String:
-	return "%s %s" % [get_type_name(), var_name]
+
+func get_type() -> int:
+	return source.get_type() 
+
+
+func get_semantic() -> int:
+	return source.get_semantic()

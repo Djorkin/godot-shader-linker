@@ -12,22 +12,24 @@ func uniform_(type, name, default_value) -> GLSLUniform:
 
 func inc_(inc: String) -> void:
 	var inc_struct = GLSLInc.new(registry.get_include(inc))
-	eval_graph.add_vertex(inc_struct)
+	add_vertex(inc_struct)
 
 
 func func_(name: String, args: Array[GSLFragment] = [], body: Array[GSLFragment] = []) -> OpFunc:
-	var func_op := GLSLFunc.new(name, args, body)
+	var func_op := GLSLFunc.new("void", name, args, body)
 	return func_op
 
 
 func gen_(gen_func: GLSLFunc) -> void:
-	eval_graph.add_vertex(gen_func)
+	eval_roots.append(gen_func)
 	gen_func.recurse(add_vertex)
 
 
 func glsl_fragment_(op: GSLOperation) -> void:
+	eval_roots.append(op)
 	op.recurse(add_vertex)
 
 
 func glsl_vertex_(op: GSLOperation) -> void: 
+	eval_roots.append(op)
 	op.recurse(add_vertex)

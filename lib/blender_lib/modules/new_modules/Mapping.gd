@@ -15,28 +15,30 @@ const P_MAPPING_TYPE: StringName = &"MappingType"
 
 
 func node_interface():
-	create_in_socket(I_VECTOR, Socket.Type.VEC3, Vector3.ZERO)
-	create_in_socket(I_LOCATION, Socket.Type.VEC3, Vector3.ZERO)
-	create_in_socket(I_ROTATION, Socket.Type.VEC3, Vector3.ZERO)
-	create_in_socket(I_SCALE, Socket.Type.VEC3, Vector3.ONE)
-	create_out_socket(O_VECTOR, Socket.Type.VEC3)
+	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_VECTOR, Vector3.ZERO))
+	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_LOCATION, Vector3.ZERO))
+	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_ROTATION, Vector3.ZERO))
+	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_SCALE, Vector3.ONE))
+	create_out_socket(local_var_(GSLDefinition.Type.VEC3, O_VECTOR)) 
 	
-	register_fragment_(uniform_(Socket.Type.INT, P_MAPPING_TYPE, MappingType.POINT)
+	register_fragment_(uniform_(GSLDefinition.Type.INT, P_MAPPING_TYPE, MappingType.POINT)
 		.hint_(GLSLUniform.Hint.ENUM, ["Point","Texture","Vector","Normal"]))
 
 
-func eval_graph_declaration():
-	inc_("MAPPING")
+func eval_graph():
+	inc_("MAPPING") 
 	
 	glsl_fragment_(
-		assign_(out_socket_(O_VECTOR), call_("apply_mapping").bind_args(
-			[
-			param_(P_MAPPING_TYPE),
-			in_socket_(I_VECTOR),
-			in_socket_(I_LOCATION), 
-			#in_socket_(I_ROTATION).if_not_active(call_("radians").bind_args(in_socket_(I_ROTATION))),
-			in_socket_(I_ROTATION),
-			in_socket_(I_SCALE), 
-			])
+		assign_(out_socket_(O_VECTOR),
+			call_("apply_mapping").bind_args(
+				[
+				param_(P_MAPPING_TYPE),
+				in_socket_(I_VECTOR),
+				in_socket_(I_LOCATION), 
+				#in_socket_(I_ROTATION).if_not_active(call_("radians").bind_args(in_socket_(I_ROTATION))),
+				in_socket_(I_ROTATION),
+				in_socket_(I_SCALE), 
+				]
+			)
 		)
 	)

@@ -10,8 +10,8 @@ var pending_rebuild_nodes: Array[GSLNode] = []
 var node_id_transport := {}
 
 
-func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLSocketDAGGraph:
-	var graph := GSLSocketDAGGraph.new()
+func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLSocketGraph:
+	var graph := GSLSocketGraph.new()
 	
 	create_nodes(graph, data["nodes"], registry)
 	
@@ -31,7 +31,7 @@ func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLSocketDA
 	return graph
 
 
-func regenerate_graph(graph: GSLSocketDAGGraph) -> void: 
+func regenerate_graph(graph: GSLSocketGraph) -> void: 
 	if pending_rebuild_nodes == []:
 		return
 	
@@ -67,7 +67,7 @@ func regenerate_graph(graph: GSLSocketDAGGraph) -> void:
 	pending_rebuild_nodes.clear()
 
 
-func create_nodes(graph: GSLSocketDAGGraph, data_nodes: Array, registry: LibraryRegistry) -> void:
+func create_nodes(graph: GSLSocketGraph, data_nodes: Array, registry: LibraryRegistry) -> void:
 	for node_dict in data_nodes:
 		if typeof(node_dict) != TYPE_DICTIONARY:
 			continue
@@ -115,7 +115,7 @@ func add_pending_rebuild_nodes(node: GSLNode) -> void:
 	pending_rebuild_nodes.append(node)
 
 
-func apply_all_params(graph: GSLSocketDAGGraph, nodes: Array) -> void:
+func apply_all_params(graph: GSLSocketGraph, nodes: Array) -> void:
 	for node_dict in nodes:
 		if typeof(node_dict) != TYPE_DICTIONARY:
 			continue
@@ -195,7 +195,7 @@ func apply_param(node: GSLNode, key: String, value) -> void:
 	pass
 
 
-func connect_links(graph: GSLSocketDAGGraph, links) -> void:
+func connect_links(graph: GSLSocketGraph, links) -> void:
 	for item in links:
 		if typeof(item) == TYPE_STRING:
 			# TEMP MAPPING: Blender link CSV uses from/to naming. Internally we use source/target

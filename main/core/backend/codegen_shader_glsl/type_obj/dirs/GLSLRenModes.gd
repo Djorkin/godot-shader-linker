@@ -3,8 +3,12 @@ extends GSLDirective
 class_name GLSLRenderMode
 
 
-var name: String
+var modes: Array[String]
 
-func _init(_name: String) -> void:
+func _init(_mode: String) -> void:
 	super()
-	name = _name
+	modes = [_mode]
+
+
+func convert_into_declaration() -> String:
+	return "render_mode %s" % ", ".join(modes)

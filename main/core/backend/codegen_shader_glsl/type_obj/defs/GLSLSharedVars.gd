@@ -7,56 +7,56 @@ extends RefCounted
 #var VARS := {
 	#Var.WORLD_POS: GLSLSharedVar.new(
 		#"sv_world_pos",
-		#Socket.Type.VEC3,
+		#Type.VEC3,
 		#GLSLCodeTemplate.Stage.VERTEX,
 		#"sv_world_pos = obj_to_world_pos_ctx(VERTEX, svCtx);",
 		#true),
 #
 	#Var.WORLD_NORMAL: GLSLSharedVar.new(
 		#"sv_world_normal",
-		#Socket.Type.VEC3, 
+		#Type.VEC3, 
 		#GLSLCodeTemplate.Stage.VERTEX,
 		#"sv_world_normal = obj_to_world_normal_ctx(NORMAL, svCtx);", 
 		#true),
 #
 	#Var.VIEW_POS: GLSLSharedVar.new(
 		#"sv_view_pos", 
-		#Socket.Type.VEC3, 
+		#Type.VEC3, 
 		#GLSLCodeTemplate.Stage.VERTEX,
 		#"sv_view_pos = obj_to_view_pos_ctx(VERTEX, svCtx);", 
 		#true),
 #
 	#Var.VIEW_NORMAL: GLSLSharedVar.new(
 		#"sv_view_normal", 
-		#Socket.Type.VEC3, 
+		#Type.VEC3, 
 		#GLSLCodeTemplate.Stage.VERTEX,
 		#"sv_view_normal = obj_to_view_normal_ctx(NORMAL, svCtx);", 
 		#true),
 #
 	#Var.WORLD_UV: GLSLSharedVar.new(
 		#"sv_world_uv", 
-		#Socket.Type.VEC2, 
+		#Type.VEC2, 
 		#GLSLCodeTemplate.Stage.VERTEX,
 		#"sv_world_uv = UV;", 
 		#false),
 #
 	#Var.OBJECT_NORMAL: GLSLSharedVar.new(
 		#"sv_object_normal", 
-		#Socket.Type.VEC3, 
+		#Type.VEC3, 
 		#GLSLCodeTemplate.Stage.VERTEX,
 		#"sv_object_normal = NORMAL;", 
 		#false),
 #
 	#Var.GENERATED: GLSLSharedVar.new(
 		#"sv_generated",
-		#Socket.Type.VEC3,
+		#Type.VEC3,
 		#GLSLCodeTemplate.Stage.VERTEX,
 		#"sv_generated = get_generated(VERTEX * ROT_X(-90.0));",
 		#false),
 #
 	#Var.OBJECT: GLSLSharedVar.new(
 		#"sv_object",
-		#Socket.Type.VEC3,
+		#Type.VEC3,
 		#GLSLCodeTemplate.Stage.VERTEX,
 		#"sv_object = get_object(VERTEX * ROT_X(-90.0));",
 		#false),

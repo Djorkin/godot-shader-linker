@@ -28,6 +28,10 @@ func add_vertex(vertex: Vertex) -> void:
 	incoming[id] = []
 
 
+func get_vertex(vertex_id: String) -> Vertex:
+	return vertex_set.get(vertex_id, null)
+
+
 func add_edge(edge: Edge) -> void:
 	if edge == null:
 		logger.log_error("GenericGraph -> add_edge: edge is null")
@@ -37,7 +41,7 @@ func add_edge(edge: Edge) -> void:
 	var to_id := edge.target_id
 	
 	if not vertex_set.has(from_id) or not vertex_set.has(to_id):
-		logger.log_error("GenericGraph -> add_edge: source or target vertex not found")
+		logger.log_error("GenericGraph -> add_edge: source(%s) or target(%s) vertex not found" % [from_id, to_id])
 		return
 	
 	if to_id in outgoing[from_id]:
@@ -122,8 +126,50 @@ func topo_sort() -> Array[String]:
 	return topo_sort_subset(keep)
 
 
+func execution_order_vertex() -> Array[Vertex]:
+	var order_ids := topo_sort()
+	var out: Array[Vertex] = []
+	
+	for id in order_ids:
+		var vertex := get_vertex(id)
+		
+		if vertex != null and vertex is Vertex:
+			out.append(vertex)
+	
+	return out
+
+
 func clear_edges() -> void:
 	edges.clear()
 	for id in vertex_set.keys():
 		outgoing[id] = []
 		incoming[id] = []
+
+
+func debug_vertices(name: String = "") -> void:
+	logger.log_debug("\n debug_vertices: graph(%s) \n" % [name])
+	
+	for vertex in vertex_set.values():
+		logger.log_debug("owner_node_id(%s) vertex(%s (%s))" 
+			% [vertex.owner_node_id, vertex.get_script().get_global_name(), vertex.id])
+
+
+func debug_edges(name: String = "") -> void:
+	logger.log_debug("\n debug_edges: graph(%s) \n" % [name])
+	
+	if edges.size() == 0:
+		logger.log_debug("No edges in graph")
+		return
+	
+	for edge in edges:
+		logger.log_debug("owner_node_id(%s) edge(%s (%s) -> %s (%s))" 
+			% [
+				vertex_set[edge.source_id].owner_node_id, 
+				vertex_set[edge.source_id].get_script().get_global_name(), 
+				edge.source_id,
+				vertex_set[edge.target_id].get_script().get_global_name(),
+				edge.target_id,
+			]
+			)
+
+

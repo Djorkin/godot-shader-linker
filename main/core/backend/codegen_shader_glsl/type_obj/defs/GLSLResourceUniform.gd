@@ -7,7 +7,7 @@ var source_object: Resource
 var wait_for_import: bool 
 
 #func _init(
-	#_type: Socket.Type,
+	#_type: Type,
 	#_name: String,
 	#_source_path: String = "",
 	#_source_object: Resource = null,

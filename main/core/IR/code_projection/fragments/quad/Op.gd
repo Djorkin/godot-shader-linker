@@ -14,3 +14,7 @@ func recurse(refunc: Callable) -> void:
 	
 	for child in get_children():
 		child.recurse(refunc)
+
+
+func set_child(index: int, child: GSLFragment) -> void:
+	get_children()[index] = child

@@ -94,42 +94,48 @@ func add_fragment_code(code: String) -> void:
 	fragment_blocks.append(code)
 
 
-func build_shader() -> String:
-	var parts := []
-	
-	parts.append("shader_type %s;" % _shader_type)
-	
-	if render_modes:
-		parts.append("render_mode %s;" % ", ".join(render_modes) + "\n")
-	
-	if defines:
-		parts.append("// DEFINES")
-		parts.append("\n".join(defines))
-	
-	if global_blocks:
-		parts.append("// GLOBAL")
-		parts.append("\n".join(global_blocks))
-	
-	if uniforms:
-		parts.append("// UNIFORMS")
-		parts.append("\n".join(uniforms))
-	
-	if includes:
-		parts.append("#define INCLUDE_WRAPPER" + "\n") 
-		parts.append("// INCLUDES")
-		parts.append("\n".join(includes) + "\n")
-	
-	if function_blocks:
-		parts.append("// FUNCTIONS")
-		parts.append("\n".join(function_blocks) + "\n")
-	
-	if vertex_blocks.size() > 0:
-		parts.append(build_stage_code("vertex", vertex_blocks) + "\n")
-	
-	if fragment_blocks.size() > 0:
-		parts.append(build_stage_code("fragment", fragment_blocks) + "\n")
-	
-	return "\n".join(parts)
+#func build_shader() -> String:
+#	var parts := []
+#	
+#	parts.append("shader_type %s;" % _shader_type)
+#	
+#	if render_modes:
+#		parts.append("render_mode %s;" % ", ".join(render_modes) + "\n")
+#	
+#	if defines:
+#		parts.append("// DEFINES")
+#		parts.append("\n".join(defines))
+#	
+#	if global_blocks:
+#		parts.append("// GLOBAL")
+#		parts.append("\n".join(global_blocks))
+#	
+#	if uniforms:
+#		parts.append("// UNIFORMS")
+#		parts.append("\n".join(uniforms))
+#	
+#	if includes:
+#		parts.append("#define INCLUDE_WRAPPER" + "\n") 
+#		parts.append("// INCLUDES")
+#		parts.append("\n".join(includes) + "\n")
+#	
+#	if function_blocks:
+#		parts.append("// FUNCTIONS")
+#		parts.append("\n".join(function_blocks) + "\n")
+#	
+#	if vertex_blocks.size() > 0:
+#		parts.append(build_stage_code("vertex", vertex_blocks) + "\n")
+#	
+#	if fragment_blocks.size() > 0:
+#		parts.append(build_stage_code("fragment", fragment_blocks) + "\n")
+#	
+#	return "\n".join(parts)
+
+
+func build_shader(struct) -> String:
+	code = "shader_type spatial;\n" + "\n".join(struct.get_code())
+	return code
+
 
 
 #func build_glsl(program: GLSLProgram) -> String:

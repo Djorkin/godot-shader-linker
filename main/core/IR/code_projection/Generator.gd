@@ -3,10 +3,10 @@ class_name GSLGenerator
 extends RefCounted
 
 
-var logger := GslLogger.get_logger()
+var logger := GSLLogger.get_logger()
 
 
-func generate(pir: Array[GSLBlock], struct: GLSLStruct) -> GLSLStruct:
+func generate(pir: Array[GSLBlock], struct: CodeStruct) -> GLSLStruct:
 	for block in pir:
 		var section := struct.section_by_block.get(block.get_script())
 		

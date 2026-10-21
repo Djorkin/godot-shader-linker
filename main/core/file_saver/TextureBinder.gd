@@ -3,7 +3,7 @@ class_name TextureBinder
 extends RefCounted
 
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 var adapter := ResourceUniformAdapter.new()
 
 func bind_and_collect_waiting(material: ShaderMaterial, builder: ShaderBuilder, material_name: String, file_manager: TextureFileManager) -> Dictionary:

@@ -2,7 +2,7 @@
 extends ShellModule
 class_name CoreShell
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 var shader_pipeline := ShadingPipeline.new()
 

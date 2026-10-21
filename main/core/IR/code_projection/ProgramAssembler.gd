@@ -2,31 +2,22 @@
 extends RefCounted
 class_name ProgramAssembler
 
-
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 var stages: Array[GSLStage] = [
 	GSLRefStage.new(),
 	GSLDefStage.new(),
 ]
 
-var blocks: Array[GSLBlock] = [
-	IncBlock.new(),
-	UniformBlock.new(),
-	FragmentBlock.new()
-]
 
-var blocker := GSLFragmentBlocker.new()
-
-
-func assemble(node_graph: GSLSocketGraph) -> Array[GSLBlock]:
-	var program_graph : GSLVertexGraph = add_vertex_to_graph_from_order(node_graph)
+func assemble(node_graph: GSLSocketGraph) -> Array[Vertex]:
+	var program_graph: GSLVertexGraph = add_vertex_to_graph_from_order(node_graph)
 	
 	replace_defs_by_links_and_add_depency(node_graph, program_graph)
 	build_edges(program_graph)
 	program_graph.debug_edges("Program Graph")
 	
-	var ordered_pool : Array[Vertex] = program_graph.execution_order_vertex()
+	var ordered_pool: Array[Vertex] = program_graph.execution_order_vertex()
 	debug_pir(ordered_pool)
 	
 	var roots: Array[Vertex] = get_roots_from_graph(node_graph)
@@ -41,9 +32,7 @@ func assemble(node_graph: GSLSocketGraph) -> Array[GSLBlock]:
 	
 	ordered_roots = run_stage_passes(ordered_roots)
 	
-	var pir_blocks: Array[GSLBlock] = blocker.build_blocks(blocks, ordered_roots)
-	
-	return pir_blocks
+	return ordered_roots
 
 
 func run_stage_passes(fragments_pool: Array[Vertex]) -> Array[Vertex]:
@@ -53,30 +42,22 @@ func run_stage_passes(fragments_pool: Array[Vertex]) -> Array[Vertex]:
 		logger.log_debug("\nProgramAssembler -> run_stage_passes: stage(%s)" 
 			% [stage.get_script().get_global_name()])
 		pool = stage.transform(pool)
-		
 	
 	return pool
-
-
-#func find_stage_from_parent(fragment_type: Script) -> GSLStage:
-#	var current := fragment_type
-#	
-#	while current != null:
-#		if stages.has(current):
-#			return stages[current]
-#		
-#		current = current.get_base_script()
-#	
-#	return null
 
 
 func add_vertex_to_graph_from_order(node_graph: GSLSocketGraph) -> GSLVertexGraph:
 	var program_graph := GSLVertexGraph.new()
 	
 	for node in node_graph.execution_order():
-		var eval_graph : GSLVertexGraph = node.get_eval_graph()
+		node.ensure_setup_eval_graph()
+		
+		var eval_graph: GSLVertexGraph = node.get_eval_graph()
 		
 		for vertex in eval_graph.vertex_set.values():
+			#if vertex.bind_to_socket != null: 
+				#program_graph.add_vertex(vertex.bind_to_socket.bind_fragment)
+				#continue
 			program_graph.add_vertex(vertex)
 		
 		eval_graph.debug_vertices("Eval Graph")
@@ -109,6 +90,15 @@ func replace_defs_by_links_and_add_depency(node_graph: GSLSocketGraph, program_g
 		program_graph.add_edge(Edge.new(source_ref.get_id(), target_ref.get_id()))
 
 
+func build_edges(graph: GSLVertexGraph) -> void:
+	for vertex in graph.vertex_set.values():
+		if vertex is not GSLFragment:
+			continue
+		
+		for dependency in vertex.get_dependencies():
+			graph.add_edge(Edge.new(dependency.get_id(), vertex.get_id()))
+
+
 func debug_pir(pir: Array[Vertex]) -> void:
 	logger.log_debug("\nProgramAssembler -> debug_pir:\n" )
 	
@@ -121,12 +111,3 @@ func debug_pir(pir: Array[Vertex]) -> void:
 				fragment.id,
 			]
 		)
-
-
-func build_edges(graph: GSLVertexGraph) -> void:
-	for vertex in graph.vertex_set.values():
-		if vertex is not GSLFragment:
-			continue
-		
-		for dependency in vertex.get_dependencies():
-			graph.add_edge(Edge.new(dependency.get_id(), vertex.get_id()))

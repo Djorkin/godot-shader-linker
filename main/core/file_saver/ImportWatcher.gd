@@ -4,7 +4,7 @@ class_name ImportWatcher
 extends RefCounted
 
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 const SIGNAL_FILESYSTEM_CHANGED: StringName = &"filesystem_changed"
 const SIGNAL_RESOURCES_REIMPORTED: StringName = &"resources_reimported"

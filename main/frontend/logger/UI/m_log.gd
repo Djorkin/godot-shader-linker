@@ -1,7 +1,7 @@
 @tool
 extends PanelContainer
 
-var GSL_logger: GslLogger = GslLogger.get_logger()
+var GSL_logger: GSLLogger = GSLLogger.get_logger()
 var max_lines: int = 10000
 
 

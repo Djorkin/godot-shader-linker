@@ -3,7 +3,7 @@
 class_name GSLModule
 extends GSLNode
 
-
+var frag_counter: int = 0
 var registered_defs: Dictionary[StringName, GSLDefinition] = {}
 
 var ref_by_socket: Dictionary[Socket, GSLRef] = {}
@@ -15,14 +15,9 @@ var eval_roots: Array[GSLOperation] = []
 
 func create_socket(socket: Socket) -> void:
 	super(socket)
-	if socket is InputSocket:
-		socket.set_owner_node_id(self.get_id())
-		socket.source.set_owner_node_id(self.get_id())
-		registered_defs[socket.source.get_name()] = socket.source
-	if socket is OutputSocket:
-		socket.set_owner_node_id(self.get_id())
-		socket.source.set_owner_node_id(self.get_id())
-		registered_defs[socket.source.get_name()] = socket.source
+	stamp(socket)
+	stamp(socket.source)
+	registered_defs[socket.source.get_name()] = socket.source
 
 
 func get_eval_graph() -> GSLVertexGraph:
@@ -43,7 +38,7 @@ func call_(name: StringName) -> OpCall:
 	return call_op
 
 
-func ref_for_socket(socket: Socket) -> GSLRef:
+func get_or_create_socket_ref(socket: Socket) -> GSLRef:
 	if ref_by_socket.has(socket):
 		return ref_by_socket[socket]
 	
@@ -58,15 +53,15 @@ func in_socket_(key: Variant) -> GSLRef:
 	
 	if key is StringName:
 		socket = get_input_socket_by_name(key)
-		return ref_for_socket(socket)
+		return get_or_create_socket_ref(socket)
 	
 	if key is int and key >= 0 and key < get_input_sockets().size():
 		socket = get_input_socket_by_index(key)
-		return ref_for_socket(socket)
+		return get_or_create_socket_ref(socket)
 	
 	push_error("Invalid input socket key")
 	
-	return ref_for_socket(socket)
+	return get_or_create_socket_ref(socket)
 
 
 func out_socket_(key: Variant) -> GSLRef:
@@ -74,20 +69,20 @@ func out_socket_(key: Variant) -> GSLRef:
 	
 	if key is StringName:
 		socket = get_output_socket_by_name(key)
-		return ref_for_socket(socket)
+		return get_or_create_socket_ref(socket)
 	
 	if key is int and key >= 0 and key < get_output_sockets().size():
 		socket = get_output_socket_by_index(key)
-		return ref_for_socket(socket)
+		return get_or_create_socket_ref(socket)
 	
 	push_error("Invalid output socket key")
 	
-	return ref_for_socket(socket)	
+	return get_or_create_socket_ref(socket)	
 
 
 func register_fragment_(frag: GSLFragment) -> void:
 	if frag is GSLDefinition:
-		frag.set_owner_node_id(self.get_id())
+		stamp(frag)
 		registered_defs[frag.name] = frag
 		return
 	
@@ -115,5 +110,19 @@ func local_var_(type: GSLDefinition.Type, name: StringName,) -> GSLVar:
 
 
 func add_vertex(frag: GSLFragment) -> void:
-	frag.set_owner_node_id(self.get_id())
+	stamp(frag)
+	
+	if local_graph.vertex_set.has(frag.get_id()):
+		return
+	
 	local_graph.add_vertex(frag)
+
+
+# Штамповка: модуль ставит на фрагмент владельца и ID, один раз
+func stamp(frag: GSLFragment) -> void:
+	if frag.get_id() != "":
+		return
+	
+	frag.set_owner_node_id(get_id())
+	frag_counter += 1
+	frag.set_id("%s/%d" % [get_id(), frag_counter])

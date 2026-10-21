@@ -2,7 +2,7 @@
 extends Control
 class_name ServerWrapper
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 var SSL_inst: ServerStatusListener = ServerStatusListener.new()
 var status_ui: Control = null

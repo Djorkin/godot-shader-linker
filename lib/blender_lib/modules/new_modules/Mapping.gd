@@ -34,9 +34,9 @@ func eval_graph():
 				[
 				param_(P_MAPPING_TYPE),
 				in_socket_(I_VECTOR),
-				in_socket_(I_LOCATION), 
-				#in_socket_(I_ROTATION).if_not_active(call_("radians").bind_args(in_socket_(I_ROTATION))),
+				in_socket_(I_LOCATION),
 				in_socket_(I_ROTATION),
+				#call_("radians").bind_args(in_socket_(I_ROTATION)).bind_to_socket(2, false),
 				in_socket_(I_SCALE), 
 				]
 			)

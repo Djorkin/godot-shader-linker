@@ -3,7 +3,7 @@
 class_name GenericGraph
 extends RefCounted
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 var vertex_set: Dictionary[String, Vertex] = {}
 var edges: Array[Edge] = []
@@ -171,5 +171,3 @@ func debug_edges(name: String = "") -> void:
 				edge.target_id,
 			]
 			)
-
-

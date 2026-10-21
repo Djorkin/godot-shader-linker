@@ -2,7 +2,7 @@
 #extends RefCounted
 #class_name Linker
 #
-#var logger := GslLogger.get_logger()
+#var logger := GSLLogger.get_logger()
 #
 #var refs: Array[GSLRef] = []
 #var defs: Array[GSLDefinition] = []

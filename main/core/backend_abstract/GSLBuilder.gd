@@ -4,4 +4,4 @@ class_name GSLBuilder
 extends RefCounted
 
 
-var logger := GslLogger.get_logger()
+var logger := GSLLogger.get_logger()

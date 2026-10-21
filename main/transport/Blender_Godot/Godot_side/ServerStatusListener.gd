@@ -16,7 +16,7 @@ enum Status {
 var udp: PacketPeerUDP
 var udp_port: int = 6020
 var udp_bind_failed: bool = false
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 var current_status: Status = Status.DISCONNECTED
 
 signal server_status_changed(status: Status)

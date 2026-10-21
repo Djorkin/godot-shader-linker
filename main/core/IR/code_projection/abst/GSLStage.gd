@@ -3,7 +3,7 @@
 class_name GSLStage
 extends RefCounted
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 
 @abstract

@@ -2,7 +2,7 @@
 class_name SaverUI
 extends Control
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 var save_path: String = "res://"
 
 var file_dialog: EditorFileDialog = null

@@ -3,7 +3,7 @@
 #class_name GSLCollector
 #extends RefCounted
 #
-#var logger := GslLogger.get_logger()
+#var logger := GSLLogger.get_logger()
 #
 #var sub_collectors: Array[GSLSubCollector] = []
 #

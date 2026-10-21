@@ -6,7 +6,7 @@ extends GSLFragment # Расширение от фрагмента ложно
 
 
 var source: GSLDefinition = null
-
+var is_connected: bool = false
 var display_name: String = ""
 
 

@@ -2,12 +2,14 @@
 class_name GraphAssembler
 extends RefCounted
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 
 var pending_rebuild_nodes: Array[GSLNode] = []
 
+var node_counter: int = 0
 var node_id_transport := {}
+
 
 
 func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLSocketGraph:
@@ -16,11 +18,9 @@ func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLSocketGr
 	create_nodes(graph, data["nodes"], registry)
 	
 	logger.log_debug("--------------------------------------------------------")
-	logger.log_debug("Nodes:" + GslLogger.pretty_debug(data["nodes"]) + "\n")
+	logger.log_debug("Nodes:" + GSLLogger.pretty_debug(data["nodes"]) + "\n")
 	logger.log_debug("--------------------------------------------------------")
-	logger.log_debug("--------------------------------------------------------")
-	logger.log_debug("Links:\n" + GslLogger.pretty_debug(data["links"]) + "\n")
-	logger.log_debug("--------------------------------------------------------")
+	logger.log_debug("Links:\n" + GSLLogger.pretty_debug(data["links"]) + "\n")
 	
 	apply_all_params(graph, data["nodes"])
 	connect_links(graph, data["links"])
@@ -102,8 +102,10 @@ func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLNo
 		node = registry.create_legacy_node(String(node_dict.get("class", "")))
 	
 	if node != null:
+		node_counter += 1
 		node.set_registry(registry) # инъекция регистрации
-		node.ensure_setup()
+		node.set_id("n%d" % node_counter)
+		node.ensure_setup_interface()
 	
 	return node
 

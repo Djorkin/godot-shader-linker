@@ -4,7 +4,7 @@ class_name Importer
 
 var json_dir_path := "user://gsl_logs"
 var json_debug_enabled: bool = false
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 
 func sanitize_data(data: Dictionary) -> Dictionary:

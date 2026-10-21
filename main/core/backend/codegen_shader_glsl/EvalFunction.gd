@@ -2,7 +2,7 @@
 class_name EvalFunction
 extends RefCounted
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 
 

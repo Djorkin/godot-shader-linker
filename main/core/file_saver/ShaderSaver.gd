@@ -2,7 +2,7 @@
 class_name ShaderSaver
 extends RefCounted
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 enum SaveMode { NONE, SHADER, MATERIAL }
 var save_mode: SaveMode = SaveMode.NONE

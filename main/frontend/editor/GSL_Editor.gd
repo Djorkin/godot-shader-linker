@@ -2,7 +2,7 @@
 extends Control
 class_name GSLEditor
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 var modules: Array[ShellModule] = []
 var hub: ModuleHub = ModuleHub.new()
 var editor_slots: EditorSlots = null

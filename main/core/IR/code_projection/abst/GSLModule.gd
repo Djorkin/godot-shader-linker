@@ -118,7 +118,6 @@ func add_vertex(frag: GSLFragment) -> void:
 	local_graph.add_vertex(frag)
 
 
-# Штамповка: модуль ставит на фрагмент владельца и ID, один раз
 func stamp(frag: GSLFragment) -> void:
 	if frag.get_id() != "":
 		return

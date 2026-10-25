@@ -8,7 +8,6 @@ var args: Array[GSLFragment] = []
 
 
 func _init(_name: String) -> void:
-	super()
 	function_name = _name
 
 

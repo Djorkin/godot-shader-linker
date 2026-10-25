@@ -8,7 +8,6 @@ var lv: GSLFragment
 
 
 func _init(_lv: GSLFragment, _rv: GSLFragment) -> void:
-	super()
 	lv = _lv
 	rv = _rv
 

@@ -12,7 +12,10 @@ static func get_logger() -> GSLLogger:
 		logger = GSLLogger.new()
 	return logger
 
+const DUMP_NAME := "gsl_dump.log"
 var dump_file := GSLLogFile.new()
+
+var class_by_path: Dictionary[String, String] = {}
 
 
 enum LogState {
@@ -25,25 +28,12 @@ enum LogState {
 
 signal message_emitted(message: String)
 
-func log_(message: String, level: LogState = LogState.INFO) -> void:
-	var prefix := ""
-	var color := Color.WHITE
-	match level:
-		LogState.SUCCESS: 
-			prefix = "[SUCCESS]"
-			color = Color(0.104, 0.879, 0.34, 1.0)
-		LogState.WARNING: 
-			prefix = "[WARNING]"
-			color = Color(103.926, 99.482, 0.0, 1.0)
-		LogState.ERROR: 
-			prefix = "[ERROR]"
-			color = Color(93.127, 0.163, 0.056, 1.0)
-		LogState.DEBUG: 
-			color = Color(0.41, 0.413, 0.409, 1.0)
-		_: 
-			color = Color.WHITE
-	var formatted := "[color=#%s]%s %s[/color]" % [color.to_html(), prefix, message]
-	message_emitted.emit(formatted)
+
+func log_(message: String, state: LogState = LogState.INFO) -> void:
+	if state != LogState.DEBUG or debug_logging:
+		message_emitted.emit(format_bbcode(message, state))
+	
+	dump_(message, state)
 
 func log_info(message: String) -> void:
 	log_(message, LogState.INFO)
@@ -55,12 +45,48 @@ func log_error(message: String) -> void:
 	log_(message, LogState.ERROR)
 
 func log_debug(message: String) -> void:
-	if not debug_logging:
-		return
 	log_(message, LogState.DEBUG)
 
 func log_success(message: String) -> void:
 	log_(message, LogState.SUCCESS)
+
+
+func dump_(message: String, state: LogState = LogState.INFO) -> void:
+	if not dump_enabled:
+		return
+	
+	dump_file.append_line(DUMP_NAME, format_plain(message, state, caller_tag()))
+
+func dump_info(message: String) -> void:
+	dump_(message, LogState.INFO)
+
+func dump_warning(message: String) -> void:
+	dump_(message, LogState.WARNING)
+
+func dump_error(message: String) -> void:
+	dump_(message, LogState.ERROR)
+
+func dump_debug(message: String) -> void:
+	dump_(message, LogState.DEBUG)
+
+func dump_success(message: String) -> void:
+	dump_(message, LogState.SUCCESS)
+
+
+func format_plain(message: String, state: LogState, tag: String) -> String:
+	var body := message.replace("\n", "\n\t")
+	return "[%s][%s] %s" % [tag, LogState.keys()[state], body]
+
+
+func format_bbcode(message: String, state: LogState) -> String:
+	var color := Color.WHITE
+	match state:
+		LogState.SUCCESS: color = Color(0.10, 0.88, 0.34)
+		LogState.WARNING: color = Color(1.0, 0.85, 0.0)
+		LogState.ERROR: color = Color(0.93, 0.16, 0.06)
+		LogState.DEBUG: color = Color(0.41, 0.41, 0.41)
+	
+	return "[color=#%s][%s] %s[/color]" % [color.to_html(), LogState.keys()[state], message]
 
 
 static func pretty_debug(value, indent: int = 0) -> String:
@@ -98,3 +124,46 @@ static func pretty_debug(value, indent: int = 0) -> String:
 		
 		_:
 			return str(value)
+
+
+
+#region R-dump
+
+func caller_tag() -> String:
+	var own_path: String = get_script().resource_path
+	
+	for bt: ScriptBacktrace in Engine.capture_script_backtraces():
+		for i in bt.get_frame_count():
+			var path := bt.get_frame_file(i)
+			if path == own_path:
+				continue
+			
+			return "%s.%s" % [class_of(path), bt.get_frame_function(i)]
+	
+	return "?"
+
+
+func class_of(path: String) -> String:
+	if not class_by_path.has(path):
+		var script := load(path) as Script
+		var global_name: StringName = script.get_global_name() if script else &""
+		class_by_path[path] = String(global_name) if global_name != &"" else path.get_file().get_basename()
+	
+	return class_by_path[path]
+
+
+func begin_dump(title: String) -> void:
+	if not dump_enabled:
+		return
+	
+	var path := dump_file.get_file_path(DUMP_NAME)
+	var header := "# %s · %s\n" % [title, Time.get_datetime_string_from_system(false, true)]
+	var err := dump_file.write(DUMP_NAME, header)
+	
+	if err != OK:
+		message_emitted.emit(format_bbcode("Dump: cannot write %s (%s)" % [path, error_string(err)], LogState.ERROR))
+		return
+	
+	message_emitted.emit(format_bbcode("Dump: " + ProjectSettings.globalize_path(path), LogState.INFO))
+
+#endregion

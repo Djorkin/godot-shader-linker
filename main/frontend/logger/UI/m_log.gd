@@ -19,20 +19,31 @@ func _ready() -> void:
 		GSL_logger.message_emitted.connect(_on_logger_message_emitted)
 
 
+#region R-dump
+
+var truncated: bool = false
+
+
 func append_line(text: String) -> void:
-	log.text += text + "\n"
-	if max_lines > 0:
-		var line_count := log.get_line_count()
-		if line_count > max_lines:
-			var start := line_count - max_lines
-			var kept := log.text.get_slice("\n", start)
-			log.text = kept + "\n"
-			GSL_logger.log_warning("Log truncated to %s lines" % max_lines)
+	log.append_text(text + "\n")
+	
+	if max_lines <= 0 or log.get_paragraph_count() <= max_lines:
+		return
+	
+	while log.get_paragraph_count() > max_lines:
+		log.remove_paragraph(0)
+	
+	if not truncated:
+		truncated = true
+		GSL_logger.log_warning("Log truncated to %s lines" % max_lines)
 
 
 func clear() -> void:
 	log.clear()
 	log.text = ""
+	truncated = false
+
+#endregion
 
 
 func _on_clear_button_pressed() -> void:

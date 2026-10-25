@@ -10,7 +10,6 @@ var body: Array[GSLFragment]
 
 
 func _init(_name: String = "", _args: Array[GSLFragment] = [], _body: Array[GSLFragment] = []) -> void:
-	super()
 	name = _name
 	args = _args
 	body = _body

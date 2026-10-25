@@ -104,7 +104,7 @@ func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLNo
 	if node != null:
 		node_counter += 1
 		node.set_registry(registry) # инъекция регистрации
-		node.set_id("n%d" % node_counter)
+		node.set_id("%d" % node_counter)
 		node.ensure_setup_interface()
 	
 	return node

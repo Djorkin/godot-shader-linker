@@ -10,4 +10,3 @@ func capture(pool: Array[Vertex]) -> void:
 			continue
 		
 		add_declaration(frag)
-

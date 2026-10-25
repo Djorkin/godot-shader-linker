@@ -10,9 +10,6 @@ var type: String
 func _init(_type: String = "void", _name: String = "", _args: Array[GSLFragment] = [], _body: Array[GSLFragment] = []) -> void:
 	super()
 	type = _type
-	name = _name
-	args = _args
-	body = _body
 
 
 func add_declaration(fragment: GSLFragment) -> void:

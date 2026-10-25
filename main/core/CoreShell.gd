@@ -15,6 +15,15 @@ func connect_module() -> void:
 	set_module_name(&"core")
 	logger.debug_logging = bool(ProjectSettings.get_setting("gsl/debug_logging", false))
 	request_setting(ModuleSetting.setting_toggle(&"debug_logging", "Debug Logging", logger.debug_logging))
+	
+	#region R-dump
+	logger.dump_enabled = bool(ProjectSettings.get_setting("gsl/dump_enabled", false))
+	request_setting(ModuleSetting.setting_toggle(&"dump_enabled", "Dump Log", logger.dump_enabled))
+	
+	logger.dump_file.set_dir(str(ProjectSettings.get_setting("gsl/dump_dir_path", logger.dump_file.dir_path)))
+	request_setting(ModuleSetting.setting_path(&"dump_dir_path", "Dump Dir", logger.dump_file.dir_path))
+	#endregion
+	
 	texture_base_dir = str(ProjectSettings.get_setting("gsl/texture_base_dir", texture_base_dir))
 	
 	saver = ShaderSaver.new()
@@ -52,12 +61,43 @@ func receive_event(event: ModuleEvent) -> void:
 		
 		&"debug_logging":
 			set_debug_logging(bool(event.data))
+		
+		#region R-dump
+		&"dump_enabled":
+			set_dump_enabled(bool(event.data))
+		
+		&"dump_dir_path":
+			set_dump_dir_path(str(event.data))
+		#endregion
 
 
 func set_debug_logging(enabled: bool) -> void:
 	logger.debug_logging = enabled
 	ProjectSettings.set_setting("gsl/debug_logging", enabled)
 	ProjectSettings.save()
+
+
+#region R-dump
+
+func set_dump_enabled(enabled: bool) -> void:
+	logger.dump_enabled = enabled
+	ProjectSettings.set_setting("gsl/dump_enabled", enabled)
+	ProjectSettings.save()
+
+
+func set_dump_dir_path(path: String) -> void:
+	var cleaned := path.strip_edges()
+	
+	if not (cleaned.begins_with("user://") or cleaned.begins_with("res://")):
+		logger.log_warning("Dump dir must start with user:// or res:// (got: %s). Keeping: %s" % [cleaned, logger.dump_file.dir_path])
+		return
+	
+	logger.dump_file.set_dir(cleaned)
+	ProjectSettings.set_setting("gsl/dump_dir_path", logger.dump_file.dir_path)
+	ProjectSettings.save()
+	logger.log_success("Dump dir: " + logger.dump_file.dir_path)
+
+#endregion
 
 
 func validate_path(path: String) -> String:

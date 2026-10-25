@@ -6,7 +6,6 @@ var source: GSLFragment
 
 
 func _init(_source: GSLFragment) -> void:
-	super()
 	source = _source
 
 

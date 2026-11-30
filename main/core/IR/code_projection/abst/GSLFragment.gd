@@ -9,10 +9,6 @@ func set_owner_node_id(node_id: String) -> void:
 	owner_node_id = node_id
 
 
-func build_edges(graph: GenericGraph) -> void:
-	# Переопределяемый метод для построения рёбер в локальном графе
-	pass
-
 ## Хук для рекурсивных вызовов по дереву(нужно для фрагментов "операций")
 func recurse(refunc: Callable) -> void:
 	refunc.call(self)

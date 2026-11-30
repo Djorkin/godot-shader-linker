@@ -9,7 +9,7 @@ var registered_defs: Dictionary[StringName, GSLDefinition] = {}
 var ref_by_socket: Dictionary[GSLSocket, GSLRef] = {}
 var ref_by_definition: Dictionary[GSLDefinition, GSLRef] = {}
 
-var local_graph := GSLVertexGraph.new()
+var local_graph := GSLGraph.new()
 var eval_roots: Array[GSLOperation] = []
 
 
@@ -20,7 +20,7 @@ func create_socket(socket: GSLSocket) -> void:
 	registered_defs[socket.source.get_name()] = socket.source
 
 
-func get_eval_graph() -> GSLVertexGraph:
+func get_eval_graph() -> GSLGraph:
 	return local_graph
 
 
@@ -64,9 +64,16 @@ func assign_(a: GSLFragment, b: GSLFragment) -> OpAssign:
 	return assign_op 
 
 
-func call_(name: StringName) -> OpCall:
-	var call_op := OpCall.new(name)
-	return call_op
+func call_(def_name: Variant, args: Array[GSLFragment] = []) -> OpCall:
+	if def_name is GSLDefinition:
+		var call_op := OpCall.new(def_name.get_name(), args)
+		return call_op
+	
+	if def_name is String:
+		var call_op := OpCall.new(def_name, args)
+		return call_op
+	
+	return  null
 
 
 func in_socket_(key: Variant) -> GSLRef:
@@ -126,7 +133,7 @@ func param_(name: StringName) -> GSLRef:
 	return ref
 
 
-func local_var_(type: GSLDefinition.Type, name: StringName,) -> GSLVar:
-	return GSLVar.new(type, name)
+func local_var_(type: GSLDefinition.Type, name: StringName,) -> GSLLocalVar:
+	return GSLLocalVar.new(type, name)
 
 #endregion

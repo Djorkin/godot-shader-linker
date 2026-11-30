@@ -16,7 +16,7 @@ func inc_(inc: String) -> void:
 
 
 func func_(name: String, args: Array[GSLFragment] = [], body: Array[GSLFragment] = []) -> OpFunc:
-	var func_op := GLSLFunc.new(GLSLFunc.TYPE_VOID, name, args, body)
+	var func_op := GLSLFunc.new(GSLDefinition.Type.VOID, name, args, body)
 	return func_op
 
 

@@ -4,7 +4,7 @@ class_name FragmentBlock
 
 
 
-var fragment_func: GLSLFunc = GLSLFunc.new("void", "fragment", [], [])
+var fragment_func: GLSLFunc = GLSLFunc.new(GSLDefinition.Type.VOID, "fragment", [], [])
 
 var unique := {}
 
@@ -21,7 +21,7 @@ func capture(pool: Array[Vertex]) -> void:
 
 
 func capture_local(frag: GSLFragment) -> void:
-	if frag is GSLVar: 
+	if frag is GSLLocalVar: 
 		var key: String = "%s:%s" % [frag.name, frag.owner_node_id]
 		
 		if unique.has(key):

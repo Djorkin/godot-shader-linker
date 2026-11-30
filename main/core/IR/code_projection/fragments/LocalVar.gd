@@ -1,6 +1,6 @@
 @tool
 extends GSLDefinition
-class_name GSLVar
+class_name GSLLocalVar
 
 
 

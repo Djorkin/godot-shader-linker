@@ -1,6 +1,6 @@
 @tool
 class_name GSLSocketGraph
-extends GenericGraph
+extends GSLGraph
 
 var links: Array[SocketLink] = []
 

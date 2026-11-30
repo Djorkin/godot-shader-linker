@@ -1,6 +1,6 @@
 @tool
 class_name GLSLResourceUniform
-extends GLSLUniform
+extends GSLDefinition
 
 var source_path: String
 var source_object: Resource 

@@ -24,6 +24,7 @@ func get_semantic() -> int:
 
 
 enum Type {
+	VOID,
 	BOOL,
 	BVEC2,
 	BVEC3,

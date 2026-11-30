@@ -16,11 +16,6 @@ func get_children() -> Array[GSLFragment]:
 	return [lv, rv]
 
 
-func build_edges(graph: GenericGraph) -> void:
-	graph.add_edge(Edge.new(rv.get_id(), get_id()))
-	graph.add_edge(Edge.new(get_id(), lv.get_id()))
-
-
 func convert_into_evaluation() -> String:
 	var lhs := lv.convert_into_evaluation()
 	var rhs := rv.convert_into_evaluation()

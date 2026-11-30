@@ -40,6 +40,7 @@ const CONVERSIONS_GLSL: Dictionary = {
 
 
 const TYPE_TO_GLSL := {
+	GSLDefinition.Type.VOID: "void",
 	GSLDefinition.Type.BOOL: "bool",
 	GSLDefinition.Type.BVEC2: "bvec2",
 	GSLDefinition.Type.BVEC3: "bvec3",

@@ -1,6 +1,5 @@
 @tool
-@abstract
-class_name GenericGraph
+class_name GSLGraph
 extends RefCounted
 
 var logger: GSLLogger = GSLLogger.get_logger()
@@ -14,13 +13,13 @@ var incoming := {} # reverse edges
 
 func add_vertex(vertex: Vertex) -> void:
 	if vertex == null:
-		logger.log_error("GenericGraph -> add_vertex: vertex is null")
+		logger.log_error("GSLGraph -> add_vertex: vertex is null")
 		return
 	
 	var id := vertex.get_id()
 	
 	if id == "" or vertex_set.has(id):
-		logger.log_error("GenericGraph -> add_vertex: vertex(%s) id is empty or already exists" % [vertex.get_script().get_global_name()])
+		logger.log_error("GSLGraph -> add_vertex: vertex(%s) id is empty or already exists" % [vertex.get_script().get_global_name()])
 		return
 	
 	vertex_set[id] = vertex
@@ -34,14 +33,14 @@ func get_vertex(vertex_id: String) -> Vertex:
 
 func add_edge(edge: Edge) -> void:
 	if edge == null:
-		logger.log_error("GenericGraph -> add_edge: edge is null")
+		logger.log_error("GSLGraph -> add_edge: edge is null")
 		return
 	
 	var from_id := edge.source_id
 	var to_id := edge.target_id
 	
 	if not vertex_set.has(from_id) or not vertex_set.has(to_id):
-		logger.log_error("GenericGraph -> add_edge: source(%s) or target(%s) vertex not found" % [from_id, to_id])
+		logger.log_error("GSLGraph -> add_edge: source(%s) or target(%s) vertex not found" % [from_id, to_id])
 		return
 	
 	if to_id in outgoing[from_id]:
@@ -112,7 +111,7 @@ func topo_sort_subset(keep_ids: Dictionary) -> Array[String]:
 				queue.append(target_id)
 	
 	if order.size() != indeg.size():
-		logger.log_warning("GenericGraph: cycle detected - ordered=%d expected=%d" % [order.size(), indeg.size()])
+		logger.log_warning("GSLGraph: cycle detected - ordered=%d expected=%d" % [order.size(), indeg.size()])
 	
 	return order
 

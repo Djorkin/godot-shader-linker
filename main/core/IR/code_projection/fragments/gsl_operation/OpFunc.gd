@@ -24,13 +24,5 @@ func get_children() -> Array[GSLFragment]:
 	return result
 
 
-func build_edges(graph: GenericGraph) -> void:
-	for arg in args:
-		graph.add_edge(Edge.new(arg.get_id(), get_id()))
-	
-	for body_fragment in body:
-		graph.add_edge(Edge.new(get_id(), body_fragment.get_id()))
-
-
 func with_children(children: Array[GSLFragment]) -> GSLOperation:
 	return copy_identity_to(OpFunc.new(name, children.slice(0, args.size()), children.slice(args.size())))

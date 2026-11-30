@@ -31,7 +31,7 @@ func eval_graph():
 	
 	glsl_fragment_(
 		assign_(out_socket_(O_VECTOR),
-			call_("apply_mapping").bind_args(
+			call_("apply_mapping",
 				[
 				param_(P_MAPPING_TYPE),
 				in_socket_(I_VECTOR),

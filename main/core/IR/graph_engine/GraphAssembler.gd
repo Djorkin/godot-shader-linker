@@ -17,9 +17,7 @@ func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLSocketGr
 	
 	create_nodes(graph, data["nodes"], registry)
 	
-	logger.log_debug("--------------------------------------------------------")
 	logger.log_debug("Nodes:" + GSLLogger.pretty_debug(data["nodes"]) + "\n")
-	logger.log_debug("--------------------------------------------------------")
 	logger.log_debug("Links:\n" + GSLLogger.pretty_debug(data["links"]) + "\n")
 	
 	apply_all_params(graph, data["nodes"])
@@ -56,6 +54,7 @@ func regenerate_graph(graph: GSLSocketGraph) -> void:
 		
 		var from_type = output_sockets[link.source_socket].type
 		var to_type = input_sockets[link.target_socket].type
+		
 		if not SocketCompatibility.is_compatible(from_type, to_type): 
 			log_and_skip(link, "drop link %s[%d] -> %s[%d], incompatible types: %s -> %s", [from_type, to_type])
 			continue

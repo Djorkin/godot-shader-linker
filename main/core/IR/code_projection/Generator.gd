@@ -15,7 +15,8 @@ func generate(pir: Array[GSLBlock], struct: CodeStruct) -> GLSLStruct:
 		
 		for frag in block.get_evaluations():
 			section.append(frag.convert_into_evaluation())
-	
+		
+		section.append("\n")
 	
 	return struct
 

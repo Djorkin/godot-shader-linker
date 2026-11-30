@@ -4,25 +4,6 @@ class_name GSLFragment
 extends Vertex
 
 var owner_node_id: String = ""
-var socket_bind: SocketBind = null
-
-
-func bind_to_socket(
-	input_socket_index: int = SocketBind.ANY_SOCKET, 
-	input_active: bool = true,
-	output_socket_index: int = SocketBind.ANY_SOCKET, 
-	output_active: bool = true
-	)-> GSLFragment:
-	
-	socket_bind = SocketBind.new()
-	
-	socket_bind.input_socket_index = input_socket_index
-	socket_bind.output_socket_index = output_socket_index
-	socket_bind.input_active = input_active
-	socket_bind.output_active = output_active
-	return self
-
-
 
 func set_owner_node_id(node_id: String) -> void:
 	owner_node_id = node_id
@@ -49,3 +30,7 @@ func convert_into_evaluation() -> String:
 
 func get_dependencies() -> Array[GSLFragment]:
 	return []
+
+
+func normalize_key(name: String) -> String:
+	return name.to_lower().replace(" ", "_")

@@ -7,7 +7,7 @@ var value: String
 
 
 func _init(_path: String) -> void:
-	value = ProjectSettings.globalize_path(_path).to_lower()
+	value = _path
 
 
 func convert_into_declaration() -> String:

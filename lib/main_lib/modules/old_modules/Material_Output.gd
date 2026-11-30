@@ -10,7 +10,7 @@ func is_root_node() -> bool:
 
 func setup() -> void:
 	set_node_name("Material Output")
-	create_socket(InputSocket.new("Surface", Socket.Type.SHADER))
+	create_socket(InputSocket.new("Surface", GSLSocket.Type.SHADER))
 	
 	request_inc("MATERIAL")
 	request_inc("MATERIAL_OUT")

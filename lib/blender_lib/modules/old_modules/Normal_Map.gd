@@ -17,16 +17,16 @@ func setup() -> void:
 	set_node_name("NormalMap")
 	
 	create_socket(
-		InputSocket.new("Strength", Socket.Type.FLOAT, 1.0)
+		InputSocket.new("Strength", GSLSocket.Type.FLOAT, 1.0)
 			.with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 10, 0.01])
 	)
-	create_socket(InputSocket.new("Color", Socket.Type.VEC4, Vector4(0.5, 0.5, 1.0, 1.0)))
-	create_socket(OutputSocket.new("Normal", Socket.Type.VEC3))
+	create_socket(InputSocket.new("Color", GSLSocket.Type.VEC4, Vector4(0.5, 0.5, 1.0, 1.0)))
+	create_socket(OutputSocket.new("Normal", GSLSocket.Type.VEC3))
 	
 	request_inc("NORMAL_MAP")
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"normal_map_type",
 			normal_map_type,
 			GLSLUniform.Hint.ENUM,

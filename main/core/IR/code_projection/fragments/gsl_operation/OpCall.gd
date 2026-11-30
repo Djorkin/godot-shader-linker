@@ -49,3 +49,8 @@ func convert_into_evaluation() -> String:
 
 func get_dependencies() -> Array[GSLFragment]:
 	return get_children()
+
+
+func with_children(children: Array[GSLFragment]) -> GSLOperation:
+	return copy_identity_to(OpCall.new(function_name).bind_args(children))
+

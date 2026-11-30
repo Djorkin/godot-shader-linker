@@ -11,6 +11,11 @@ var semantic: Semantic
 func get_name() -> StringName:
 	return name
 
+
+func get_code_name() -> String:
+	return "%s_%s" % [String(name).to_snake_case(), owner_node_id]
+
+
 func get_type() -> int:
 	return type
 

@@ -18,6 +18,7 @@ func node_interface():
 	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_VECTOR, Vector3.ZERO))
 	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_LOCATION, Vector3.ZERO))
 	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_ROTATION, Vector3.ZERO))
+	#create_in_socket(call_("radians").bind_args(uniform_(GSLDefinition.Type.VEC3, I_ROTATION, Vector3.ZERO)))
 	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_SCALE, Vector3.ONE))
 	create_out_socket(local_var_(GSLDefinition.Type.VEC3, O_VECTOR)) 
 	
@@ -36,7 +37,6 @@ func eval_graph():
 				in_socket_(I_VECTOR),
 				in_socket_(I_LOCATION),
 				in_socket_(I_ROTATION),
-				#call_("radians").bind_args(in_socket_(I_ROTATION)).bind_to_socket(2, false),
 				in_socket_(I_SCALE), 
 				]
 			)

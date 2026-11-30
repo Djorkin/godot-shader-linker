@@ -6,16 +6,15 @@ extends GSLPipeline
 
 
 func build_from_data(data: Dictionary) -> GSLBuilder:
+	var struct := GLSLStruct.new()
+	var generator := GSLGenerator.new()
+	var builder := ShaderBuilder.new()
+	
 	var gir: GSLSocketGraph = create_gir_from_data(data)
 	var pir: Array[Vertex] = create_pir_from_gir(gir)
-	var bir: Array[GSLBlock] = create_bir_from_pir(pir)
-	
-	var generator := GSLGenerator.new()
-	var struct := GLSLStruct.new()
+	var bir: Array[GSLBlock] = create_bir_from_pir(pir, struct.get_blocks())
 	
 	generator.generate(bir, struct)
-	
-	var builder := ShaderBuilder.new()
 	builder.build_shader(struct)
 	
 	return builder
@@ -24,11 +23,11 @@ func build_from_data(data: Dictionary) -> GSLBuilder:
 
 func create_gir_from_data(data: Dictionary) -> GSLSocketGraph:
 	var assembler_gir := GraphAssembler.new()
-	var graph: GSLSocketGraph = assembler_gir.assemble(data, lib)
+	var gir: GSLSocketGraph = assembler_gir.assemble(data, lib)
 	
 	#var active_subgraph: GSLSocketGraph = graph.upstream_subgraph(graph.select_active_root())
 	
-	return graph
+	return gir
 
 
 func create_pir_from_gir(_graph: GSLSocketGraph) -> Array[Vertex]:
@@ -38,8 +37,8 @@ func create_pir_from_gir(_graph: GSLSocketGraph) -> Array[Vertex]:
 	return pir
 
 
-func create_bir_from_pir(pir: Array[Vertex]) -> Array[GSLBlock]:
+func create_bir_from_pir(pir: Array[Vertex], blocks: Array[GSLBlock]) -> Array[GSLBlock]:
 	var assembler_bir := BlockAssembler.new()
-	var bir: Array[GSLBlock] = assembler_bir.assemble(pir)
+	var bir: Array[GSLBlock] = assembler_bir.assemble(pir, blocks)
 	
 	return bir

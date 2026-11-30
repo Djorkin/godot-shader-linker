@@ -7,11 +7,6 @@ var dump_enabled: bool = false
 
 static var logger: GSLLogger
 
-static func get_logger() -> GSLLogger:
-	if logger == null:
-		logger = GSLLogger.new()
-	return logger
-
 const DUMP_NAME := "gsl_dump.log"
 var dump_file := GSLLogFile.new()
 
@@ -27,6 +22,28 @@ enum LogState {
 }
 
 signal message_emitted(message: String)
+
+const SEPARATOR := "-------------------------------------------------"
+
+
+static func get_logger() -> GSLLogger:
+	if logger == null:
+		logger = GSLLogger.new()
+		logger.load_settings()
+	return logger
+
+
+func load_settings() -> void:
+	debug_logging = bool(ProjectSettings.get_setting("gsl/debug_logging", debug_logging))
+	dump_enabled = bool(ProjectSettings.get_setting("gsl/dump_enabled", dump_enabled))
+	dump_file.set_dir(str(ProjectSettings.get_setting("gsl/dump_dir_path", dump_file.dir_path)))
+
+
+func frame(message: String, line: String) -> String:
+	if not message.contains("\n"):
+		return line
+	
+	return "%s\n%s\n%s" % [SEPARATOR, line, SEPARATOR]
 
 
 func log_(message: String, state: LogState = LogState.INFO) -> void:
@@ -75,7 +92,8 @@ func dump_success(message: String) -> void:
 
 func format_plain(message: String, state: LogState, tag: String) -> String:
 	var body := message.replace("\n", "\n\t")
-	return "[%s][%s] %s" % [tag, LogState.keys()[state], body]
+	
+	return frame(message, "[%s][%s] %s" % [tag, LogState.keys()[state], body])
 
 
 func format_bbcode(message: String, state: LogState) -> String:
@@ -86,7 +104,7 @@ func format_bbcode(message: String, state: LogState) -> String:
 		LogState.ERROR: color = Color(0.93, 0.16, 0.06)
 		LogState.DEBUG: color = Color(0.41, 0.41, 0.41)
 	
-	return "[color=#%s][%s] %s[/color]" % [color.to_html(), LogState.keys()[state], message]
+	return frame(message, "[color=#%s][%s] %s[/color]" % [color.to_html(), LogState.keys()[state], message])
 
 
 static func pretty_debug(value, indent: int = 0) -> String:
@@ -95,6 +113,7 @@ static func pretty_debug(value, indent: int = 0) -> String:
 	match typeof(value):
 		
 		TYPE_DICTIONARY:
+			
 			if value.is_empty():
 				return "{}"
 			
@@ -121,7 +140,6 @@ static func pretty_debug(value, indent: int = 0) -> String:
 			
 			#lines.append(prefix + "]")
 			return "\n".join(lines)
-		
 		_:
 			return str(value)
 

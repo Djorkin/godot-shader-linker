@@ -49,7 +49,7 @@ func set_node_name(name: String = "") -> void:
 		node_name = name
 
 
-func create_socket(socket: Socket) -> void:
+func create_socket(socket: GSLSocket) -> void:
 	if socket is InputSocket:
 		input_sockets.append(socket)
 		input_by_name[socket.get_name()] = socket

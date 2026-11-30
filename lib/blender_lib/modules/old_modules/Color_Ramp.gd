@@ -12,14 +12,14 @@ var colormap_uniform: GLSLResourceUniform = null
 func setup() -> void:
 	set_node_name("Color Ramp")
 	
-	create_socket(InputSocket.new("Fac", Socket.Type.FLOAT, 0.5))
-	create_socket(OutputSocket.new("Color", Socket.Type.VEC4))
-	create_socket(OutputSocket.new("Alpha", Socket.Type.FLOAT))
+	create_socket(InputSocket.new("Fac", GSLSocket.Type.FLOAT, 0.5))
+	create_socket(OutputSocket.new("Color", GSLSocket.Type.VEC4))
+	create_socket(OutputSocket.new("Alpha", GSLSocket.Type.FLOAT))
 	
 	request_inc("COLOR_RAMP")
 	
 	colormap_uniform = GLSLResourceUniform.new(
-		Socket.Type.SAMPLER_2D,
+		GSLSocket.Type.SAMPLER_2D,
 		"colormap",
 		"",
 		gradient,
@@ -30,7 +30,7 @@ func setup() -> void:
 	
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"opt_mode",
 			mode,
 			GLSLUniform.Hint.ENUM,

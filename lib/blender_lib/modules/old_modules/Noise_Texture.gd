@@ -19,18 +19,18 @@ var normalize: bool = true
 func setup() -> void:
 	set_node_name("Noise Texture")
 	
-	create_socket(InputSocket.new("Vector", Socket.Type.VEC3, Vector3.ZERO))
-	create_socket(InputSocket.new("W", Socket.Type.FLOAT, 0.0))
-	create_socket(InputSocket.new("Scale", Socket.Type.FLOAT, 5.0))
-	create_socket(InputSocket.new("Detail", Socket.Type.FLOAT, 2.0).with_uniform_hint(GLSLUniform.Hint.RANGE, [0.0, 15.0, 0.1]))
-	create_socket(InputSocket.new("Roughness", Socket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0.0, 1.0, 0.01]))
-	create_socket(InputSocket.new("Lacunarity", Socket.Type.FLOAT, 2.0))
-	create_socket(InputSocket.new("Offset", Socket.Type.FLOAT, 0.0))
-	create_socket(InputSocket.new("Gain", Socket.Type.FLOAT, 0.5))
-	create_socket(InputSocket.new("Distortion", Socket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("Vector", GSLSocket.Type.VEC3, Vector3.ZERO))
+	create_socket(InputSocket.new("W", GSLSocket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("Scale", GSLSocket.Type.FLOAT, 5.0))
+	create_socket(InputSocket.new("Detail", GSLSocket.Type.FLOAT, 2.0).with_uniform_hint(GLSLUniform.Hint.RANGE, [0.0, 15.0, 0.1]))
+	create_socket(InputSocket.new("Roughness", GSLSocket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0.0, 1.0, 0.01]))
+	create_socket(InputSocket.new("Lacunarity", GSLSocket.Type.FLOAT, 2.0))
+	create_socket(InputSocket.new("Offset", GSLSocket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("Gain", GSLSocket.Type.FLOAT, 0.5))
+	create_socket(InputSocket.new("Distortion", GSLSocket.Type.FLOAT, 0.0))
 	
-	create_socket(OutputSocket.new("Value", Socket.Type.FLOAT))
-	create_socket(OutputSocket.new("Color", Socket.Type.VEC4))
+	create_socket(OutputSocket.new("Value", GSLSocket.Type.FLOAT))
+	create_socket(OutputSocket.new("Color", GSLSocket.Type.VEC4))
 	
 	request_inc("COORDS")
 	request_inc("TEX_COORD")
@@ -42,7 +42,7 @@ func setup() -> void:
 	
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"dimensions",
 			dimensions,
 			GLSLUniform.Hint.ENUM,
@@ -51,14 +51,14 @@ func setup() -> void:
 	)
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"fractal_type",
 			fractal_type,
 			GLSLUniform.Hint.ENUM,
 			["Multifractal", "Ridged Multifractal", "Hybrid Multifractal", "fBm", "Hetero Terrain"]
 		)
 	)
-	request_uniform(GLSLUniform.new(Socket.Type.BOOL, "normalize", normalize))
+	request_uniform(GLSLUniform.new(GSLSocket.Type.BOOL, "normalize", normalize))
 	
 	if dimensions != DimensionType.D1:
 		request_define(

@@ -9,10 +9,10 @@ var mode: int = Mode.RGB
 func setup() -> void:
 	set_node_name("Separate Color")
 	
-	create_socket(InputSocket.new("Color", Socket.Type.VEC4, Vector4(0.0, 0.0, 0.0, 1.0)))
-	create_socket(OutputSocket.new("R", Socket.Type.FLOAT)) # 0
-	create_socket(OutputSocket.new("G", Socket.Type.FLOAT)) # 1
-	create_socket(OutputSocket.new("B", Socket.Type.FLOAT)) # 2
+	create_socket(InputSocket.new("Color", GSLSocket.Type.VEC4, Vector4(0.0, 0.0, 0.0, 1.0)))
+	create_socket(OutputSocket.new("R", GSLSocket.Type.FLOAT)) # 0
+	create_socket(OutputSocket.new("G", GSLSocket.Type.FLOAT)) # 1
+	create_socket(OutputSocket.new("B", GSLSocket.Type.FLOAT)) # 2
 	
 	request_inc("COLOR_CONVERSIONS")
 	

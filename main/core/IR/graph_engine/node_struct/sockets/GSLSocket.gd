@@ -1,12 +1,11 @@
 @tool 
 @abstract
-class_name Socket
+class_name GSLSocket
 extends GSLFragment # Расширение от фрагмента ложно
 # Но это сознательное техническое решение, что бы GSLRef мог иметь типизированный интерфейс 
 
 
 var source: GSLDefinition = null
-var is_connected: bool = false
 var display_name: String = ""
 
 

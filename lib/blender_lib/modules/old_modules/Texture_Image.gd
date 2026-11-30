@@ -22,9 +22,9 @@ var image_texture_uniform: GLSLResourceUniform = null
 func setup() -> void:
 	set_node_name("Texture Image")
 	
-	create_socket(InputSocket.new("Vector", Socket.Type.VEC3, Vector3.ZERO))
-	create_socket(OutputSocket.new("Color", Socket.Type.VEC4))
-	create_socket(OutputSocket.new("Alpha", Socket.Type.FLOAT))
+	create_socket(InputSocket.new("Vector", GSLSocket.Type.VEC3, Vector3.ZERO))
+	create_socket(OutputSocket.new("Color", GSLSocket.Type.VEC4))
+	create_socket(OutputSocket.new("Alpha", GSLSocket.Type.FLOAT))
 	
 	request_inc("COORDS")
 	request_inc("COLOR_CONVERSIONS")
@@ -34,7 +34,7 @@ func setup() -> void:
 	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.OBJECT_NORMAL))
 	
 	image_texture_uniform = GLSLResourceUniform.new(
-		Socket.Type.SAMPLER_2D,
+		GSLSocket.Type.SAMPLER_2D,
 		"image_texture",
 		image_path,
 		null,
@@ -44,7 +44,7 @@ func setup() -> void:
 	request_resource_uniform(image_texture_uniform)
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"interpolation",
 			interpolation,
 			GLSLUniform.Hint.ENUM,
@@ -53,7 +53,7 @@ func setup() -> void:
 	)
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"projection",
 			projection,
 			GLSLUniform.Hint.ENUM,
@@ -62,7 +62,7 @@ func setup() -> void:
 	)
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.FLOAT,
+			GSLSocket.Type.FLOAT,
 			"box_blend",
 			box_blend,
 			GLSLUniform.Hint.RANGE,
@@ -71,7 +71,7 @@ func setup() -> void:
 	)
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"extension",
 			extension,
 			GLSLUniform.Hint.ENUM,
@@ -80,7 +80,7 @@ func setup() -> void:
 	)
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"color_space",
 			color_space,
 			GLSLUniform.Hint.ENUM,
@@ -89,7 +89,7 @@ func setup() -> void:
 	)
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"alpha_mode",
 			alpha_mode,
 			GLSLUniform.Hint.ENUM,

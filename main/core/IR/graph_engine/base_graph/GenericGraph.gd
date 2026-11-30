@@ -147,7 +147,7 @@ func clear_edges() -> void:
 
 
 func debug_vertices(name: String = "") -> void:
-	logger.log_debug("\n debug_vertices: graph(%s) \n" % [name])
+	logger.log_debug("debug_vertices: graph(%s)" % [name])
 	
 	for vertex in vertex_set.values():
 		logger.log_debug("owner_node_id(%s) vertex(%s (%s))" 
@@ -155,7 +155,7 @@ func debug_vertices(name: String = "") -> void:
 
 
 func debug_edges(name: String = "") -> void:
-	logger.log_debug("\n debug_edges: graph(%s) \n" % [name])
+	logger.log_debug("debug_edges: graph(%s)" % [name])
 	
 	if edges.size() == 0:
 		logger.log_debug("No edges in graph")

@@ -54,8 +54,8 @@ var clamp_result: bool = false
 func setup() -> void:
 	set_node_name("Math")
 	
-	create_socket(InputSocket.new("A", Socket.Type.FLOAT, 0.0))
-	create_socket(InputSocket.new("B", Socket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("A", GSLSocket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("B", GSLSocket.Type.FLOAT, 0.0))
 	
 	var needs_c := false
 	var c_default := 0.0
@@ -70,7 +70,7 @@ func setup() -> void:
 		Operation.WRAP:
 			needs_c = true
 			c_default = 1.0
-			get_input_sockets()[1] = InputSocket.new("B", Socket.Type.FLOAT, 0.0)
+			get_input_sockets()[1] = InputSocket.new("B", GSLSocket.Type.FLOAT, 0.0)
 		Operation.SMOOTH_MINIMUM, Operation.SMOOTH_MAXIMUM:
 			needs_c = true
 			c_default = 1.0
@@ -78,14 +78,14 @@ func setup() -> void:
 			pass
 	
 	if needs_c:
-		create_socket(InputSocket.new("C", Socket.Type.FLOAT, c_default))
+		create_socket(InputSocket.new("C", GSLSocket.Type.FLOAT, c_default))
 	
-	create_socket(OutputSocket.new("Value", Socket.Type.FLOAT)) # 0
+	create_socket(OutputSocket.new("Value", GSLSocket.Type.FLOAT)) # 0
 	
 	request_inc("MATH")
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"operation",
 			operation,
 			GLSLUniform.Hint.ENUM,
@@ -135,7 +135,7 @@ func setup() -> void:
 			]
 		)
 	)
-	request_uniform(GLSLUniform.new(Socket.Type.BOOL, "clamp_result", clamp_result))
+	request_uniform(GLSLUniform.new(GSLSocket.Type.BOOL, "clamp_result", clamp_result))
 	
 	request_template(
 		GLSLCodeTemplate.new(

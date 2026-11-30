@@ -5,10 +5,10 @@ extends GLSLModule
 func setup() -> void:
 	set_node_name("Separate XYZ")
 	
-	create_socket(InputSocket.new("Vector", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
-	create_socket(OutputSocket.new("X", Socket.Type.FLOAT)) # 0
-	create_socket(OutputSocket.new("Y", Socket.Type.FLOAT)) # 1
-	create_socket(OutputSocket.new("Z", Socket.Type.FLOAT)) # 2
+	create_socket(InputSocket.new("Vector", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+	create_socket(OutputSocket.new("X", GSLSocket.Type.FLOAT)) # 0
+	create_socket(OutputSocket.new("Y", GSLSocket.Type.FLOAT)) # 1
+	create_socket(OutputSocket.new("Z", GSLSocket.Type.FLOAT)) # 2
 	
 	request_template(
 		GLSLCodeTemplate.new(

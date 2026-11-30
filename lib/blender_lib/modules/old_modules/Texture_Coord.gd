@@ -5,13 +5,13 @@ extends GLSLModule
 func setup() -> void:
 	set_node_name("Texture Coordinate")
 	
-	create_socket(OutputSocket.new("Generated", Socket.Type.VEC3)) # 0
-	create_socket(OutputSocket.new("Normal", Socket.Type.VEC3)) # 1
-	create_socket(OutputSocket.new("UV", Socket.Type.VEC3)) # 2
-	create_socket(OutputSocket.new("Object", Socket.Type.VEC3)) # 3
-	create_socket(OutputSocket.new("Camera", Socket.Type.VEC3)) # 4
-	create_socket(OutputSocket.new("Window", Socket.Type.VEC3)) # 5
-	create_socket(OutputSocket.new("Reflection", Socket.Type.VEC3)) # 6
+	create_socket(OutputSocket.new("Generated", GSLSocket.Type.VEC3)) # 0
+	create_socket(OutputSocket.new("Normal", GSLSocket.Type.VEC3)) # 1
+	create_socket(OutputSocket.new("UV", GSLSocket.Type.VEC3)) # 2
+	create_socket(OutputSocket.new("Object", GSLSocket.Type.VEC3)) # 3
+	create_socket(OutputSocket.new("Camera", GSLSocket.Type.VEC3)) # 4
+	create_socket(OutputSocket.new("Window", GSLSocket.Type.VEC3)) # 5
+	create_socket(OutputSocket.new("Reflection", GSLSocket.Type.VEC3)) # 6
 	
 	request_inc("COORDS")
 	request_inc("TEX_COORD")
@@ -27,7 +27,7 @@ func setup() -> void:
 	request_shared_var(
 		GLSLSharedVarRequest.new(
 			-1,
-			GLSLSharedVar.new("sv_normal", Socket.Type.VEC3, GLSLCodeTemplate.Stage.VERTEX))
+			GLSLSharedVar.new("sv_normal", GSLSocket.Type.VEC3, GLSLCodeTemplate.Stage.VERTEX))
 			.bind_to_socket(SocketBind.ANY_SOCKET, true, 1)
 		)
 	

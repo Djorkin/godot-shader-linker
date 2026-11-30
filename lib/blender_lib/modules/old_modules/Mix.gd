@@ -37,24 +37,24 @@ func setup() -> void:
 	
 	match mix_data_type:
 		DataType.COLOR_TYPE:
-			create_socket(InputSocket.new("Factor", Socket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1]))
-			create_socket(InputSocket.new("A_Color", Socket.Type.VEC4, Vector4(0.5, 0.5, 0.5, 1.0)).with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR))
-			create_socket(InputSocket.new("B_Color", Socket.Type.VEC4, Vector4(0.5, 0.5, 0.5, 1.0)).with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR))
+			create_socket(InputSocket.new("Factor", GSLSocket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1]))
+			create_socket(InputSocket.new("A_Color", GSLSocket.Type.VEC4, Vector4(0.5, 0.5, 0.5, 1.0)).with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR))
+			create_socket(InputSocket.new("B_Color", GSLSocket.Type.VEC4, Vector4(0.5, 0.5, 0.5, 1.0)).with_uniform_hint(GLSLUniform.Hint.SOURCE_COLOR))
 		DataType.VECTOR_TYPE:
 			if vector_factor_mode == VectorFactorMode.UNIFORM:
-				create_socket(InputSocket.new("Factor", Socket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1]))
+				create_socket(InputSocket.new("Factor", GSLSocket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1]))
 			else:
-				create_socket(InputSocket.new("NonUniformFactor", Socket.Type.VEC3, Vector3(0.5, 0.5, 0.5)))
-			create_socket(InputSocket.new("A_Vector", Socket.Type.VEC3, Vector3(0.5, 0.5, 0.5)))
-			create_socket(InputSocket.new("B_Vector", Socket.Type.VEC3, Vector3(0.5, 0.5, 0.5)))
+				create_socket(InputSocket.new("NonUniformFactor", GSLSocket.Type.VEC3, Vector3(0.5, 0.5, 0.5)))
+			create_socket(InputSocket.new("A_Vector", GSLSocket.Type.VEC3, Vector3(0.5, 0.5, 0.5)))
+			create_socket(InputSocket.new("B_Vector", GSLSocket.Type.VEC3, Vector3(0.5, 0.5, 0.5)))
 		_:
-			create_socket(InputSocket.new("Factor", Socket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1]))
-			create_socket(InputSocket.new("A_Float", Socket.Type.FLOAT, 0.0))
-			create_socket(InputSocket.new("B_Float", Socket.Type.FLOAT, 0.0))
+			create_socket(InputSocket.new("Factor", GSLSocket.Type.FLOAT, 0.5).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1]))
+			create_socket(InputSocket.new("A_Float", GSLSocket.Type.FLOAT, 0.0))
+			create_socket(InputSocket.new("B_Float", GSLSocket.Type.FLOAT, 0.0))
 	
-	create_socket(OutputSocket.new("Color", Socket.Type.VEC4))
-	create_socket(OutputSocket.new("Vector", Socket.Type.VEC3))
-	create_socket(OutputSocket.new("Value", Socket.Type.FLOAT))
+	create_socket(OutputSocket.new("Color", GSLSocket.Type.VEC4))
+	create_socket(OutputSocket.new("Vector", GSLSocket.Type.VEC3))
+	create_socket(OutputSocket.new("Value", GSLSocket.Type.FLOAT))
 	
 	if mix_data_type == DataType.COLOR_TYPE:
 		request_inc("COLOR_CONVERSIONS")
@@ -64,14 +64,14 @@ func setup() -> void:
 	
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"mix_data_type",
 			mix_data_type,
 			GLSLUniform.Hint.ENUM,
 			["Float", "Vector", "Color"]
 		)
 	)
-	request_uniform(GLSLUniform.new(Socket.Type.BOOL, "clamp_factor", clamp_factor))
+	request_uniform(GLSLUniform.new(GSLSocket.Type.BOOL, "clamp_factor", clamp_factor))
 	
 	var blend_func := _build_color_blend_func()
 	var func_name := _vector_func_name()
@@ -81,14 +81,14 @@ func setup() -> void:
 		DataType.COLOR_TYPE:
 			request_uniform(
 				GLSLUniform.new(
-					Socket.Type.INT,
+					GSLSocket.Type.INT,
 					"mix_blend_type",
 					mix_blend_type,
 					GLSLUniform.Hint.ENUM,
 					["Mix","Darken","Multiply","Color Burn","Lighten","Screen","Color Dodge","Add","Overlay","Soft Light","Linear Light","Difference","Exclusion","Subtract","Divide","Hue","Saturation","Color","Value"]
 				)
 			)
-			request_uniform(GLSLUniform.new(Socket.Type.BOOL, "clamp_result", clamp_result))
+			request_uniform(GLSLUniform.new(GSLSocket.Type.BOOL, "clamp_result", clamp_result))
 			request_template(
 				GLSLCodeTemplate.new(
 					GLSLCodeTemplate.Stage.FUNCTIONS,
@@ -116,7 +116,7 @@ func setup() -> void:
 		DataType.VECTOR_TYPE:
 			request_uniform(
 				GLSLUniform.new(
-					Socket.Type.INT,
+					GSLSocket.Type.INT,
 					"vector_factor_mode",
 					vector_factor_mode,
 					GLSLUniform.Hint.ENUM,

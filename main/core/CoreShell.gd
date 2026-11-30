@@ -13,16 +13,9 @@ var saver: ShaderSaver = null
 
 func connect_module() -> void:
 	set_module_name(&"core")
-	logger.debug_logging = bool(ProjectSettings.get_setting("gsl/debug_logging", false))
 	request_setting(ModuleSetting.setting_toggle(&"debug_logging", "Debug Logging", logger.debug_logging))
-	
-	#region R-dump
-	logger.dump_enabled = bool(ProjectSettings.get_setting("gsl/dump_enabled", false))
 	request_setting(ModuleSetting.setting_toggle(&"dump_enabled", "Dump Log", logger.dump_enabled))
-	
-	logger.dump_file.set_dir(str(ProjectSettings.get_setting("gsl/dump_dir_path", logger.dump_file.dir_path)))
 	request_setting(ModuleSetting.setting_path(&"dump_dir_path", "Dump Dir", logger.dump_file.dir_path))
-	#endregion
 	
 	texture_base_dir = str(ProjectSettings.get_setting("gsl/texture_base_dir", texture_base_dir))
 	

@@ -5,20 +5,20 @@ extends GLSLModule
 func setup() -> void:
 	set_node_name("Bump")
 	
-	create_socket(InputSocket.new("Strength", Socket.Type.FLOAT, 1.0).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1 , 0.01]))
-	create_socket(InputSocket.new("Distance", Socket.Type.FLOAT, 0.001).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1000 , 0.001]))
-	create_socket(InputSocket.new("Filter_width", Socket.Type.FLOAT, 0.1).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 10, 0.001]))
-	create_socket(InputSocket.new("Height", Socket.Type.FLOAT, 1.0))
-	create_socket(InputSocket.new("Normal", Socket.Type.VEC3, Vector3.ZERO))
+	create_socket(InputSocket.new("Strength", GSLSocket.Type.FLOAT, 1.0).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1 , 0.01]))
+	create_socket(InputSocket.new("Distance", GSLSocket.Type.FLOAT, 0.001).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 1000 , 0.001]))
+	create_socket(InputSocket.new("Filter_width", GSLSocket.Type.FLOAT, 0.1).with_uniform_hint(GLSLUniform.Hint.RANGE, [0, 10, 0.001]))
+	create_socket(InputSocket.new("Height", GSLSocket.Type.FLOAT, 1.0))
+	create_socket(InputSocket.new("Normal", GSLSocket.Type.VEC3, Vector3.ZERO))
 	
-	create_socket(OutputSocket.new("Normal", Socket.Type.VEC3))
+	create_socket(OutputSocket.new("Normal", GSLSocket.Type.VEC3))
 	
 	request_inc("COORDS")
 	request_inc("EVAL")
 	request_inc("BUMP")
 	request_inc("TEX_COORD")
 	
-	request_uniform(GLSLUniform.new(Socket.Type.BOOL, "invert", false))
+	request_uniform(GLSLUniform.new(GSLSocket.Type.BOOL, "invert", false))
 	
 	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.WORLD_POS))
 	request_shared_var(GLSLSharedVarRequest.new(GLSLSharedVars.Var.GENERATED))
@@ -28,7 +28,7 @@ func setup() -> void:
 	request_eval(
 		GLSLEvalRequest.new(
 			GLSLEvalStruct.new(
-				Socket.Type.FLOAT,
+				GSLSocket.Type.FLOAT,
 				[GLSLEvalStruct.Dependency.GENERATED, GLSLEvalStruct.Dependency.OBJECT, GLSLEvalStruct.Dependency.WORLD_POS],
 				"eval_height")
 				).bind_to_socket(3, true, 0))

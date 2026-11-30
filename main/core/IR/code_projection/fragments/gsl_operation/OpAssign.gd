@@ -31,10 +31,6 @@ func get_dependencies() -> Array[GSLFragment]:
 	return [rv]
 
 
-func set_child(index: int, child: GSLFragment) -> void:
-	if index == 0:
-		lv = child
-	elif index == 1:
-		rv = child
-	else:
-		push_error("Invalid index")
+func with_children(children: Array[GSLFragment]) -> GSLOperation:
+	return copy_identity_to(OpAssign.new(children[0], children[1]))
+

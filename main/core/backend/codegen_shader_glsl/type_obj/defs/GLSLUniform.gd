@@ -195,7 +195,7 @@ func format_hint_params(params) -> String:
 	
 	if params is Array:
 		var parts: Array[String] = []
-	
+		
 		for value in params:
 			if value is String:
 				parts.append('"%s"' % value)
@@ -223,7 +223,7 @@ func format_hint_suffix(params) -> String:
 
 
 func convert_into_declaration() -> String:
-	var code := "%s %s %s_%s" % ["uniform", get_type_name(), name, owner_node_id]
+	var code := "uniform %s %s" % [get_type_name(), convert_into_evaluation()]
 	
 	var hint_str := get_hint_string()
 	if hint_str != "":
@@ -231,13 +231,10 @@ func convert_into_declaration() -> String:
 	
 	var default_value_str := get_default_value_string()
 	if default_value_str != "":
-		code += " = %s" % default_value_str
+		code += " = %s" % default_value_str 
 	
-	code += ";"
-	return code
+	return code + ";"
 
 
 func convert_into_evaluation() -> String:
-	var code := "%s_%s" % [name, owner_node_id]
-	
-	return code
+	return get_code_name()

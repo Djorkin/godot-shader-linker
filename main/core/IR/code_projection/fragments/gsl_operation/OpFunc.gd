@@ -30,3 +30,7 @@ func build_edges(graph: GenericGraph) -> void:
 	
 	for body_fragment in body:
 		graph.add_edge(Edge.new(get_id(), body_fragment.get_id()))
+
+
+func with_children(children: Array[GSLFragment]) -> GSLOperation:
+	return copy_identity_to(OpFunc.new(name, children.slice(0, args.size()), children.slice(args.size())))

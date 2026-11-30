@@ -12,6 +12,6 @@ func get_code() -> String:
 
 
 func build_shader(struct: CodeStruct) -> String:
-	code = "shader_type spatial;\n" + "\n".join(struct.get_code())
+	code = "\n".join(struct.get_code())
 	logger.log_debug(code)
 	return code

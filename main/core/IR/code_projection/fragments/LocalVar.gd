@@ -10,8 +10,8 @@ func _init( _type: GSLDefinition.Type, _name: StringName,) -> void:
 
 
 func convert_into_declaration() -> String:
-	return ("%s out_%s_%s" % [SocketCompatibility.TYPE_TO_GLSL.get(type, ""), str(name), owner_node_id] )
+	return "%s %s" % [SocketCompatibility.TYPE_TO_GLSL.get(type, ""), convert_into_evaluation()]
 
 
 func convert_into_evaluation() -> String:
-	return ("out_%s_%s" % [str(name), owner_node_id])
+	return "out_" + get_code_name()

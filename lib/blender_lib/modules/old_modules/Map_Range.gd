@@ -16,29 +16,29 @@ func setup() -> void:
 	var is_vec := int(data_type) == DataType.VECTOR
 	
 	if is_vec:
-		create_socket(InputSocket.new("Vector", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
-		create_socket(InputSocket.new("From Min", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
-		create_socket(InputSocket.new("From Max", Socket.Type.VEC3, Vector3(1.0, 1.0, 1.0)))
-		create_socket(InputSocket.new("To Min", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
-		create_socket(InputSocket.new("To Max", Socket.Type.VEC3, Vector3(1.0, 1.0, 1.0)))
+		create_socket(InputSocket.new("Vector", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+		create_socket(InputSocket.new("From Min", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+		create_socket(InputSocket.new("From Max", GSLSocket.Type.VEC3, Vector3(1.0, 1.0, 1.0)))
+		create_socket(InputSocket.new("To Min", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+		create_socket(InputSocket.new("To Max", GSLSocket.Type.VEC3, Vector3(1.0, 1.0, 1.0)))
 	else:
-		create_socket(InputSocket.new("Value", Socket.Type.FLOAT, 0.0))
-		create_socket(InputSocket.new("From Min", Socket.Type.FLOAT, 0.0))
-		create_socket(InputSocket.new("From Max", Socket.Type.FLOAT, 1.0))
-		create_socket(InputSocket.new("To Min", Socket.Type.FLOAT, 0.0))
-		create_socket(InputSocket.new("To Max", Socket.Type.FLOAT, 1.0))
+		create_socket(InputSocket.new("Value", GSLSocket.Type.FLOAT, 0.0))
+		create_socket(InputSocket.new("From Min", GSLSocket.Type.FLOAT, 0.0))
+		create_socket(InputSocket.new("From Max", GSLSocket.Type.FLOAT, 1.0))
+		create_socket(InputSocket.new("To Min", GSLSocket.Type.FLOAT, 0.0))
+		create_socket(InputSocket.new("To Max", GSLSocket.Type.FLOAT, 1.0))
 	
 	if int(mode) == Mode.STEPPED:
 		if is_vec:
-			create_socket(InputSocket.new("Steps", Socket.Type.VEC3, Vector3(4.0, 4.0, 4.0)))
+			create_socket(InputSocket.new("Steps", GSLSocket.Type.VEC3, Vector3(4.0, 4.0, 4.0)))
 		else:
-			create_socket(InputSocket.new("Steps", Socket.Type.FLOAT, 4.0))
+			create_socket(InputSocket.new("Steps", GSLSocket.Type.FLOAT, 4.0))
 	
-	create_socket(OutputSocket.new("Result", Socket.Type.VEC3 if is_vec else Socket.Type.FLOAT))
+	create_socket(OutputSocket.new("Result", GSLSocket.Type.VEC3 if is_vec else GSLSocket.Type.FLOAT))
 	
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"data_type",
 			data_type,
 			GLSLUniform.Hint.ENUM,
@@ -47,14 +47,14 @@ func setup() -> void:
 	)
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"mode",
 			mode,
 			GLSLUniform.Hint.ENUM,
 			["Linear", "Stepped", "Smoothstep", "Smootherstep"]
 		)
 	)
-	request_uniform(GLSLUniform.new(Socket.Type.BOOL, "clamp", clamp))
+	request_uniform(GLSLUniform.new(GSLSocket.Type.BOOL, "clamp", clamp))
 	
 	var result_expr := _get_result_expr()
 	

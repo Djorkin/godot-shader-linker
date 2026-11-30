@@ -16,5 +16,11 @@ func recurse(refunc: Callable) -> void:
 		child.recurse(refunc)
 
 
-func set_child(index: int, child: GSLFragment) -> void:
-	get_children()[index] = child
+@abstract
+func with_children(children: Array[GSLFragment]) -> GSLOperation
+
+
+func copy_identity_to(operation: GSLOperation) -> GSLOperation:
+	operation.set_id(get_id())
+	operation.set_owner_node_id(owner_node_id)
+	return operation

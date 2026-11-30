@@ -4,16 +4,30 @@ class_name GLSLFunc
 
 var declarations: Array[GSLFragment] = []
 
-var type: String
+
+const TYPE_VOID: String = "void"
+const TYPE_FLOAT: String = "float"
+const TYPE_VEC2: String = "vec2"
+const TYPE_VEC3: String = "vec3"
+const TYPE_VEC4: String = "vec4"
+
+var return_type: String
 
 
-func _init(_type: String = "void", _name: String = "", _args: Array[GSLFragment] = [], _body: Array[GSLFragment] = []) -> void:
-	super()
-	type = _type
+func _init(_type: String = TYPE_VOID, _name: String = "", _args: Array[GSLFragment] = [], _body: Array[GSLFragment] = []) -> void:
+	super(_name, _args, _body)
+	return_type = _type
 
 
 func add_declaration(fragment: GSLFragment) -> void:
 	declarations.append(fragment)
+
+
+func with_children(children: Array[GSLFragment]) -> GSLOperation:
+	var copy := GLSLFunc.new(return_type, name, children.slice(0, args.size()), children.slice(args.size()))
+	copy.declarations = declarations.duplicate()
+	return copy_identity_to(copy)
+
 
 func convert_into_evaluation() -> String:
 	var lines: Array[String] = []
@@ -27,7 +41,7 @@ func convert_into_evaluation() -> String:
 	return """%s %s(%s) {
 %s
 }""" % [
-		type,
+		return_type,
 		name,
 		", ".join(args),
 		"\n".join(lines)

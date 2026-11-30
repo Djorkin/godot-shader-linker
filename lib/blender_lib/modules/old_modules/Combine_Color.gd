@@ -9,10 +9,10 @@ var mode: int = Mode.RGB
 func setup() -> void:
 	set_node_name("Combine Color")
 	
-	create_socket(InputSocket.new("R", Socket.Type.FLOAT, 0.0))
-	create_socket(InputSocket.new("G", Socket.Type.FLOAT, 0.0))
-	create_socket(InputSocket.new("B", Socket.Type.FLOAT, 0.0))
-	create_socket(OutputSocket.new("Color", Socket.Type.VEC4)) # 0
+	create_socket(InputSocket.new("R", GSLSocket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("G", GSLSocket.Type.FLOAT, 0.0))
+	create_socket(InputSocket.new("B", GSLSocket.Type.FLOAT, 0.0))
+	create_socket(OutputSocket.new("Color", GSLSocket.Type.VEC4)) # 0
 	
 	request_inc("COLOR_CONVERSIONS")
 	

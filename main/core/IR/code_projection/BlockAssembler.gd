@@ -4,16 +4,9 @@ class_name BlockAssembler
 
 var logger: GSLLogger = GSLLogger.get_logger()
 
-var blocks: Array[GSLBlock] = [
-	IncBlock.new(),
-	UniformBlock.new(),
-	FragmentBlock.new()
-]
 
-
-
-func assemble(pir: Array[Vertex]) -> Array[GSLBlock]:
-	var blocker := GSLFragmentBlocker.new()
-	var bir: Array[GSLBlock] = blocker.build_blocks(blocks, pir)
+func assemble(pir: Array[Vertex], blocks: Array[GSLBlock]) -> Array[GSLBlock]:
+	for block in blocks:
+		block.capture(pir)
 	
-	return bir
+	return blocks

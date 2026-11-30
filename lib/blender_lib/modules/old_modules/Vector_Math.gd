@@ -40,7 +40,7 @@ var operation: int = Operation.ADD
 func setup() -> void:
 	set_node_name("Vector Math")
 	
-	create_socket(InputSocket.new("A", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+	create_socket(InputSocket.new("A", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
 	
 	var op := int(operation)
 	var unary_ops := PackedInt32Array([
@@ -65,7 +65,7 @@ func setup() -> void:
 	if op in unary_ops:
 		pass
 	elif op == Operation.SCALE:
-		create_socket(InputSocket.new("B", Socket.Type.FLOAT, 1.0))
+		create_socket(InputSocket.new("B", GSLSocket.Type.FLOAT, 1.0))
 	elif op in [
 		Operation.ADD,
 		Operation.SUBTRACT,
@@ -83,31 +83,31 @@ func setup() -> void:
 		Operation.POWER,
 		Operation.SNAP,
 	]:
-		create_socket(InputSocket.new("B", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+		create_socket(InputSocket.new("B", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
 	elif op in ternary_ops:
 		match op:
 			Operation.REFRACT:
-				create_socket(InputSocket.new("B", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
-				create_socket(InputSocket.new("C", Socket.Type.FLOAT, 1.45))
+				create_socket(InputSocket.new("B", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+				create_socket(InputSocket.new("C", GSLSocket.Type.FLOAT, 1.45))
 			Operation.FACEFORWARD:
-				create_socket(InputSocket.new("B", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
-				create_socket(InputSocket.new("C", Socket.Type.VEC3, Vector3(0.0, 0.0, 1.0)))
+				create_socket(InputSocket.new("B", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+				create_socket(InputSocket.new("C", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 1.0)))
 			Operation.MULTIPLY_ADD:
-				create_socket(InputSocket.new("B", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
-				create_socket(InputSocket.new("C", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+				create_socket(InputSocket.new("B", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+				create_socket(InputSocket.new("C", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
 			Operation.WRAP:
-				create_socket(InputSocket.new("B", Socket.Type.VEC3, Vector3(1.0, 1.0, 1.0)))
-				create_socket(InputSocket.new("C", Socket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
+				create_socket(InputSocket.new("B", GSLSocket.Type.VEC3, Vector3(1.0, 1.0, 1.0)))
+				create_socket(InputSocket.new("C", GSLSocket.Type.VEC3, Vector3(0.0, 0.0, 0.0)))
 			_:
 				pass
 	
-	create_socket(OutputSocket.new("Vector", Socket.Type.VEC3))
-	create_socket(OutputSocket.new("Value", Socket.Type.FLOAT))
+	create_socket(OutputSocket.new("Vector", GSLSocket.Type.VEC3))
+	create_socket(OutputSocket.new("Value", GSLSocket.Type.FLOAT))
 	
 	request_inc("MATH")
 	request_uniform(
 		GLSLUniform.new(
-			Socket.Type.INT,
+			GSLSocket.Type.INT,
 			"operation",
 			operation,
 			GLSLUniform.Hint.ENUM,

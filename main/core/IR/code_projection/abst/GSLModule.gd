@@ -6,14 +6,14 @@ extends GSLNode
 var frag_counter: int = 0
 var registered_defs: Dictionary[StringName, GSLDefinition] = {}
 
-var ref_by_socket: Dictionary[Socket, GSLRef] = {}
+var ref_by_socket: Dictionary[GSLSocket, GSLRef] = {}
 var ref_by_definition: Dictionary[GSLDefinition, GSLRef] = {}
 
 var local_graph := GSLVertexGraph.new()
 var eval_roots: Array[GSLOperation] = []
 
 
-func create_socket(socket: Socket) -> void:
+func create_socket(socket: GSLSocket) -> void:
 	super(socket)
 	stamp(socket)
 	stamp(socket.source)
@@ -28,6 +28,37 @@ func get_eval_roots() -> Array[GSLOperation]:
 	return eval_roots
 
 
+func get_or_create_socket_ref(socket: GSLSocket) -> GSLRef:
+	if ref_by_socket.has(socket):
+		return ref_by_socket[socket]
+	
+	var ref := GSLRef.new(socket)
+	ref_by_socket[socket] = ref
+	
+	return ref
+
+
+func add_vertex(frag: GSLFragment) -> void:
+	stamp(frag)
+	
+	if local_graph.vertex_set.has(frag.get_id()):
+		return
+	
+	local_graph.add_vertex(frag)
+
+
+func stamp(frag: GSLFragment) -> void:
+	if frag.get_id() != "":
+		return
+	
+	frag.set_owner_node_id(get_id())
+	frag_counter += 1
+	frag.set_id("%s/%d" % [get_id(), frag_counter])
+
+
+
+#region DSL
+
 func assign_(a: GSLFragment, b: GSLFragment) -> OpAssign:
 	var assign_op := OpAssign.new(a, b)
 	return assign_op 
@@ -36,16 +67,6 @@ func assign_(a: GSLFragment, b: GSLFragment) -> OpAssign:
 func call_(name: StringName) -> OpCall:
 	var call_op := OpCall.new(name)
 	return call_op
-
-
-func get_or_create_socket_ref(socket: Socket) -> GSLRef:
-	if ref_by_socket.has(socket):
-		return ref_by_socket[socket]
-	
-	var ref := GSLRef.new(socket)
-	ref_by_socket[socket] = ref
-	
-	return ref
 
 
 func in_socket_(key: Variant) -> GSLRef:
@@ -108,20 +129,4 @@ func param_(name: StringName) -> GSLRef:
 func local_var_(type: GSLDefinition.Type, name: StringName,) -> GSLVar:
 	return GSLVar.new(type, name)
 
-
-func add_vertex(frag: GSLFragment) -> void:
-	stamp(frag)
-	
-	if local_graph.vertex_set.has(frag.get_id()):
-		return
-	
-	local_graph.add_vertex(frag)
-
-
-func stamp(frag: GSLFragment) -> void:
-	if frag.get_id() != "":
-		return
-	
-	frag.set_owner_node_id(get_id())
-	frag_counter += 1
-	frag.set_id("%s/%d" % [get_id(), frag_counter])
+#endregion

@@ -6,15 +6,15 @@
 #
 #func setup() -> void:
 	#set_node_name("Mapping")
-	#create_socket(InputSocket.new("Vector", Socket.Type.VEC3, Vector3.ZERO))
-	#create_socket(InputSocket.new("Location", Socket.Type.VEC3, Vector3.ZERO))
-	#create_socket(InputSocket.new("Rotation", Socket.Type.VEC3, Vector3.ZERO))
-	#create_socket(InputSocket.new("Scale", Socket.Type.VEC3, Vector3.ONE))
-	#create_socket(OutputSocket.new("Vector", Socket.Type.VEC3))
+	#create_socket(InputSocket.new("Vector", GSLSocket.Type.VEC3, Vector3.ZERO))
+	#create_socket(InputSocket.new("Location", GSLSocket.Type.VEC3, Vector3.ZERO))
+	#create_socket(InputSocket.new("Rotation", GSLSocket.Type.VEC3, Vector3.ZERO))
+	#create_socket(InputSocket.new("Scale", GSLSocket.Type.VEC3, Vector3.ONE))
+	#create_socket(OutputSocket.new("Vector", GSLSocket.Type.VEC3))
 	#
 	#request_uniform(
 		#GLSLUniform.new(
-			#Socket.Type.INT, 
+			#GSLSocket.Type.INT, 
 			#"MappingType", 
 			#MappingType.POINT, 
 			#GLSLUniform.Hint.ENUM, 

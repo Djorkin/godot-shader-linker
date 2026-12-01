@@ -59,7 +59,6 @@ const HINT_COMPATIBILITY := {
 	Hint.NORMAL_ROUGHNESS_TEXTURE: [Type.SAMPLER_2D]
 }
 
-var default_value
 var hint: Hint
 var hint_params
 
@@ -67,7 +66,7 @@ var hint_params
 func _init(_type: Type, _name: StringName, _default_value = null) -> void:
 	type = _type
 	name = _name
-	default_value = _default_value
+	value = _default_value
 
 
 func hint_(_hint: Hint, _params = null) -> GLSLUniform:
@@ -140,32 +139,32 @@ func get_hint_string() -> String:
 			return ""
 
 
-func get_default_value_string() -> String:
-	if default_value == null:
+func get_value_string() -> String:
+	if value == null:
 		return ""
 	
 	match type:
 		Type.BOOL:
-			return "true" if bool(default_value) else "false"
+			return "true" if bool(value) else "false"
 		
 		Type.INT:
-			return str(int(default_value))
+			return str(int(value))
 		
 		Type.FLOAT:
-			var f := float(default_value)
+			var f := float(value)
 			return "%s" % f
 		
 		Type.VEC2:
-			var v: Vector2 = default_value
+			var v: Vector2 = value
 			return "vec2(%s, %s)" % [v.x, v.y]
 		
 		Type.VEC3:
-			var v: Vector3 = default_value
+			var v: Vector3 = value
 			return "vec3(%s, %s, %s)" % [v.x, v.y, v.z]
 		
 		Type.VEC4:
-			if default_value is Vector4:
-				var v: Vector4 = default_value
+			if value is Vector4:
+				var v: Vector4 = value
 				return "vec4(%s, %s, %s, %s)" % [v.x, v.y, v.z, v.w]
 			return "vec4(0.0, 0.0, 0.0, 1.0)"
 		
@@ -229,9 +228,9 @@ func convert_into_declaration() -> String:
 	if hint_str != "":
 		code += " : %s" % hint_str
 	
-	var default_value_str := get_default_value_string()
-	if default_value_str != "":
-		code += " = %s" % default_value_str 
+	var value_str := get_value_string()
+	if value_str != "":
+		code += " = %s" % value_str 
 	
 	return code + ";"
 

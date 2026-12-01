@@ -187,13 +187,25 @@ func should_ignore_param(node: GSLNode, key: String) -> bool:
 #endregion
 
 func apply_param(node: GSLNode, key: String, value) -> void:
-	#if node.has_method("set_%s" % key):
-		#node.call("set_%s" % key, value)
-		#return
+	var input_key := key.to_lower().replace(" ", "_")
 	
-	#logger.log_debug("apply_param: %s, %s, %s, %s" % [node.node_name, key, value, typeof(value)])
-	#node.set_uniform_override(key, value)
-	pass
+	for socket in node.get_input_sockets():
+		if String(socket.get_name()).to_lower().replace(" ", "_") == input_key:
+			socket.replace_socket_value(value)
+			return
+	
+	var param_key := key.to_snake_case()
+	for definition: GSLDefinition in node.registered_defs.values():
+		if String(definition.get_name()).to_snake_case() != param_key:
+			continue
+		
+		# В общем реестре определений, также лежат определения выходных сокетов (игнорируем их)
+		var output := node.get_output_socket_by_name(definition.get_name())
+		if output != null and output.source == definition:
+			continue
+		
+		definition.replace_value(value)
+		return
 
 
 func connect_links(graph: GSLSocketGraph, links) -> void:

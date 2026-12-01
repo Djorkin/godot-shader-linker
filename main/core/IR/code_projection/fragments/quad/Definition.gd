@@ -6,15 +6,18 @@ extends GSLFragment
 var name: StringName
 var type: Type
 var semantic: Semantic
+var value: Variant
 
+
+
+func replace_value(_value: Variant) -> void:
+	value = _value
 
 func get_name() -> StringName:
 	return name
 
-
 func get_code_name() -> String:
 	return "%s_%s" % [String(name).to_snake_case(), owner_node_id]
-
 
 func get_type() -> int:
 	return type

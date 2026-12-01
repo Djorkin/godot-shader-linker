@@ -23,3 +23,7 @@ func get_type() -> int:
 
 func get_semantic() -> int:
 	return source.get_semantic()
+
+
+func replace_socket_value(value: Variant) -> void:
+	source.replace_value(value)

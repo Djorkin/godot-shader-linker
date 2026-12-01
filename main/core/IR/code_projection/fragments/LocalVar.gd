@@ -4,7 +4,7 @@ class_name GSLLocalVar
 
 
 
-func _init( _type: GSLDefinition.Type, _name: StringName,) -> void:
+func _init(_type: GSLDefinition.Type, _name: StringName,) -> void:
 	name = _name
 	type = _type
 

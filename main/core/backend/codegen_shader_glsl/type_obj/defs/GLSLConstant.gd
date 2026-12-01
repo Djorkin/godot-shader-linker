@@ -3,8 +3,6 @@ extends GSLDefinition
 class_name GLSLConstant
 
 
-var value: String
-
 
 func _init(_type: GSLDefinition.Type, _name: String, _value: String) -> void:
 	type = _type

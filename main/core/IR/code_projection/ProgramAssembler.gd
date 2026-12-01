@@ -5,33 +5,40 @@ class_name ProgramAssembler
 var logger: GSLLogger = GSLLogger.get_logger()
 
 
-func assemble(node_graph: GSLSocketGraph) -> Array[Vertex]:
+func assemble(gir: GSLSocketGraph) -> Array[Vertex]:
+	var pir: GSLGraph = build_program_graph(gir)
+	var roots: Array[Vertex] = get_roots_from_graph(gir)
+	var link_table: Dictionary[InputSocket, GSLDefinition] = build_link_table(gir)
+	var fragments: Array[Vertex] = linearize_graph(pir, roots)
+	var stage: GSLStage = GSLRefStage.new(link_table)
+	
+	return run_stage(stage, fragments)
+
+
+func build_program_graph(node_graph: GSLSocketGraph) -> GSLGraph:
 	var local_graphs: Array[GSLGraph] = build_eval_graphs(node_graph)
 	var program_graph: GSLGraph = collect(local_graphs)
-	var link_table: Dictionary[InputSocket, GSLDefinition] = build_link_table(node_graph)
 	
 	add_link_edges(node_graph, program_graph)
 	build_edges(program_graph)
 	program_graph.debug_edges("Program Graph")
 	
-	var ordered_pool: Array[Vertex] = program_graph.execution_order_vertex()
-	debug_pir(ordered_pool)
-	
-	var roots: Array[Vertex] = get_roots_from_graph(node_graph)
-	var ordered_roots: Array[Vertex] = []
+	return program_graph
+
+
+func linearize_graph(graph: GSLGraph, roots: Array[Vertex]) -> Array[Vertex]:
+	var fragments: Array[Vertex] = []
+	var ordered_pool: Array[Vertex] = graph.execution_order_vertex()
 	
 	for fragment in ordered_pool:
 		if fragment is not GSLOperation:
-			ordered_roots.append(fragment)
+			fragments.append(fragment)
 		
 		if roots.has(fragment):
-			ordered_roots.append(fragment)
+			fragments.append(fragment)
 	
-	var stage: GSLStage = GSLRefStage.new(link_table)
-	
-	ordered_roots = run_stage(stage, ordered_roots)
-	
-	return ordered_roots
+	debug_pir(ordered_pool)
+	return fragments
 
 
 func run_stage(stage: GSLStage, fragments_pool: Array[Vertex]) -> Array[Vertex]:

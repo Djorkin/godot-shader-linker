@@ -122,6 +122,10 @@ func build_edges(graph: GSLGraph) -> void:
 		
 		for dependency in vertex.get_dependencies():
 			graph.add_edge(Edge.new(dependency.get_id(), vertex.get_id()))
+		
+		# Тут исключение перепроверь его!
+		if vertex is OpAssign and vertex.lv is GSLRef and vertex.lv.source is OutputSocket:
+			add_dependency_edge(graph, vertex, vertex.lv)
 
 
 func debug_pir(pir: Array[Vertex]) -> void:

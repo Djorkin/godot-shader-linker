@@ -151,25 +151,29 @@ func get_value_string() -> String:
 			return str(int(value))
 		
 		Type.FLOAT:
-			var f := float(value)
-			return "%s" % f
+			return format_float(float(value))
 		
 		Type.VEC2:
 			var v: Vector2 = value
-			return "vec2(%s, %s)" % [v.x, v.y]
+			return "vec2(%s, %s)" % [format_float(v.x), format_float(v.y)]
 		
 		Type.VEC3:
 			var v: Vector3 = value
-			return "vec3(%s, %s, %s)" % [v.x, v.y, v.z]
+			return "vec3(%s, %s, %s)" % [format_float(v.x), format_float(v.y), format_float(v.z)]
 		
 		Type.VEC4:
 			if value is Vector4:
 				var v: Vector4 = value
-				return "vec4(%s, %s, %s, %s)" % [v.x, v.y, v.z, v.w]
+				return "vec4(%s, %s, %s, %s)" % [format_float(v.x), format_float(v.y), format_float(v.z), format_float(v.w)]
 			return "vec4(0.0, 0.0, 0.0, 1.0)"
 		
 		_:
 			return ""
+
+
+func format_float(number: float) -> String:
+	var literal := String.num(number, 4)
+	return literal + ".0" if literal.is_valid_int() else literal
 
 
 func is_hint_compatible() -> bool:

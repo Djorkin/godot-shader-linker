@@ -3,6 +3,7 @@
 class_name GLSLModule
 extends GSLModule
 
+const RenderMode = GLSLRenderMode.Mode
 
 
 func uniform_(type, name, default_value) -> GLSLUniform:
@@ -13,6 +14,10 @@ func uniform_(type, name, default_value) -> GLSLUniform:
 func inc_(inc: String) -> void:
 	var inc_struct = GLSLInc.new(registry.get_include(inc))
 	add_vertex(inc_struct)
+
+
+func render_mode_(mode: GLSLRenderMode.Mode) -> void:
+	add_vertex(GLSLRenderMode.new([mode]))
 
 
 func func_(name: String, args: Array[GSLFragment] = [], body: Array[GSLFragment] = []) -> OpFunc:

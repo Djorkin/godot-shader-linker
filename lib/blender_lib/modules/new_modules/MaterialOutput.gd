@@ -1,6 +1,6 @@
 @tool
 extends GLSLModule
-class_name GodotPBROutput
+class_name BlenderMaterialOutput
 
 const I_SURFACE: StringName = &"Surface"
 const I_VOLUME: StringName = &"Volume"
@@ -17,11 +17,10 @@ func node_interface():
 
 func eval_graph():
 	inc_("MATERIAL")
-	inc_("MATERIAL_OUT")
 	
-	render_mode_("depth_draw_always")
-	render_mode_("blend_mix")
-	render_mode_("depth_prepass_alpha")
+	render_mode_(RenderMode.DEPTH_DRAW_ALWAYS)
+	render_mode_(RenderMode.BLEND_MIX)
+	render_mode_(RenderMode.DEPTH_PREPASS_ALPHA)
 	
-	glsl_fragment_(OpAssign.new())
-
+	var surface := in_socket_(I_SURFACE).when_unlinked_(call_("default_surface_material"))
+	glsl_fragment_(call_("GSL_WRITE_MATERIAL", [surface]))

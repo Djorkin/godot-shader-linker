@@ -3,11 +3,22 @@ extends GSLDirective
 class_name GLSLRenderMode
 
 
-var modes: Array[String]
+enum Mode {
+	DEPTH_DRAW_ALWAYS,
+	BLEND_MIX,
+	DEPTH_PREPASS_ALPHA,
+}
 
-func _init(_mode: String) -> void:
-	modes = [_mode]
+var modes: Array[Mode]
+
+
+func _init(_modes: Array[Mode]) -> void:
+	modes = _modes
 
 
 func convert_into_declaration() -> String:
-	return "render_mode %s" % ", ".join(modes)
+	var names := PackedStringArray()
+	for mode in modes:
+		names.append(String(Mode.find_key(mode)).to_lower())
+	
+	return "render_mode %s;" % ", ".join(names)

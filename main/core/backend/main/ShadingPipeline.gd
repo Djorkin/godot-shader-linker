@@ -6,16 +6,24 @@ extends GSLPipeline
 
 
 func build_from_data(data: Dictionary) -> GSLBuilder:
+	var started := Time.get_ticks_usec()
 	var struct := GLSLStruct.new()
 	var generator := GSLGenerator.new()
 	var builder := ShaderBuilder.new()
 	
+	var gir_started := Time.get_ticks_usec()
 	var gir: GSLSocketGraph = create_gir_from_data(data)
+	var pir_started := Time.get_ticks_usec()
 	var pir: Array[Vertex] = create_pir_from_gir(gir)
+	var bir_started := Time.get_ticks_usec()
 	var bir: Array[GSLBlock] = create_bir_from_pir(pir, struct.get_blocks())
 	
+	var glsl_started := Time.get_ticks_usec()
 	generator.generate(bir, struct)
 	builder.build_shader(struct)
+	
+	if logger.dump_enabled:
+		measure_time(gir_started, pir_started, bir_started, glsl_started, started)
 	
 	return builder
 
@@ -42,3 +50,15 @@ func create_bir_from_pir(pir: Array[Vertex], blocks: Array[GSLBlock]) -> Array[G
 	var bir: Array[GSLBlock] = assembler_bir.assemble(pir, blocks)
 	
 	return bir
+
+
+func measure_time(gir_started: int, pir_started: int, bir_started: int, glsl_started: int, started: int) -> void:
+	var finished := Time.get_ticks_usec()
+	logger.dump_info("Shader generation: %.3f ms (setup %.3f, GIR %.3f, PIR %.3f, BIR %.3f, GLSL %.3f)" % [
+		(finished - started) / 1000.0,
+		(gir_started - started) / 1000.0,
+		(pir_started - gir_started) / 1000.0,
+		(bir_started - pir_started) / 1000.0,
+		(glsl_started - bir_started) / 1000.0,
+		(finished - glsl_started) / 1000.0,
+	])

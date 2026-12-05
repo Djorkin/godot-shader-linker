@@ -44,7 +44,7 @@ static func register(registry: LibraryRegistry) -> void:
 
 
 static func register_includes(registry: LibraryRegistry) -> void:
-		registry.register_include(LIB_ID, "MATERIAL", "res://addons/godot_shader_linker_(gsl)/lib/main_lib/inc/material.gdshaderinc")
+		registry.register_include(LIB_ID, "MATERIAL", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/material.gdshaderinc")
 		registry.register_include(LIB_ID, "TEX_COORD", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/Tex_Cord.gdshaderinc")
 		registry.register_include(LIB_ID, "MAPPING", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/mapping.gdshaderinc")
 		registry.register_include(LIB_ID, "BSDF_PRINCIPLED", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/BSDF_principled.gdshaderinc")

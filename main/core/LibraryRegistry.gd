@@ -136,7 +136,7 @@ func has_node(lib_id: String, node_id: String) -> bool:
 	return nodes_by_ref.has(node_ref_key(lib_id, node_id))
 
 
-func create_node(lib_id: String, node_id: String) -> GSLNode:
+func create_node(lib_id: String, node_id: String, params: Dictionary = {}) -> GSLNode:
 	var key := node_ref_key(lib_id, node_id)
 	var cls: Variant = nodes_by_ref.get(key, null)
 	
@@ -144,13 +144,12 @@ func create_node(lib_id: String, node_id: String) -> GSLNode:
 		logger.log_error("LibraryRegistry: node not found: %s" % key)
 		return null
 	
-	var node: GSLNode = cls.new()
-	return node
+	return instantiate_node(cls, params)
 
 # TODO: Complete the new transport contract on the Blender side.
 # The Blender exporter still sends the legacy "class" field instead of
 # the "lib_id" and "node_id" fields required by the new registry
-func create_legacy_node(type_name: String) -> GSLNode:
+func create_legacy_node(type_name: String, params: Dictionary = {}) -> GSLNode:
 	var key := type_name.strip_edges()
 	var cls: Variant = factories_by_type.get(key, null)
 	
@@ -158,5 +157,24 @@ func create_legacy_node(type_name: String) -> GSLNode:
 		logger.log_error("legacy node not found: %s" % key)
 		return null
 	
-	var node: GSLNode = cls.new()
+	return instantiate_node(cls, params)
+
+
+func instantiate_node(node_script: Variant, params: Dictionary) -> GSLNode:
+	var node: GSLNode = node_script.new()
+	var node_selector := node.select()
+	
+	if node_selector == null:
+		return node
+	
+	var variant_script := node_selector.resolve(params)
+	if variant_script == null:
+		logger.log_error("LibraryRegistry: no variant for selector %s" % node_selector.key)
+		return null
+	
+	if variant_script != node_script:
+		node = variant_script.new()
+	
+	node.node_selector = node_selector
+	
 	return node

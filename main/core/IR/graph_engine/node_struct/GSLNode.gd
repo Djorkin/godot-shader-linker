@@ -7,6 +7,7 @@ signal request_rebuild(node: GSLNode)
 
 var node_name: String = "Unnamed"
 var registry : LibraryRegistry
+var node_selector: GSLNodeSelector
 
 # Страховка от накопительного эффекта состояний
 var _is_setup_done_interface := false 
@@ -23,6 +24,18 @@ func node_interface()
 
 @abstract
 func eval_graph()
+
+
+func select() -> GSLNodeSelector:
+	return null
+
+
+func selector_(key: StringName, default_value: int, options: Array[SelectorOption]) -> GSLNodeSelector:
+	return GSLNodeSelector.new(key, default_value, options)
+
+
+func option_(value: int, label: String, script: GDScript) -> SelectorOption:
+	return SelectorOption.new(value, label, script)
 
 
 func ensure_setup_interface() -> void:

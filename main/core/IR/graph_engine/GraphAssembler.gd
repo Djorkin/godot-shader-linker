@@ -98,7 +98,7 @@ func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLNo
 	
 	# TEMP: Old transport payloads still use "class" instead of "lib_id/node_id".
 	if node == null and node_dict.has("class"):
-		node = registry.create_legacy_node(String(node_dict.get("class", "")))
+		node = registry.create_legacy_node(String(node_dict.get("class", "")), node_dict.get("params", {}))
 	
 	if node != null:
 		node_counter += 1

@@ -2,20 +2,17 @@
 extends GSLBlock
 class_name FragmentBlock
 
-
-
 var fragment_func: GLSLFunc = GLSLFunc.new(GSLDefinition.Type.VOID, "fragment", [], [])
-
 var unique := {}
 
 
 func capture(pool: Array[Vertex]) -> void:
+	
 	for frag in pool:
-		if frag is not GSLOperation:
-			continue
 		
-		fragment_func.body.append(frag)
-		frag.recurse(capture_local)
+		if frag is GLSLFunc and frag.name == "fragment":
+			fragment_func.body.append(frag)
+			frag.recurse(capture_local)
 	
 	add_evaluation(fragment_func)
 

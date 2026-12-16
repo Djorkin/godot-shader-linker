@@ -15,7 +15,7 @@ Material material_from_color(vec4 c) {
 	Material m;
 	m.albedo = c.rgb;
 	#ifdef ALPHA_TRANSFER
-	    m.alpha  = c.a;
+		m.alpha  = c.a;
 	#endif
 	m.metallic        = 0.0;
 	m.roughness       = 0.5;
@@ -41,11 +41,6 @@ Material material_from_color(float c) {
 }
 
 
-Material default_surface_material() {
-	return material_from_color(vec3(0.0));
-}
-
-
 void write_material(Material mat, out vec3 albedo) {
 	albedo = mat.albedo;
 }
@@ -55,5 +50,9 @@ void write_material(vec3 color, out vec3 albedo) {
 	write_material(material_from_color(color), albedo);
 }
 
+
+Material default_surface_material() {
+	return material_from_color(vec3(0.0));
+}
 
 #define GSL_WRITE_MATERIAL(surface) write_material(surface, ALBEDO)

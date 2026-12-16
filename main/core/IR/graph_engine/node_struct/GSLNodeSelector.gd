@@ -25,7 +25,7 @@ func resolve(params: Dictionary) -> GDScript:
 		if option.value == default_value:
 			default_script = option.node_script
 		
-		# Числа из JSON могут прийти как float.
+		# Числа из JSON могут прийти как float
 		if (requested is int or requested is float) and requested == option.value:
 			value = option.value
 			return option.node_script

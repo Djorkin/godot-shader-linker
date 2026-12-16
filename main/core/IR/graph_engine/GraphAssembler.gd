@@ -195,17 +195,18 @@ func apply_param(node: GSLNode, key: String, value) -> void:
 			return
 	
 	var param_key := key.to_snake_case()
-	for definition: GSLDefinition in node.registered_defs.values():
-		if String(definition.get_name()).to_snake_case() != param_key:
-			continue
-		
-		# В общем реестре определений, также лежат определения выходных сокетов (игнорируем их)
-		var output := node.get_output_socket_by_name(definition.get_name())
-		if output != null and output.source == definition:
-			continue
-		
-		definition.replace_value(value)
-		return
+#	for definition in node.registered_defs.values():
+#		if String(definition.get_name()).to_snake_case() != param_key:
+#			continue
+#		
+#		# В общем реестре определений, также лежат определения выходных сокетов (игнорируем их)
+#		var output := node.get_output_socket_by_name(definition.get_name())
+#		
+#		if output != null and output.source == definition:
+#			continue
+#		
+#		definition.replace_value(value)
+#		return
 
 
 func connect_links(graph: GSLSocketGraph, links) -> void:

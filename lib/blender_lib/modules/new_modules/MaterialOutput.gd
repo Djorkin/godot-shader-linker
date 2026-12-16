@@ -18,9 +18,9 @@ func node_interface():
 func eval_graph():
 	inc_("MATERIAL")
 	
-	render_mode_(RenderMode.DEPTH_DRAW_ALWAYS)
-	render_mode_(RenderMode.BLEND_MIX)
-	render_mode_(RenderMode.DEPTH_PREPASS_ALPHA)
+	render_mode_(GLSLRenderMode.Mode.DEPTH_DRAW_ALWAYS)
+	render_mode_(GLSLRenderMode.Mode.BLEND_MIX)
+	render_mode_(GLSLRenderMode.Mode.DEPTH_PREPASS_ALPHA)
 	
 	var surface := in_socket_(I_SURFACE).when_unlinked_(call_("default_surface_material"))
 	glsl_fragment_(call_("GSL_WRITE_MATERIAL", [surface]))

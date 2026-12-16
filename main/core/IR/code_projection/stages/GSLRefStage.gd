@@ -20,7 +20,7 @@ func transform(pool: Array[Vertex]) -> Array[Vertex]:
 
 
 func resolve(frag: GSLFragment) -> GSLFragment:
-	if frag is OpWhenUnlinked:
+	if frag is RefUnlinked:
 		var input := frag.input_ref.source as InputSocket
 		
 		if link_table.has(input):

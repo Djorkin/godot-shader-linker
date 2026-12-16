@@ -23,16 +23,18 @@ func select() -> GSLNodeSelector:
 	])
 
 
-func node_interface():
-	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_VECTOR, Vector3.ZERO))
-	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_LOCATION, Vector3.ZERO))
-	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_ROTATION, Vector3.ZERO))
-	create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_SCALE, Vector3.ONE))
-	create_out_socket(local_var_(GSLDefinition.Type.VEC3, O_VECTOR))
+func node_interface() -> Array[GSLSocket]:
+	return interface_(
+		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_VECTOR, Vector3.ZERO)),
+		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_LOCATION, Vector3.ZERO)),
+		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_ROTATION, Vector3.ZERO)),
+		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_SCALE, Vector3.ONE)),
+		create_out_socket(local_var_(GSLDefinition.Type.VEC3, O_VECTOR))
+		)
 
 
-func eval_graph():
-	inc_("MAPPING")
+func eval_graph() -> Array[GSLFragment]:
+	return graph_(inc_("MAPPING"))
 
 
 func rotation_arg() -> GSLFragment:
@@ -40,51 +42,50 @@ func rotation_arg() -> GSLFragment:
 	return rotation.when_unlinked_(call_("radians", [rotation]))
 
 
+func mapping_def_call_4a(func_name: String) -> GSLFragment:
+	var result := call_(func_name, [
+		in_socket_(I_VECTOR),
+		in_socket_(I_LOCATION),
+		rotation_arg(),
+		in_socket_(I_SCALE),
+	])
+	
+	return result
+
+# Три аргумента, без location
+func mapping_def_call_3a(func_name: String) -> GSLFragment:
+	var result := call_(func_name, [
+		in_socket_(I_VECTOR),
+		rotation_arg(),
+		in_socket_(I_SCALE),
+	])
+	
+	return result
+
+
 class PointMapping extends BlenderMapping:
 	
 	func eval_graph():
 		super()
-		var result := call_("MAPPING_TYPE_POINT", [
-			in_socket_(I_VECTOR),
-			in_socket_(I_LOCATION),
-			rotation_arg(),
-			in_socket_(I_SCALE),
-		])
-		glsl_fragment_(assign_(out_socket_(O_VECTOR), result))
+		glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_POINT")))
 
 
 class TextureMapping extends BlenderMapping:
 	
 	func eval_graph():
 		super()
-		var result := call_("MAPPING_TYPE_TEXTURE", [
-			in_socket_(I_VECTOR),
-			in_socket_(I_LOCATION),
-			rotation_arg(),
-			in_socket_(I_SCALE),
-		])
-		glsl_fragment_(assign_(out_socket_(O_VECTOR), result))
+		glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_TEXTURE")))
 
 
 class VectorMapping extends BlenderMapping:
 	
 	func eval_graph():
 		super()
-		var result := call_("MAPPING_TYPE_VECTOR", [
-			in_socket_(I_VECTOR),
-			rotation_arg(),
-			in_socket_(I_SCALE),
-		])
-		glsl_fragment_(assign_(out_socket_(O_VECTOR), result))
+		glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_VECTOR")))
 
 
 class NormalMapping extends BlenderMapping:
 	
 	func eval_graph():
 		super()
-		var result := call_("MAPPING_TYPE_NORMAL", [
-			in_socket_(I_VECTOR),
-			rotation_arg(),
-			in_socket_(I_SCALE),
-		])
-		glsl_fragment_(assign_(out_socket_(O_VECTOR), result))
+		glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_NORMAL")))

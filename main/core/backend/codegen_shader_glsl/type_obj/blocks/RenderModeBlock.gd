@@ -3,7 +3,7 @@ extends GSLBlock
 class_name RenderModeBlock
 
 
-func capture(pool: Array[Vertex]) -> void:
+func capture(pool: Array[GSLFragment]) -> void:
 	var modes: Array[GLSLRenderMode.Mode] = []
 	for fragment in pool:
 		if fragment is not GLSLRenderMode:

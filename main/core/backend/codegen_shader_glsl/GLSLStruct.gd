@@ -11,10 +11,10 @@ var uniforms: Array[String] = []
 var fragment_func: Array[String] = []
 
 
-func _init() -> void:
+func _init(lib: LibraryRegistry) -> void:
 	header.append(auto_comment)
 	header.append(shader_type)
-	set_section(RenderModeBlock, render_modes)
-	set_section(IncBlock, includes)
-	set_section(UniformBlock, uniforms)
-	set_section(FragmentBlock, fragment_func)
+	set_section(RenderModeBlock.new(), render_modes)
+	set_section(IncBlock.new(lib), includes)
+	set_section(UniformBlock.new(), uniforms)
+	set_section(FragmentBlock.new(), fragment_func)

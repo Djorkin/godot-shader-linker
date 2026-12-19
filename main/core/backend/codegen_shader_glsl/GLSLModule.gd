@@ -4,15 +4,12 @@ class_name GLSLModule
 extends GSLModule
 
 
-var fragment_func: GLSLFunc = GLSLFunc.new(GSLDefinition.Type.VOID, "fragment", [], [])
-var vertex_func: GLSLFunc = GLSLFunc.new(GSLDefinition.Type.VOID, "vertex", [], [])
-
 func uniform_(type, name, default_value) -> GLSLUniform:
 	return GLSLUniform.new(type, name, default_value)
 
 
 func inc_(inc: String) -> GLSLInc:
-	return GLSLInc.new(registry.get_include(inc))
+	return GLSLInc.new(inc)
 
 
 func render_mode_(...mods: Array) -> GLSLRenderMode:
@@ -26,9 +23,15 @@ func func_(return_type: GSLDefinition.Type, name: String, args: Array[GSLFragmen
 	return GLSLFunc.new(return_type, name, args, body)
 
 
-func glsl_fragment_(op: GSLOperation) -> void:
-	fragment_func.body.append(op)
+func glsl_vertex_(...ops: Array) -> GLSLFunc:
+	var body: Array[GSLFragment] = []
+	body.assign(ops)
+	
+	return func_(GSLDefinition.Type.VOID, "vertex", [], body)
 
 
-func glsl_vertex_(op: GSLOperation) -> void: 
-	vertex_func.body.append(op)
+func glsl_fragment_(...ops: Array) -> GLSLFunc:
+	var body: Array[GSLFragment] = []
+	body.assign(ops)
+	
+	return func_(GSLDefinition.Type.VOID, "fragment", [], body)

@@ -4,7 +4,7 @@ class_name UniformBlock
 
 
 
-func capture(pool: Array[Vertex]) -> void:
+func capture(pool: Array[GSLFragment]) -> void:
 	for frag in pool:
 		if frag is not GLSLUniform:
 			continue

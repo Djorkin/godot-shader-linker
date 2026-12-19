@@ -8,7 +8,7 @@ var evals: Array[GSLFragment] = []
 
 
 @abstract
-func capture(pool: Array[Vertex]) -> void
+func capture(pool: Array[GSLFragment]) -> void
 
 
 func get_block() -> GSLBlock:

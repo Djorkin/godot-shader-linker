@@ -5,11 +5,11 @@ extends RefCounted
 
 
 var header: Array[String] = []
-var section_by_block : Dictionary = {} 
+var section_by_block: Dictionary[GSLBlock, Array] = {}
 
 
-func set_section(block_type: Script, section: Array[String]) -> void: 
-	section_by_block[block_type] = section
+func set_section(block: GSLBlock, section: Array[String]) -> void:
+	section_by_block[block] = section
 
 
 func get_code() -> Array[String]:
@@ -24,9 +24,4 @@ func get_code() -> Array[String]:
 
 
 func get_blocks() -> Array[GSLBlock]:
-	var blocks: Array[GSLBlock] = []
-	
-	for block_type in section_by_block.keys():
-		blocks.append(block_type.new())
-	
-	return blocks
+	return section_by_block.keys()

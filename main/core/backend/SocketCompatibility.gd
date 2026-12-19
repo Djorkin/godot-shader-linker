@@ -87,7 +87,7 @@ static func convert_glsl(glsl_code: String, from_type: GSLDefinition.Type, to_ty
 		return convert_to_float(glsl_code, from_type, from_semantic)
 	
 	if not is_compatible(from_type, to_type):
-		push_error("SocketCompatibility.convert_glsl(): incompatible conversion %s -> %s" % [
+		GSLLogger.get_logger().log_error("SocketCompatibility.convert_glsl(): incompatible conversion %s -> %s" % [
 			TYPE_TO_GLSL.get(from_type, str(from_type)),
 			TYPE_TO_GLSL.get(to_type, str(to_type))
 		])

@@ -6,10 +6,8 @@ var logger: GSLLogger = GSLLogger.get_logger()
 
 
 var pending_rebuild_nodes: Array[GSLNode] = []
-
-var node_counter: int = 0
 var node_id_transport := {}
-
+var node_counter: int = 0
 
 
 func assemble(data: Dictionary, registry: LibraryRegistry = null) -> GSLSocketGraph:
@@ -38,11 +36,12 @@ func regenerate_graph(graph: GSLSocketGraph) -> void:
 	
 	var updated_links: Array[SocketLink] = []
 	
-	for link in graph.edges:
+	for link in graph.links:
 		var source_node: GSLNode = graph.get_node(link.source_id)
 		var target_node: GSLNode = graph.get_node(link.target_id)
-		var output_sockets: Array[OutputSocket] = source_node.get_output_sockets()
-		var input_sockets: Array[InputSocket]= target_node.get_input_sockets()
+		
+		var output_sockets: Array[OutputSocket] = source_node.node_interface.get_output_sockets()
+		var input_sockets: Array[InputSocket] = target_node.node_interface.get_input_sockets()
 		
 		if link.source_socket < 0 or link.source_socket >= output_sockets.size():
 			log_and_skip(link, "drop link %s[%d] -> %s[%d], invalid source socket index")
@@ -52,17 +51,16 @@ func regenerate_graph(graph: GSLSocketGraph) -> void:
 			log_and_skip(link, "drop link %s[%d] -> %s[%d], invalid target socket index")
 			continue
 		
-		var from_type = output_sockets[link.source_socket].type
-		var to_type = input_sockets[link.target_socket].type
+		var from_type = output_sockets[link.source_socket].get_type()
+		var to_type = input_sockets[link.target_socket].get_type()
 		
-		if not SocketCompatibility.is_compatible(from_type, to_type): 
+		if not SocketCompatibility.is_compatible(from_type, to_type):
 			log_and_skip(link, "drop link %s[%d] -> %s[%d], incompatible types: %s -> %s", [from_type, to_type])
 			continue
 		
 		updated_links.append(link)
 	
 	graph.set_links(updated_links)
-	graph.ensure_dependency_graph()
 	pending_rebuild_nodes.clear()
 
 
@@ -78,7 +76,7 @@ func create_nodes(graph: GSLSocketGraph, data_nodes: Array, registry: LibraryReg
 		
 		var node: GSLNode = instantiate_node(node_dict, registry)
 		
-		if node == null: 
+		if node == null:
 			continue
 		
 		node_id_transport[transport_id] = node.id
@@ -98,13 +96,36 @@ func instantiate_node(node_dict: Dictionary, registry: LibraryRegistry) -> GSLNo
 	
 	# TEMP: Old transport payloads still use "class" instead of "lib_id/node_id".
 	if node == null and node_dict.has("class"):
-		node = registry.create_legacy_node(String(node_dict.get("class", "")), node_dict.get("params", {}))
+		node = create_node(registry, String(node_dict.get("class", "")), node_dict.get("params", {}))
 	
-	if node != null:
-		node_counter += 1
-		node.set_registry(registry) # инъекция регистрации
-		node.set_id("%d" % node_counter)
-		node.ensure_setup_interface()
+	return node
+
+
+func create_node(registry: LibraryRegistry, class_node: String, params: Dictionary = {}) -> GSLNode:
+	if registry == null:
+		logger.log_error("GraphAssembler: missing registry for %s" % class_node)
+		return null
+	
+	var script_node: GDScript = registry.get_node_script(class_node)
+	if script_node == null:
+		return null
+	
+	var node: GSLNode = script_node.new()
+	var node_selector := node.select()
+	
+	if node_selector != null:
+		var variant_script := node_selector.resolve(params)
+		if variant_script == null:
+			logger.log_error("GraphAssembler: no variant for selector %s" % node_selector.key)
+			return null
+		
+		if variant_script != script_node:
+			node = variant_script.new()
+		node.node_selector = node_selector
+	
+	node_counter += 1
+	node.set_id("%d" % node_counter)
+	node.setup_interface()
 	
 	return node
 
@@ -189,24 +210,11 @@ func should_ignore_param(node: GSLNode, key: String) -> bool:
 func apply_param(node: GSLNode, key: String, value) -> void:
 	var input_key := key.to_lower().replace(" ", "_")
 	
-	for socket in node.get_input_sockets():
+	for socket in node.node_interface.get_input_sockets():
 		if String(socket.get_name()).to_lower().replace(" ", "_") == input_key:
 			socket.replace_socket_value(value)
 			return
-	
-	var param_key := key.to_snake_case()
-#	for definition in node.registered_defs.values():
-#		if String(definition.get_name()).to_snake_case() != param_key:
-#			continue
-#		
-#		# В общем реестре определений, также лежат определения выходных сокетов (игнорируем их)
-#		var output := node.get_output_socket_by_name(definition.get_name())
-#		
-#		if output != null and output.source == definition:
-#			continue
-#		
-#		definition.replace_value(value)
-#		return
+
 
 
 func connect_links(graph: GSLSocketGraph, links) -> void:

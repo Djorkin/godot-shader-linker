@@ -23,18 +23,18 @@ func select() -> GSLNodeSelector:
 	])
 
 
-func node_interface() -> Array[GSLSocket]:
+func interface() -> GSLNodeInterface:
+	
 	return interface_(
 		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_VECTOR, Vector3.ZERO)),
 		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_LOCATION, Vector3.ZERO)),
 		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_ROTATION, Vector3.ZERO)),
 		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_SCALE, Vector3.ONE)),
-		create_out_socket(local_var_(GSLDefinition.Type.VEC3, O_VECTOR))
-		)
+		create_out_socket(local_var_(GSLDefinition.Type.VEC3, O_VECTOR)))
 
 
-func eval_graph() -> Array[GSLFragment]:
-	return graph_(inc_("MAPPING"))
+func evaluation() -> GSLEvaluation:
+	return eval_(inc_("MAPPING"))
 
 
 func rotation_arg() -> GSLFragment:
@@ -65,27 +65,27 @@ func mapping_def_call_3a(func_name: String) -> GSLFragment:
 
 class PointMapping extends BlenderMapping:
 	
-	func eval_graph():
-		super()
-		glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_POINT")))
+	func evaluation() -> GSLEvaluation:
+		
+		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_POINT"))))
 
 
 class TextureMapping extends BlenderMapping:
 	
-	func eval_graph():
+	func evaluation() -> GSLEvaluation:
 		super()
-		glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_TEXTURE")))
+		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_TEXTURE"))))
 
 
 class VectorMapping extends BlenderMapping:
 	
-	func eval_graph():
+	func evaluation() -> GSLEvaluation:
 		super()
-		glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_VECTOR")))
+		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_VECTOR"))))
 
 
 class NormalMapping extends BlenderMapping:
 	
-	func eval_graph():
+	func evaluation() -> GSLEvaluation:
 		super()
-		glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_NORMAL")))
+		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_NORMAL"))))

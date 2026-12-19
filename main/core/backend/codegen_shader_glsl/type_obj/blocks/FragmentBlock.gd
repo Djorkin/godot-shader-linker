@@ -6,12 +6,12 @@ var fragment_func: GLSLFunc = GLSLFunc.new(GSLDefinition.Type.VOID, "fragment", 
 var unique := {}
 
 
-func capture(pool: Array[Vertex]) -> void:
+func capture(pool: Array[GSLFragment]) -> void:
 	
 	for frag in pool:
 		
 		if frag is GLSLFunc and frag.name == "fragment":
-			fragment_func.body.append(frag)
+			fragment_func.body.append_array(frag.body)
 			frag.recurse(capture_local)
 	
 	add_evaluation(fragment_func)

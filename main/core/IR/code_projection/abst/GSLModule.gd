@@ -3,34 +3,43 @@
 class_name GSLModule
 extends GSLNode
 
+var module_evaluation: GSLEvaluation
 
 @abstract
-func eval_graph() -> Array[GSLFragment]
+func evaluation() -> GSLEvaluation
 
 
-func graph_(...fragments: Array) -> Array[GSLFragment]:
+func setup_evaluation() -> void:
+	if module_evaluation != null:
+		return
+	
+	if node_interface == null:
+		logger.log_error("Call setup_interface() before setup_evaluation() for node %s" % get_id())
+		return
+	
+	module_evaluation = evaluation()
+	
+	for frag in module_evaluation.get_fragments():
+		stamp(frag)
+
+
+func eval_(...frags: Array) -> GSLEvaluation:
 	var result: Array[GSLFragment] = []
-	result.assign(fragments)
-	return result
-
-
-func ensure_setup_eval_graph() -> void: 
-	if not _is_setup_done_eval_graph:
-		ensure_setup_interface()
-		
-		for fragment in eval_graph():
-			add_vertex(fragment)
-		
-		_is_setup_done_eval_graph = true
-
-func rebuild():
-	super()
-	_is_setup_done_eval_graph = false 
-	ensure_setup_eval_graph()
-
+	
+	for frag in frags:
+		if frag is GSLEvaluation:
+			result.append_array(frag.get_fragments())
+		elif frag is GSLFragment:
+			result.append(frag)
+		else:
+			logger.log_error("Invalid evaluation argument")
+	
+	return GSLEvaluation.new(result)
 
 #region DSL
 
+# Сейчас контракт слишком обобщенный
+# Допустимость операндов нужно будет проверять в процессе семантического анализа
 func assign_(a: GSLFragment, b: GSLFragment) -> OpAssign:
 	return OpAssign.new(a, b) 
 
@@ -49,34 +58,34 @@ func call_(def_name: Variant, args: Array[GSLFragment] = []) -> OpCall:
 	return call_op
 
 
-func in_socket_(key: Variant) -> GSLRef:
+func in_socket_(key: Variant) -> InputSocket:
 	var socket: InputSocket = null
 	
 	if key is StringName:
-		socket = get_input_socket_by_name(key)
+		socket = node_interface.get_input_socket_by_name(key)
 		return socket
 	
-	if key is int and key >= 0 and key < get_input_sockets().size():
-		socket = get_input_socket_by_index(key)
+	if key is int and key >= 0 and key < node_interface.get_input_sockets().size():
+		socket = node_interface.get_input_socket_by_index(key)
 		return socket
 	
-	push_error("Invalid input socket key")
+	logger.log_error("Invalid input socket key")
 	
 	return socket
 
 
-func out_socket_(key: Variant) -> GSLRef:
+func out_socket_(key: Variant) -> OutputSocket:
 	var socket: OutputSocket = null
 	
 	if key is StringName:
-		socket = get_output_socket_by_name(key)
+		socket = node_interface.get_output_socket_by_name(key)
 		return socket
 	
-	if key is int and key >= 0 and key < get_output_sockets().size():
-		socket = get_output_socket_by_index(key)
+	if key is int and key >= 0 and key < node_interface.get_output_sockets().size():
+		socket = node_interface.get_output_socket_by_index(key)
 		return socket
 	
-	push_error("Invalid output socket key")
+	logger.log_error("Invalid output socket key")
 	
 	return socket
 
@@ -97,3 +106,8 @@ func body_(...frags: Array) -> Array[GSLFragment]:
 	return result
 
 #endregion
+
+
+func rebuild() -> void:
+	module_evaluation = null
+	super()

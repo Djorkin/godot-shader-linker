@@ -15,6 +15,7 @@ func get_node(node_id: String) -> GSLNode:
 func add_node(vertex: Vertex) -> void:
 	super.add_vertex(vertex)
 
+
 func add_link(link: SocketLink) -> void:
 	if link == null:
 		return

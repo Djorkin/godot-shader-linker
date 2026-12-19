@@ -8,7 +8,7 @@ var logger := GSLLogger.get_logger()
 
 func generate(pir: Array[GSLBlock], struct: CodeStruct) -> GLSLStruct:
 	for block in pir:
-		var section := struct.section_by_block.get(block.get_script())
+		var section: Array[String] = struct.section_by_block[block]
 		
 		for frag in block.get_declarations():
 			section.append(frag.convert_into_declaration())

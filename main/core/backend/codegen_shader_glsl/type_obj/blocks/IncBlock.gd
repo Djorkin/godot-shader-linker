@@ -3,18 +3,25 @@ extends GSLBlock
 class_name IncBlock
 
 
+var registry: LibraryRegistry
 var unique := {}
 
 
-func capture(pool: Array[Vertex]) -> void:
+func _init(lib: LibraryRegistry) -> void:
+	registry = lib
+
+
+func capture(pool: Array[GSLFragment]) -> void:
 	for frag in pool:
 		if frag is not GLSLInc:
 			continue
 		
-		var key: StringName = frag.value
+		var path: String = frag.value
+		if not path.begins_with("res://"):
+			path = registry.get_include(path)
 		
-		if unique.has(key):
+		if path.is_empty() or unique.has(path):
 			continue
 		
-		unique[key] = true
-		add_declaration(frag)
+		unique[path] = true
+		add_declaration(frag.copy_identity_to(GLSLInc.new(path)))

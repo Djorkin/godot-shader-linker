@@ -4,24 +4,30 @@ class_name GSLSocket
 extends GSLRef
 
 
-var display_name: String = ""
+var def: GSLDefinition = null
 
 
-func _init(_source: GSLDefinition) -> void:
-	source = _source
+func _init(_def: GSLDefinition) -> void:
+	def = _def
+	source = _def
 
 
 func get_name() -> StringName:
-	return source.name
+	return def.name
 
 
 func get_type() -> int:
-	return source.get_type() 
+	return def.get_type() 
 
 
 func get_semantic() -> int:
-	return source.get_semantic()
+	return def.get_semantic()
 
 
 func replace_socket_value(value: Variant) -> void:
 	source.replace_value(value)
+
+
+func when_unlinked_(frag: GSLFragment) -> GSLFragment:
+	source = frag
+	return self

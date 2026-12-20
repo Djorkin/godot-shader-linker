@@ -7,18 +7,12 @@ var logger: GSLLogger = GSLLogger.get_logger()
 
 func assemble(gir: GSLSocketGraph) -> Array[GSLFragment]:
 	var pir: Array[GSLFragment] = []
-	var interfaces: Array[GSLFragment] = []
-	var evals: Array[GSLFragment] = []
-	
-	apply_gir_dependency(gir)
 	
 	for node: GSLNode in gir.execution_order():
-		interfaces.append_array(node.node_interface.get_sockets())
 		node.setup_evaluation()
-		evals.append_array(node.module_evaluation.get_fragments())
+		pir.append_array(node.module_evaluation.get_fragments())
 	
-	pir.append_array(interfaces)
-	pir.append_array(evals)
+	apply_gir_dependency(gir)
 	
 	return reveal(pir)
 
@@ -30,7 +24,16 @@ func apply_gir_dependency(node_graph: GSLSocketGraph) -> void:
 		var source_socket: OutputSocket = source_node.node_interface.get_output_sockets()[link.source_socket]
 		var target_socket: InputSocket = target_node.node_interface.get_input_sockets()[link.target_socket]
 		
-		target_socket.source = source_socket.source
+		var from_type := source_socket.get_type()
+		var to_type := target_socket.get_type()
+		
+		if from_type == to_type:
+			target_socket.source = source_socket.source
+			continue
+		
+		var conversion := OpConvert.new(source_socket.source, from_type, to_type, source_socket.get_semantic())
+		target_node.stamp(conversion)
+		target_socket.source = conversion
 
 
 func reveal(pool: Array[GSLFragment]) -> Array[GSLFragment]:
@@ -55,7 +58,7 @@ func resolve(frag: GSLFragment) -> GSLFragment:
 
 
 func reveal_reference(ref: GSLRef) -> GSLFragment:
-	if ref.source is GSLRef:
+	if ref.source is GSLRef or ref.source is GSLOperation:
 		return resolve(ref.source)
 	
 	return ref.source

@@ -39,7 +39,7 @@ func evaluation() -> GSLEvaluation:
 
 func rotation_arg() -> GSLFragment:
 	var rotation := in_socket_(I_ROTATION)
-	return rotation.when_unlinked_(call_("radians", [rotation]))
+	return rotation.when_unlinked_(call_("radians", [rotation.def]))
 
 
 func mapping_def_call_4a(func_name: String) -> GSLFragment:
@@ -66,26 +66,22 @@ func mapping_def_call_3a(func_name: String) -> GSLFragment:
 class PointMapping extends BlenderMapping:
 	
 	func evaluation() -> GSLEvaluation:
-		
 		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_POINT"))))
 
 
 class TextureMapping extends BlenderMapping:
 	
 	func evaluation() -> GSLEvaluation:
-		super()
 		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_TEXTURE"))))
 
 
 class VectorMapping extends BlenderMapping:
 	
 	func evaluation() -> GSLEvaluation:
-		super()
 		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_VECTOR"))))
 
 
 class NormalMapping extends BlenderMapping:
 	
 	func evaluation() -> GSLEvaluation:
-		super()
 		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_NORMAL"))))

@@ -24,5 +24,5 @@ func evaluation() -> GSLEvaluation:
 		render_mode_(GLSLRenderMode.Mode.DEPTH_DRAW_ALWAYS),
 		render_mode_(GLSLRenderMode.Mode.BLEND_MIX),
 		render_mode_(GLSLRenderMode.Mode.DEPTH_PREPASS_ALPHA),
-		glsl_fragment_(call_("GSL_WRITE_MATERIAL", [in_socket_(I_SURFACE)]))
+		glsl_fragment_(call_("GSL_WRITE_MATERIAL", [surface]))
 		)

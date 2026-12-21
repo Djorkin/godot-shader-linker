@@ -24,17 +24,34 @@ func setup_evaluation() -> void:
 
 
 func eval_(...frags: Array) -> GSLEvaluation:
-	var result: Array[GSLFragment] = []
+	return GSLEvaluation.new(frags)
+
+
+func on_output_(outputs: Variant, ...frags: Array) -> GSLEvaluation:
+	var keys: Array = outputs if outputs is Array else [outputs]
+	if keys.is_empty():
+		logger.log_error("Missing output for on_output_ in node %s" % get_id())
+		return eval_()
 	
-	for frag in frags:
-		if frag is GSLEvaluation:
-			result.append_array(frag.get_fragments())
-		elif frag is GSLFragment:
-			result.append(frag)
-		else:
-			logger.log_error("Invalid evaluation argument")
+	var indices: Array[int] = []
+	var sockets := node_interface.get_output_sockets()
 	
-	return GSLEvaluation.new(result)
+	for key in keys:
+		var index := -1
+		if key is int:
+			index = key
+		elif key is StringName or key is String:
+			index = sockets.find(node_interface.get_output_socket_by_name(key))
+		elif key is OutputSocket:
+			index = sockets.find(key)
+		
+		if index < 0 or index >= sockets.size():
+			logger.log_error("Invalid output %s in node %s" % [key, get_id()])
+			return eval_()
+		
+		indices.append(index)
+	
+	return GSLEvaluation.new(frags, indices)
 
 #region DSL
 

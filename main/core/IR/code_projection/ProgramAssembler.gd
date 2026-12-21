@@ -8,13 +8,31 @@ var logger: GSLLogger = GSLLogger.get_logger()
 func assemble(gir: GSLSocketGraph) -> Array[GSLFragment]:
 	var pir: Array[GSLFragment] = []
 	
-	for node: GSLNode in gir.execution_order():
+	for node: GSLModule in gir.execution_order():
 		node.setup_evaluation()
-		pir.append_array(node.module_evaluation.get_fragments())
+		collect_evaluation(node.module_evaluation, node, gir, pir)
 	
 	apply_gir_dependency(gir)
 	
 	return reveal(pir)
+
+
+func collect_evaluation(evaluation: GSLEvaluation, node: GSLNode, graph: GSLSocketGraph, pir: Array[GSLFragment]) -> void:
+	var active := evaluation.output_indices.is_empty()
+	
+	for index in evaluation.output_indices:
+		if graph.is_output_active(node, index):
+			active = true
+			break
+	
+	if not active:
+		return
+	
+	for item in evaluation.evals:
+		if item is GSLEvaluation:
+			collect_evaluation(item, node, graph, pir)
+		else:
+			pir.append(item)
 
 
 func apply_gir_dependency(node_graph: GSLSocketGraph) -> void:

@@ -47,15 +47,16 @@ func setup_interface() -> void:
 	
 	for socket in node_interface.get_sockets():
 		stamp(socket)
-		stamp(socket.source)
 
 
-func create_in_socket(source: GSLDefinition) -> InputSocket:
-	return InputSocket.new(source)
+func input_(type: GSLDefinition.Type, name: StringName, value: Variant = null, semantic := GSLDefinition.Semantic.NONE) -> InputSocket:
+	var socket := InputSocket.new(type, name, semantic)
+	socket.value = value
+	return socket
 
 
-func create_out_socket(source: GSLDefinition) -> OutputSocket:
-	return OutputSocket.new(source)
+func output_(type: GSLDefinition.Type, name: StringName, semantic := GSLDefinition.Semantic.NONE) -> OutputSocket:
+	return OutputSocket.new(type, name, semantic)
 
 
 func set_node_name(name: String = "") -> void:

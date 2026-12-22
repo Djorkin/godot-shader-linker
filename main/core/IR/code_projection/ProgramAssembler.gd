@@ -7,17 +7,18 @@ var logger: GSLLogger = GSLLogger.get_logger()
 
 func assemble(gir: GSLSocketGraph) -> Array[GSLFragment]:
 	var pir: Array[GSLFragment] = []
+	var captured_shared: Dictionary[StringName, bool] = {}
 	
 	for node: GSLModule in gir.execution_order():
 		node.setup_evaluation()
-		collect_evaluation(node.module_evaluation, node, gir, pir)
+		collect_evaluation(node.module_evaluation, node, gir, pir, captured_shared)
 	
 	apply_gir_dependency(gir)
 	
 	return reveal(pir)
 
 
-func collect_evaluation(evaluation: GSLEvaluation, node: GSLNode, graph: GSLSocketGraph, pir: Array[GSLFragment]) -> void:
+func collect_evaluation(evaluation: GSLEvaluation, node: GSLNode, graph: GSLSocketGraph, pir: Array[GSLFragment], captured_shared: Dictionary[StringName, bool]) -> void:
 	var active := evaluation.output_indices.is_empty()
 	
 	for index in evaluation.output_indices:
@@ -28,9 +29,15 @@ func collect_evaluation(evaluation: GSLEvaluation, node: GSLNode, graph: GSLSock
 	if not active:
 		return
 	
+	var key := evaluation.shared_key
+	if key != &"":
+		if captured_shared.has(key):
+			return
+		captured_shared[key] = true
+	
 	for item in evaluation.evals:
 		if item is GSLEvaluation:
-			collect_evaluation(item, node, graph, pir)
+			collect_evaluation(item, node, graph, pir, captured_shared)
 		else:
 			pir.append(item)
 

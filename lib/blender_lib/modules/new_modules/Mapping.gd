@@ -26,20 +26,24 @@ func select() -> GSLNodeSelector:
 func interface() -> GSLNodeInterface:
 	
 	return interface_(
-		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_VECTOR, Vector3.ZERO)),
-		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_LOCATION, Vector3.ZERO)),
-		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_ROTATION, Vector3.ZERO)),
-		create_in_socket(uniform_(GSLDefinition.Type.VEC3, I_SCALE, Vector3.ONE)),
-		create_out_socket(local_var_(GSLDefinition.Type.VEC3, O_VECTOR)))
+		input_(Type.VEC3, I_VECTOR, Vector3.ZERO),
+		input_(Type.VEC3, I_LOCATION, Vector3.ZERO),
+		input_(Type.VEC3, I_ROTATION, Vector3.ZERO),
+		input_(Type.VEC3, I_SCALE, Vector3.ONE),
+		output_(Type.VEC3, O_VECTOR)
+	)
 
 
 func evaluation() -> GSLEvaluation:
+	for socket in node_interface.get_input_sockets():
+		socket.source = uniform_(socket.type, socket.name, socket.value)
+	
 	return eval_(inc_("MAPPING"))
 
 
 func rotation_arg() -> GSLFragment:
 	var rotation := in_socket_(I_ROTATION)
-	return rotation.when_unlinked_(call_("radians", [rotation.def]))
+	return rotation.when_unlinked_(call_("radians", [rotation.source]))
 
 
 func mapping_def_call_4a(func_name: String) -> GSLFragment:

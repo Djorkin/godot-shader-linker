@@ -9,10 +9,7 @@ const I_THICKNESS: StringName = &"Thickness"
 
 
 func interface() -> GSLNodeInterface:
-	return interface_(create_in_socket(local_var_(GSLDefinition.Type.SHADER, I_SURFACE)))
-	#create_in_socket((GSLDefinition.Type.VOLUME, O_VOLUME)) 
-	#create_in_socket((GSLDefinition.Type.VEC3, O_DISPLACEMENT)) 
-	#create_in_socket((GSLDefinition.Type.FLOAT, O_THICKNESS)) 
+	return interface_(input_(GSLDefinition.Type.SHADER, I_SURFACE))
 
 
 func evaluation() -> GSLEvaluation:

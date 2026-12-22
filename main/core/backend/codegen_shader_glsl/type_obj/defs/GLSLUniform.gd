@@ -75,10 +75,6 @@ func hint_(_hint: Hint, _params = null) -> GLSLUniform:
 	return self
 
 
-func get_type_name() -> String:
-	return SocketCompatibility.TYPE_TO_GLSL.get(type, "")
-
-
 func get_hint_string() -> String:
 	match hint:
 		Hint.NONE:
@@ -189,7 +185,6 @@ func is_hint_compatible() -> bool:
 		return true
 	
 	return allowed_types.has(type)
-
 
 
 func format_hint_params(params) -> String:

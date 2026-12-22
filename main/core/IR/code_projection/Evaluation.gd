@@ -5,6 +5,7 @@ class_name GSLEvaluation
 
 var evals: Array = []
 var output_indices: Array[int] = []
+var shared_key: StringName = &""
 
 
 func _init(_evals: Array, _output_indices: Array[int] = []) -> void:

@@ -144,7 +144,7 @@ func make_subgraph(keep_ids: Array[String]) -> GSLSocketGraph:
 		
 		if keep.has(link.source_id) and keep.has(link.target_id):
 			filtered_links.append(link)
-		
+	
 	result.set_links(filtered_links)
 	
 	return result
@@ -195,7 +195,7 @@ func is_output_active(node: GSLNode, output_index: int) -> bool:
 
 
 func get_input_socket(node: GSLNode, input_index: int) -> InputSocket:
-	var sockets: Array[InputSocket] = node.get_input_sockets()
+	var sockets: Array[InputSocket] = node.node_interface.get_input_sockets()
 	
 	if input_index < 0 or input_index >= sockets.size():
 		return null
@@ -219,12 +219,12 @@ func get_input_source_link(node: GSLNode, input_index: int) -> Dictionary:
 
 
 func get_output_socket_name_by_index(node: GSLNode, output_index: int) -> String:
-	var output_sockets: Array[OutputSocket] = node.get_output_sockets()
+	var output_sockets: Array[OutputSocket] = node.node_interface.get_output_sockets()
 	
 	if output_index < 0 or output_index >= output_sockets.size():
 		return ""
 	
-	return output_sockets[output_index].socket_name
+	return output_sockets[output_index].get_name()
 
 
 func select_active_root(root_node_id: String = "") -> GSLNode:

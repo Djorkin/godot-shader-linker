@@ -3,7 +3,7 @@ extends Resource
 
 const LIB_ID := "gsl.blender"
 const MappingNode := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/Mapping.gd")
-#const TextureCoordModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Texture_Coord.gd")
+const TextureCoordModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/TextureCoord.gd")
 #const PrincipledBSDFModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Principled_BSDF.gd")
 #const CombineColorModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Combine_Color.gd")
 #const CombineXYZModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Combine_XYZ.gd")
@@ -23,7 +23,7 @@ const MappingNode := preload("res://addons/godot_shader_linker_(gsl)/lib/blender
 
 
 static func register(registry: LibraryRegistry) -> void:
-	#registry.register_node(LIB_ID, "texture_coord", TextureCoordModule, ["TexCoordModule"])
+	registry.register_node(LIB_ID, "texture_coord", TextureCoordModule, ["TexCoordModule"])
 	registry.register_node(LIB_ID, "mapping", MappingNode, ["MappingModule"])
 	#registry.register_node(LIB_ID, "principled_bsdf", PrincipledBSDFModule, ["BsdfPrincipledModule"])
 	#registry.register_node(LIB_ID, "combine_color", CombineColorModule, ["CombineColorModule"])
@@ -45,7 +45,7 @@ static func register(registry: LibraryRegistry) -> void:
 
 static func register_includes(registry: LibraryRegistry) -> void:
 		registry.register_include(LIB_ID, "MATERIAL", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/material.gdshaderinc")
-		registry.register_include(LIB_ID, "TEX_COORD", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/Tex_Cord.gdshaderinc")
+		registry.register_include(LIB_ID, "TEX_COORD", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/tex_coord.gdshaderinc")
 		registry.register_include(LIB_ID, "MAPPING", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/mapping.gdshaderinc")
 		registry.register_include(LIB_ID, "BSDF_PRINCIPLED", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/BSDF_principled.gdshaderinc")
 		registry.register_include(LIB_ID, "TEX_IMAGE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/Tex_image.gdshaderinc")

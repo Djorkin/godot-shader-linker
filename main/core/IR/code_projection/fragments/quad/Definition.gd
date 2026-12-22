@@ -23,6 +23,9 @@ func get_code_name() -> String:
 func get_type() -> int:
 	return type
 
+func get_type_name() -> String:
+	return SocketCompatibility.TYPE_TO_GLSL.get(type, "")
+
 func get_semantic() -> int:
 	return semantic
 

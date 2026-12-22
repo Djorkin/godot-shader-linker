@@ -19,12 +19,30 @@ func setup_evaluation() -> void:
 	
 	module_evaluation = evaluation()
 	
+	for socket in node_interface.get_output_sockets():
+		if socket.source == null:
+			socket.source = local_var_(socket.type, socket.name)
+	
+	for socket in node_interface.get_sockets():
+		if socket.source != null:
+			stamp(socket.source)
+	
 	for frag in module_evaluation.get_fragments():
 		stamp(frag)
 
 
 func eval_(...frags: Array) -> GSLEvaluation:
 	return GSLEvaluation.new(frags)
+
+
+func shared_(key: StringName, ...frags: Array) -> GSLEvaluation:
+	if key == &"":
+		logger.log_error("Missing shared key in node %s" % get_id())
+		return eval_()
+	
+	var result := GSLEvaluation.new(frags)
+	result.shared_key = key
+	return result
 
 
 func on_output_(outputs: Variant, ...frags: Array) -> GSLEvaluation:

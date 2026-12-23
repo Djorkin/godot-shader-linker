@@ -10,22 +10,31 @@ var logger: GSLLogger = GSLLogger.get_logger()
 var node_name: String = "Unnamed"
 var registry : LibraryRegistry
 
-var node_selector: GSLNodeSelector
+var node_parameters: Dictionary[StringName, GSLParameter] = {}
 var node_interface: GSLNodeInterface
 
 var frag_counter: int = 0
 
 
-func select() -> GSLNodeSelector:
-	return null
+func parameters() -> Array[GSLParameter]:
+	return []
 
 
-func selector_(key: StringName, default_value: int, options: Array[SelectorOption]) -> GSLNodeSelector:
-	return GSLNodeSelector.new(key, default_value, options)
+func param_(key: StringName, default_value: Variant) -> GSLParameter:
+	return GSLParameter.new(key, default_value)
 
 
-func option_(value: int, label: String, script: GDScript) -> SelectorOption:
-	return SelectorOption.new(value, label, script)
+func setup_parameters(params: Dictionary) -> void:
+	node_parameters.clear()
+	for parameter in parameters():
+		var key := parameter.name
+		var requested: Variant = params.get(key, params.get(String(key).to_snake_case(), parameter.value))
+		parameter.replace_value(requested)
+		node_parameters[key] = parameter
+
+
+func get_param(key: StringName) -> Variant:
+	return node_parameters[key].value
 
 
 @abstract
@@ -39,9 +48,12 @@ func interface_(...sockets: Array) -> GSLNodeInterface:
 	return GSLNodeInterface.new(result)
 
 
-func setup_interface() -> void:
+func setup_interface(params: Dictionary = {}) -> void:
 	if node_interface != null:
 		return
+	
+	if node_parameters.is_empty():
+		setup_parameters(params)
 	
 	node_interface = interface()
 	

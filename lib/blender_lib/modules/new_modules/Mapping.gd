@@ -1,5 +1,5 @@
 @tool
-extends GLSLModule
+extends BlenderModule
 class_name BlenderMapping
 
 enum MappingType { POINT, TEXTURE, VECTOR, NORMAL }
@@ -14,13 +14,8 @@ const O_VECTOR: StringName = &"Vector"
 const P_MAPPING_TYPE: StringName = &"MappingType"
 
 
-func select() -> GSLNodeSelector:
-	return selector_(P_MAPPING_TYPE, MappingType.POINT, [
-		option_(MappingType.POINT, "Point", PointMapping),
-		option_(MappingType.TEXTURE, "Texture", TextureMapping),
-		option_(MappingType.VECTOR, "Vector", VectorMapping),
-		option_(MappingType.NORMAL, "Normal", NormalMapping),
-	])
+func parameters() -> Array[GSLParameter]:
+	return [param_(P_MAPPING_TYPE, MappingType.POINT)]
 
 
 func interface() -> GSLNodeInterface:
@@ -34,58 +29,31 @@ func interface() -> GSLNodeInterface:
 	)
 
 
-func evaluation() -> GSLEvaluation:
-	for socket in node_interface.get_input_sockets():
-		socket.source = uniform_(socket.type, socket.name, socket.value)
-	
-	return eval_(inc_("MAPPING"))
-
-
-func rotation_arg() -> GSLFragment:
+func setup_sources() -> void:
+	super()
 	var rotation := in_socket_(I_ROTATION)
-	return rotation.when_unlinked_(call_("radians", [rotation.source]))
+	rotation.when_unlinked_(call_("radians", [rotation.source]))
 
 
-func mapping_def_call_4a(func_name: String) -> GSLFragment:
-	var result := call_(func_name, [
-		in_socket_(I_VECTOR),
-		in_socket_(I_LOCATION),
-		rotation_arg(),
-		in_socket_(I_SCALE),
-	])
+func evaluation() -> GSLEvaluation:
+	var vector := in_socket_(I_VECTOR)
+	var location := in_socket_(I_LOCATION)
+	var rotation := in_socket_(I_ROTATION)
+	var scale := in_socket_(I_SCALE)
 	
-	return result
-
-# Три аргумента, без location
-func mapping_def_call_3a(func_name: String) -> GSLFragment:
-	var result := call_(func_name, [
-		in_socket_(I_VECTOR),
-		rotation_arg(),
-		in_socket_(I_SCALE),
-	])
+	var expression: OpCall
 	
-	return result
-
-
-class PointMapping extends BlenderMapping:
+	match get_param(P_MAPPING_TYPE):
+		MappingType.TEXTURE:
+			expression = call_("MAPPING_TYPE_TEXTURE", [vector, location, rotation, scale])
+		MappingType.VECTOR:
+			expression = call_("MAPPING_TYPE_VECTOR", [vector, rotation, scale])
+		MappingType.NORMAL:
+			expression = call_("MAPPING_TYPE_NORMAL", [vector, rotation, scale])
+		_:
+			expression = call_("MAPPING_TYPE_POINT", [vector, location, rotation, scale])
 	
-	func evaluation() -> GSLEvaluation:
-		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_POINT"))))
-
-
-class TextureMapping extends BlenderMapping:
-	
-	func evaluation() -> GSLEvaluation:
-		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_4a("MAPPING_TYPE_TEXTURE"))))
-
-
-class VectorMapping extends BlenderMapping:
-	
-	func evaluation() -> GSLEvaluation:
-		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_VECTOR"))))
-
-
-class NormalMapping extends BlenderMapping:
-	
-	func evaluation() -> GSLEvaluation:
-		return eval_(super(), glsl_fragment_(assign_(out_socket_(O_VECTOR), mapping_def_call_3a("MAPPING_TYPE_NORMAL"))))
+	return eval_(
+		inc_("MAPPING"),
+		glsl_fragment_(assign_(out_socket_(O_VECTOR), expression))
+	)

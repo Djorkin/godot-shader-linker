@@ -5,20 +5,34 @@ class_name ProgramAssembler
 var logger: GSLLogger = GSLLogger.get_logger()
 
 
+enum Capture { VISITING, DONE }
+
+
 func assemble(gir: GSLSocketGraph) -> Array[GSLFragment]:
 	var pir: Array[GSLFragment] = []
-	var captured_shared: Dictionary[StringName, bool] = {}
+	var states := {}
+	var nodes := gir.execution_order()
 	
-	for node: GSLModule in gir.execution_order():
+	for node: GSLModule in nodes:
 		node.setup_evaluation()
-		collect_evaluation(node.module_evaluation, node, gir, pir, captured_shared)
 	
 	apply_gir_dependency(gir)
 	
-	return reveal(pir)
+	for node: GSLModule in nodes:
+		if not collect_evaluation(node.module_evaluation, node, gir, pir, states):
+			return []
+	
+	return pir
 
 
-func collect_evaluation(evaluation: GSLEvaluation, node: GSLNode, graph: GSLSocketGraph, pir: Array[GSLFragment], captured_shared: Dictionary[StringName, bool]) -> void:
+func collect_evaluation(
+	evaluation: GSLEvaluation,
+	node: GSLNode,
+	graph: GSLSocketGraph,
+	pir: Array[GSLFragment],
+	states: Dictionary,
+	as_dependency: bool = false
+) -> bool:
 	var active := evaluation.output_indices.is_empty()
 	
 	for index in evaluation.output_indices:
@@ -27,19 +41,29 @@ func collect_evaluation(evaluation: GSLEvaluation, node: GSLNode, graph: GSLSock
 			break
 	
 	if not active:
-		return
+		return true
 	
-	var key := evaluation.shared_key
-	if key != &"":
-		if captured_shared.has(key):
-			return
-		captured_shared[key] = true
+	var key: Variant = evaluation.shared_key if evaluation.shared_key != &"" else evaluation
+	if states.get(key) == Capture.VISITING:
+		logger.log_error("Cyclic evaluation dependency in node %s" % node.get_id())
+		return false
+	if (as_dependency or evaluation.shared_key != &"") and states.has(key):
+		return true
 	
+	states[key] = Capture.VISITING
 	for item in evaluation.evals:
 		if item is GSLEvaluation:
-			collect_evaluation(item, node, graph, pir, captured_shared)
+			if not collect_evaluation(item, node, graph, pir, states):
+				return false
 		else:
-			pir.append(item)
+			node.stamp(item)
+			var fragment := resolve(item, node, graph, pir, states)
+			if fragment == null:
+				return false
+			pir.append(fragment)
+	
+	states[key] = Capture.DONE
+	return true
 
 
 func apply_gir_dependency(node_graph: GSLSocketGraph) -> void:
@@ -61,29 +85,38 @@ func apply_gir_dependency(node_graph: GSLSocketGraph) -> void:
 		target_socket.source = conversion
 
 
-func reveal(pool: Array[GSLFragment]) -> Array[GSLFragment]:
-	var reveal_pool: Array[GSLFragment] = []
-	
-	for frag in pool:
-		reveal_pool.append(resolve(frag))
-	
-	return reveal_pool
-
-
-func resolve(frag: GSLFragment) -> GSLFragment:
+func resolve(
+	frag: GSLFragment,
+	node: GSLNode = null,
+	graph: GSLSocketGraph = null,
+	pir: Array[GSLFragment] = [],
+	states: Dictionary = {}
+) -> GSLFragment:
 	if frag is GSLRef:
-		return reveal_reference(frag)
+		if frag.source == null:
+			logger.log_error("Missing reference source in node %s" % frag.owner_node_id)
+			return null
+		if states.has(frag):
+			logger.log_error("Cyclic reference in node %s" % frag.owner_node_id)
+			return null
+		
+		states[frag] = Capture.VISITING
+		if frag.evaluation != null and graph != null:
+			var owner := graph.get_node(frag.owner_node_id) if frag.owner_node_id != "" else node
+			if not collect_evaluation(frag.evaluation, owner, graph, pir, states, true):
+				return null
+		
+		var source: GSLFragment = frag.source
+		if source is GSLRef or source is GSLOperation:
+			source = resolve(source, node, graph, pir, states)
+		states.erase(frag)
+		return source
 	
 	var children: Array[GSLFragment] = []
-	
 	for child in frag.get_children():
-		children.append(resolve(child))
+		var resolved := resolve(child, node, graph, pir, states)
+		if resolved == null:
+			return null
+		children.append(resolved)
 	
 	return frag.with_children(children)
-
-
-func reveal_reference(ref: GSLRef) -> GSLFragment:
-	if ref.source is GSLRef or ref.source is GSLOperation:
-		return resolve(ref.source)
-	
-	return ref.source

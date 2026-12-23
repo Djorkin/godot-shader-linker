@@ -9,6 +9,10 @@ var module_evaluation: GSLEvaluation
 func evaluation() -> GSLEvaluation
 
 
+func setup_sources() -> void:
+	pass
+
+
 func setup_evaluation() -> void:
 	if module_evaluation != null:
 		return
@@ -17,11 +21,13 @@ func setup_evaluation() -> void:
 		logger.log_error("Call setup_interface() before setup_evaluation() for node %s" % get_id())
 		return
 	
-	module_evaluation = evaluation()
+	setup_sources()
 	
 	for socket in node_interface.get_output_sockets():
 		if socket.source == null:
 			socket.source = local_var_(socket.type, socket.name)
+	
+	module_evaluation = evaluation()
 	
 	for socket in node_interface.get_sockets():
 		if socket.source != null:
@@ -73,10 +79,66 @@ func on_output_(outputs: Variant, ...frags: Array) -> GSLEvaluation:
 
 #region DSL
 
-# Сейчас контракт слишком обобщенный
+# Сейчас контракты слишком обобщенные
 # Допустимость операндов нужно будет проверять в процессе семантического анализа
+
 func assign_(a: GSLFragment, b: GSLFragment) -> OpAssign:
 	return OpAssign.new(a, b) 
+
+func access_(operand: GSLFragment, member: StringName) -> OpAccess:
+	return OpAccess.new(operand, member)
+
+
+func txt_(value: String) -> GSLFormat:
+	return GSLFormat.new(value)
+
+
+func add_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.ADD, b)
+
+
+func sub_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.SUBTRACT, b)
+
+
+func mul_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.MULTIPLY, b)
+
+
+func div_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.DIVIDE, b)
+
+
+func eq_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.EQUAL, b)
+
+
+func ne_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.NOT_EQUAL, b)
+
+
+func gt_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.GREATER, b)
+
+
+func lt_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.LESS, b)
+
+
+func ge_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.GREATER_EQUAL, b)
+
+
+func le_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.LESS_EQUAL, b)
+
+
+func and_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.AND, b)
+
+
+func or_(a: GSLFragment, b: GSLFragment) -> OpBinary:
+	return OpBinary.new(a, OpBinary.Operator.OR, b)
 
 
 func call_(def_name: Variant, args: Array[GSLFragment] = []) -> OpCall:

@@ -111,21 +111,10 @@ func create_node(registry: LibraryRegistry, class_node: String, params: Dictiona
 		return null
 	
 	var node: GSLNode = script_node.new()
-	var node_selector := node.select()
-	
-	if node_selector != null:
-		var variant_script := node_selector.resolve(params)
-		if variant_script == null:
-			logger.log_error("GraphAssembler: no variant for selector %s" % node_selector.key)
-			return null
-		
-		if variant_script != script_node:
-			node = variant_script.new()
-		node.node_selector = node_selector
 	
 	node_counter += 1
 	node.set_id("%d" % node_counter)
-	node.setup_interface()
+	node.setup_interface(params)
 	
 	return node
 

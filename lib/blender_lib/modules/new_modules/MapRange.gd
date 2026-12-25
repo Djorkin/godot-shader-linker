@@ -35,19 +35,19 @@ func interface() -> GSLNodeInterface:
 func evaluation() -> GSLEvaluation:
 	var t := local_var_(out_socket_(&"Result").type, &"RangeFactor")
 	
-	var factor: GSLFragment = call_("safe_divide", [
-		sub_(in_socket_(0), in_socket_(&"From Min")),
+	var factor: GSLFragment = call_(txtin_("safe_divide"), [
+		sub_(node_interface.get_input_socket_by_index(0), in_socket_(&"From Min")),
 		sub_(in_socket_(&"From Max"), in_socket_(&"From Min"))
 	])
 	
 	if get_param(&"Clamp"):
-		factor = call_("saturate", [factor])
+		factor = call_(txtin_("saturate"), [factor])
 	
-	return on_output_(&"Result",
+	return on_output_([out_socket_(&"Result")],
 		inc_("MATH"),
 		glsl_fragment_(
 			assign_(t, factor),
-			assign_(out_socket_(&"Result"), call_("mix", [
+			assign_(out_socket_(&"Result"), call_(txtin_("mix"), [
 				in_socket_(&"To Min"), in_socket_(&"To Max"), interpolate_(t)
 			]))
 		)
@@ -58,12 +58,12 @@ func interpolate_(t: GSLFragment) -> GSLFragment:
 	
 	match get_param(&"Mode"):
 		Mode.STEPPED:
-			var intervals := sub_(call_("max", [in_socket_(&"Steps"), txt_("1.0")]), txt_("1.0"))
-			return div_(call_("round", [mul_(t, intervals)]), call_("max", [intervals, txt_("1.0")]))
+			var intervals := sub_(call_(txtin_("max"), [in_socket_(&"Steps"), txtin_("1.0")]), txtin_("1.0"))
+			return div_(call_(txtin_("round"), [mul_(t, intervals)]), call_(txtin_("max"), [intervals, txtin_("1.0")]))
 		Mode.SMOOTHSTEP:
-			return call_("smoothstep", [txt_("0.0"), txt_("1.0"), t])
+			return call_(txtin_("smoothstep"), [txtin_("0.0"), txtin_("1.0"), t])
 		Mode.SMOOTHERSTEP:
-			var polynomial := add_(mul_(t, sub_(mul_(t, txt_("6.0")), txt_("15.0"))), txt_("10.0"))
+			var polynomial := add_(mul_(t, sub_(mul_(t, txtin_("6.0")), txtin_("15.0"))), txtin_("10.0"))
 			return mul_(mul_(mul_(t, t), t), polynomial)
 	
 	return t

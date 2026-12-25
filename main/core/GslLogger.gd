@@ -48,7 +48,7 @@ func frame(message: String, line: String) -> String:
 
 func log_(message: String, state: LogState = LogState.INFO) -> void:
 	if state != LogState.DEBUG or debug_logging:
-		message_emitted.emit(txt_bbcode(message, state))
+		message_emitted.emit(txtin_bbcode(message, state))
 	
 	dump_(message, state)
 
@@ -72,7 +72,7 @@ func dump_(message: String, state: LogState = LogState.INFO) -> void:
 	if not dump_enabled:
 		return
 	
-	dump_file.append_line(DUMP_NAME, txt_plain(message, state, caller_tag()))
+	dump_file.append_line(DUMP_NAME, txtin_plain(message, state, caller_tag()))
 
 func dump_info(message: String) -> void:
 	dump_(message, LogState.INFO)
@@ -90,13 +90,13 @@ func dump_success(message: String) -> void:
 	dump_(message, LogState.SUCCESS)
 
 
-func txt_plain(message: String, state: LogState, tag: String) -> String:
+func txtin_plain(message: String, state: LogState, tag: String) -> String:
 	var body := message.replace("\n", "\n\t")
 	
 	return frame(message, "[%s][%s] %s" % [tag, LogState.keys()[state], body])
 
 
-func txt_bbcode(message: String, state: LogState) -> String:
+func txtin_bbcode(message: String, state: LogState) -> String:
 	var color := Color.WHITE
 	match state:
 		LogState.SUCCESS: color = Color(0.10, 0.88, 0.34)
@@ -179,9 +179,9 @@ func begin_dump(title: String) -> void:
 	var err := dump_file.write(DUMP_NAME, header)
 	
 	if err != OK:
-		message_emitted.emit(txt_bbcode("Dump: cannot write %s (%s)" % [path, error_string(err)], LogState.ERROR))
+		message_emitted.emit(txtin_bbcode("Dump: cannot write %s (%s)" % [path, error_string(err)], LogState.ERROR))
 		return
 	
-	message_emitted.emit(txt_bbcode("Dump: " + ProjectSettings.globalize_path(path), LogState.INFO))
+	message_emitted.emit(txtin_bbcode("Dump: " + ProjectSettings.globalize_path(path), LogState.INFO))
 
 #endregion

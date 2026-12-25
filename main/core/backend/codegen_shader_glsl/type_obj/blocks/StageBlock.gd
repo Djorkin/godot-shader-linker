@@ -7,7 +7,7 @@ var unique := {}
 
 
 func _init(stage: StringName) -> void:
-	stage_func = GLSLFunc.new(GSLDefinition.Type.VOID, stage, [], [])
+	stage_func = GLSLFunc.new(GSLDefinition.Type.VOID, stage)
 
 
 func capture(pool: Array[GSLFragment]) -> void:
@@ -15,10 +15,10 @@ func capture(pool: Array[GSLFragment]) -> void:
 	for frag in pool:
 		
 		if frag is GLSLFunc and frag.name == stage_func.name:
-			stage_func.body.append_array(frag.body)
+			stage_func.body.frags.append_array(frag.body.frags)
 			frag.recurse(capture_local)
 	
-	if stage_func.name == &"fragment" or not stage_func.body.is_empty():
+	if stage_func.name == &"fragment" or not stage_func.body.frags.is_empty():
 		add_evaluation(stage_func)
 
 

@@ -36,10 +36,6 @@ func convert_into_evaluation() -> String:
 	return "null %s %s" % [get_script().get_global_name(), get_id()]
 
 
-func get_dependencies() -> Array[GSLFragment]:
-	return []
-
-
 func normalize_key(name: String) -> String:
 	return name.to_lower().replace(" ", "_")
 
@@ -47,4 +43,5 @@ func normalize_key(name: String) -> String:
 func copy_identity_to(frag: GSLFragment) -> GSLFragment:
 	frag.set_id(get_id())
 	frag.set_owner_node_id(owner_node_id)
+	
 	return frag

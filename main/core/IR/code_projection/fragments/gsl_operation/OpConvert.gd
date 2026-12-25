@@ -28,9 +28,5 @@ func convert_into_evaluation() -> String:
 	return SocketCompatibility.convert_glsl(operand.convert_into_evaluation(), from_type, to_type, semantic)
 
 
-func get_dependencies() -> Array[GSLFragment]:
-	return get_children()
-
-
 func with_children(children: Array[GSLFragment]) -> GSLOperation:
 	return copy_identity_to(OpConvert.new(children[0], from_type, to_type, semantic))

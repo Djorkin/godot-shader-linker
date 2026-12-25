@@ -11,10 +11,6 @@ var evals: Array[GSLFragment] = []
 func capture(pool: Array[GSLFragment]) -> void
 
 
-func get_block() -> GSLBlock:
-	return self
-
-
 func get_declarations() -> Array[GSLFragment]:
 	return decl
 

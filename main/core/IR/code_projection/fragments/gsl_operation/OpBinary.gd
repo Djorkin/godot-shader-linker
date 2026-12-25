@@ -47,10 +47,6 @@ func get_children() -> Array[GSLFragment]:
 	return [left, right]
 
 
-func get_dependencies() -> Array[GSLFragment]:
-	return get_children()
-
-
 func with_children(children: Array[GSLFragment]) -> GSLOperation:
 	return copy_identity_to(OpBinary.new(children[0], operator, children[1]))
 

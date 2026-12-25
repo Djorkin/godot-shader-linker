@@ -22,10 +22,6 @@ func convert_into_evaluation() -> String:
 	return "%s = %s" % [lhs, rhs]
 
 
-func get_dependencies() -> Array[GSLFragment]:
-	return [rv]
-
-
 func with_children(children: Array[GSLFragment]) -> GSLOperation:
 	return copy_identity_to(OpAssign.new(children[0], children[1]))
 

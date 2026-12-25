@@ -17,6 +17,7 @@ var fragment_func: Array[String] = []
 func _init(lib: LibraryRegistry) -> void:
 	header.append(auto_comment)
 	header.append(shader_type)
+	set_section(SharedBlock.new(), [])
 	set_section(RenderModeBlock.new(), render_modes)
 	set_section(DefineBlock.new(), defines)
 	set_section(UniformBlock.new(), uniforms)

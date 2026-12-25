@@ -6,7 +6,7 @@ var declarations: Array[GSLFragment] = []
 var return_type: GSLDefinition.Type
 
 
-func _init(_type: GSLDefinition.Type = GSLDefinition.Type.VOID, _name: String = "", _args: Array[GSLFragment] = [], _body: Array[GSLFragment] = []) -> void:
+func _init(_type: GSLDefinition.Type = GSLDefinition.Type.VOID, _name: String = "", _args: Array[GSLFragment] = [], _body: GSLEvaluation = null) -> void:
 	super(_name, _args, _body)
 	return_type = _type
 
@@ -16,7 +16,7 @@ func add_declaration(fragment: GSLFragment) -> void:
 
 
 func with_children(children: Array[GSLFragment]) -> GSLDefinition:
-	var copy := GLSLFunc.new(return_type, name, children.slice(0, args.size()), children.slice(args.size()))
+	var copy := GLSLFunc.new(return_type, name, children.slice(0, args.size()), children.back())
 	copy.declarations = declarations.duplicate()
 	return copy_identity_to(copy)
 
@@ -33,7 +33,7 @@ func convert_into_evaluation() -> String:
 	for declaration in declarations:
 		lines.append("	" + declaration.convert_into_declaration() + ";")
 	
-	for fragment in body:
+	for fragment in body.frags:
 		lines.append("	" + fragment.convert_into_evaluation() + ";")
 	
 	return """%s %s(%s) {

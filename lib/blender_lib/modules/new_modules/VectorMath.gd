@@ -83,26 +83,26 @@ func evaluation() -> GSLEvaluation:
 
 func expression(op: int, a: InputSocket, b: InputSocket, c: InputSocket) -> GSLFragment:
 	if op in UNARY:
-		return call_(UNARY[op], [a])
+		return call_(txtin_(UNARY[op]), [a])
 	
 	match op:
 		Operation.ADD: return add_(a, b)
 		Operation.SUBTRACT: return sub_(a, b)
 		Operation.MULTIPLY, Operation.SCALE: return mul_(a, b)
-		Operation.DIVIDE: return call_("safe_divide", [a, b])
+		Operation.DIVIDE: return call_(txtin_("safe_divide"), [a, b])
 		Operation.MULTIPLY_ADD: return add_(mul_(a, b), c)
-		Operation.CROSS_PRODUCT: return call_("cross", [a, b])
-		Operation.PROJECT: return mul_(div_(call_("dot", [a, b]), call_("max", [call_("dot", [b, b]), txt_("1e-8")])), b)
-		Operation.REFLECT: return call_("reflect", [a, call_("safe_normalize", [b])])
-		Operation.REFRACT: return call_("refract", [a, call_("safe_normalize", [b]), c])
-		Operation.FACEFORWARD: return call_("faceforward", [a, b, c])
-		Operation.DOT_PRODUCT: return call_("dot", [a, b])
-		Operation.DISTANCE: return call_("distance", [a, b])
-		Operation.POWER: return call_("compatible_pow", [a, b])
-		Operation.MINIMUM: return call_("min", [a, b])
-		Operation.MAXIMUM: return call_("max", [a, b])
-		Operation.MODULO: return call_("compatible_mod", [a, b])
-		Operation.WRAP: return call_("wrap", [a, b, c])
-		Operation.SNAP: return mul_(call_("floor", [call_("safe_divide", [a, b])]), b)
+		Operation.CROSS_PRODUCT: return call_(txtin_("cross"), [a, b])
+		Operation.PROJECT: return mul_(div_(call_(txtin_("dot"), [a, b]), call_(txtin_("max"), [call_(txtin_("dot"), [b, b]), txtin_("1e-8")])), b)
+		Operation.REFLECT: return call_(txtin_("reflect"), [a, call_(txtin_("safe_normalize"), [b])])
+		Operation.REFRACT: return call_(txtin_("refract"), [a, call_(txtin_("safe_normalize"), [b]), c])
+		Operation.FACEFORWARD: return call_(txtin_("faceforward"), [a, b, c])
+		Operation.DOT_PRODUCT: return call_(txtin_("dot"), [a, b])
+		Operation.DISTANCE: return call_(txtin_("distance"), [a, b])
+		Operation.POWER: return call_(txtin_("compatible_pow"), [a, b])
+		Operation.MINIMUM: return call_(txtin_("min"), [a, b])
+		Operation.MAXIMUM: return call_(txtin_("max"), [a, b])
+		Operation.MODULO: return call_(txtin_("compatible_mod"), [a, b])
+		Operation.WRAP: return call_(txtin_("wrap"), [a, b, c])
+		Operation.SNAP: return mul_(call_(txtin_("floor"), [call_(txtin_("safe_divide"), [a, b])]), b)
 	
 	return a

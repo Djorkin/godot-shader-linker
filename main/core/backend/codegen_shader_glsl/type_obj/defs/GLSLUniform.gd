@@ -86,12 +86,12 @@ func get_hint_string() -> String:
 		Hint.ENUM:
 			if hint_params == null:
 				return "hint_enum"
-			return "hint_enum(%s)" % txt_hint_params(hint_params)
+			return "hint_enum(%s)" % txtin_hint_params(hint_params)
 		
 		Hint.RANGE:
 			if hint_params == null:
 				return "hint_range"
-			return "hint_range(%s)" % txt_hint_params(hint_params)
+			return "hint_range(%s)" % txtin_hint_params(hint_params)
 		
 		Hint.NORMAL:
 			return "hint_normal"
@@ -111,17 +111,17 @@ func get_hint_string() -> String:
 		Hint.ROUGHNESS:
 			if hint_params == null:
 				return "hint_roughness"
-			return "hint_roughness(%s)" % txt_hint_params(hint_params)
+			return "hint_roughness(%s)" % txtin_hint_params(hint_params)
 		
 		Hint.FILTER:
 			if hint_params == null:
 				return "filter"
-			return "filter_%s" % txt_hint_suffix(hint_params)
+			return "filter_%s" % txtin_hint_suffix(hint_params)
 		
 		Hint.REPEAT:
 			if hint_params == null:
 				return "repeat"
-			return "repeat_%s" % txt_hint_suffix(hint_params)
+			return "repeat_%s" % txtin_hint_suffix(hint_params)
 		
 		Hint.SCREEN_TEXTURE:
 			return "hint_screen_texture"
@@ -147,27 +147,27 @@ func get_value_string() -> String:
 			return str(int(value))
 		
 		Type.FLOAT:
-			return txt_float(float(value))
+			return txtin_float(float(value))
 		
 		Type.VEC2:
 			var v: Vector2 = value
-			return "vec2(%s, %s)" % [txt_float(v.x), txt_float(v.y)]
+			return "vec2(%s, %s)" % [txtin_float(v.x), txtin_float(v.y)]
 		
 		Type.VEC3:
 			var v: Vector3 = value
-			return "vec3(%s, %s, %s)" % [txt_float(v.x), txt_float(v.y), txt_float(v.z)]
+			return "vec3(%s, %s, %s)" % [txtin_float(v.x), txtin_float(v.y), txtin_float(v.z)]
 		
 		Type.VEC4:
 			if value is Vector4:
 				var v: Vector4 = value
-				return "vec4(%s, %s, %s, %s)" % [txt_float(v.x), txt_float(v.y), txt_float(v.z), txt_float(v.w)]
+				return "vec4(%s, %s, %s, %s)" % [txtin_float(v.x), txtin_float(v.y), txtin_float(v.z), txtin_float(v.w)]
 			return "vec4(0.0, 0.0, 0.0, 1.0)"
 		
 		_:
 			return ""
 
 
-func txt_float(number: float) -> String:
+func txtin_float(number: float) -> String:
 	var literal := String.num(number, 4)
 	return literal + ".0" if literal.is_valid_int() else literal
 
@@ -187,7 +187,7 @@ func is_hint_compatible() -> bool:
 	return allowed_types.has(type)
 
 
-func txt_hint_params(params) -> String:
+func txtin_hint_params(params) -> String:
 	if params == null:
 		return ""
 	
@@ -205,7 +205,7 @@ func txt_hint_params(params) -> String:
 	return str(params)
 
 
-func txt_hint_suffix(params) -> String:
+func txtin_hint_suffix(params) -> String:
 	if params == null:
 		return ""
 	

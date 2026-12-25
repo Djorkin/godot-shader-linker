@@ -1,29 +1,24 @@
 @tool
-extends RefCounted
+extends GSLFragment
 class_name GSLEvaluation
 
 
-var evals: Array = []
-var output_indices: Array[int] = []
-var shared_key: StringName = &""
+var frags: Array[GSLFragment] = []
+var bound_outputs: Array[OutputSocket] = []
 
 
-func _init(_evals: Array, _output_indices: Array[int] = []) -> void:
-	output_indices = _output_indices
-	for item in _evals:
-		if item is GSLFragment or item is GSLEvaluation:
-			evals.append(item)
+func _init(_frags: Array, _bound_outputs: Array[OutputSocket] = []) -> void:
+	bound_outputs = _bound_outputs
+	for frag in _frags:
+		if frag is GSLFragment:
+			frags.append(frag)
 		else:
 			GSLLogger.get_logger().log_error("Invalid evaluation argument")
 
 
-func get_fragments() -> Array[GSLFragment]:
-	var result: Array[GSLFragment] = []
-	
-	for item in evals:
-		if item is GSLEvaluation:
-			result.append_array(item.get_fragments())
-		else:
-			result.append(item)
-	
-	return result
+func get_children() -> Array[GSLFragment]:
+	return frags
+
+
+func with_children(children: Array[GSLFragment]) -> GSLFragment:
+	return copy_identity_to(GSLEvaluation.new(children, bound_outputs))

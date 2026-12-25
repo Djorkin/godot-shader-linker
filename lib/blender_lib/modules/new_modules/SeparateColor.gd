@@ -24,9 +24,9 @@ func evaluation() -> GSLEvaluation:
 		return split_(in_socket_(&"Color"))
 	
 	var channels := local_var_(Type.VEC3, &"Channels")
-	return on_output_([&"R", &"G", &"B"],
+	return on_output_([out_socket_(&"R"), out_socket_(&"G"), out_socket_(&"B")],
 		inc_("COLOR_CONVERSIONS"),
-		glsl_fragment_(assign_(channels, call_("rgb_to_hsv" if mode == Mode.HSV else "rgb_to_hsl", [
+		glsl_fragment_(assign_(channels, call_(txtin_("rgb_to_hsv" if mode == Mode.HSV else "rgb_to_hsl"), [
 			access_(in_socket_(&"Color"), &"rgb")
 		]))),
 		split_(channels)

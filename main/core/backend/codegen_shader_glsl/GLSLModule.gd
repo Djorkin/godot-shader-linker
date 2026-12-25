@@ -12,7 +12,7 @@ func setup_sources() -> void:
 			socket.source = uniform_(socket.type, socket.name, socket.value)
 
 
-func uniform_(type, name, default_value) -> GLSLUniform:
+func uniform_(type: Type, name: StringName, default_value) -> GLSLUniform:
 	return GLSLUniform.new(type, name, default_value)
 
 
@@ -20,25 +20,22 @@ func instance_uniform_(type: GSLDefinition.Type, name: StringName, index: int) -
 	return GLSLInstanceUniform.new(type, name, index)
 
 
-func varying_(type, name) -> GLSLSharedVar:
+func varying_(type: Type, name: StringName) -> GLSLSharedVar:
 	return GLSLSharedVar.new(type, name)
 
 
 func shared_vertex_(variable: GLSLSharedVar, expression: GSLFragment, dependencies: GSLEvaluation = null) -> GLSLShared:
-	return GLSLShared.new(variable, shared_(variable.get_code_name(),
-		dependencies if dependencies != null else eval_(),
-		glsl_vertex_(assign_(variable, expression))
-	))
+	return GLSLShared.new(variable, eval_(dependencies if dependencies != null else eval_(), glsl_vertex_(assign_(variable, expression))))
 
 
 func shared_output_(key: StringName) -> GSLEvaluation:
 	var socket := out_socket_(key)
-	var shared := socket.source as GSLRef
-	return on_output_(socket, shared.evaluation)
+	return on_output_([socket], socket.source)
 
 
 func fragment_output_(key: StringName, expression: GSLFragment) -> GSLEvaluation:
-	return on_output_(key, glsl_fragment_(assign_(out_socket_(key), expression)))
+	var socket := out_socket_(key)
+	return on_output_([socket], glsl_fragment_(assign_(socket, expression)))
 
 
 func define_(name: String) -> GLSLDefine:
@@ -56,19 +53,13 @@ func render_mode_(...mods: Array) -> GLSLRenderMode:
 	return GLSLRenderMode.new(check_mods)
 
 
-func func_(return_type: GSLDefinition.Type, name: String, args: Array[GSLFragment] = [], body: Array[GSLFragment] = []) -> GLSLFunc:
+func func_(return_type: GSLDefinition.Type, name: String, args: Array[GSLFragment] = [], body: GSLEvaluation = null) -> GLSLFunc:
 	return GLSLFunc.new(return_type, name, args, body)
 
 
 func glsl_vertex_(...ops: Array) -> GLSLFunc:
-	var body: Array[GSLFragment] = []
-	body.assign(ops)
-	
-	return func_(GSLDefinition.Type.VOID, "vertex", [], body)
+	return func_(Type.VOID, "vertex", [], GSLEvaluation.new(ops))
 
 
 func glsl_fragment_(...ops: Array) -> GLSLFunc:
-	var body: Array[GSLFragment] = []
-	body.assign(ops)
-	
-	return func_(GSLDefinition.Type.VOID, "fragment", [], body)
+	return func_(Type.VOID, "fragment", [], GSLEvaluation.new(ops))

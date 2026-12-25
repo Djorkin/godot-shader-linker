@@ -14,7 +14,7 @@ func interface() -> GSLNodeInterface:
 
 func setup_sources() -> void:
 	super()
-	in_socket_(I_SURFACE).when_unlinked_(call_("default_surface_material"))
+	in_socket_(I_SURFACE).when_unlinked_(call_(txtin_("default_surface_material")))
 
 
 func evaluation() -> GSLEvaluation:
@@ -23,5 +23,5 @@ func evaluation() -> GSLEvaluation:
 		render_mode_(GLSLRenderMode.Mode.DEPTH_DRAW_ALWAYS),
 		render_mode_(GLSLRenderMode.Mode.BLEND_MIX),
 		render_mode_(GLSLRenderMode.Mode.DEPTH_PREPASS_ALPHA),
-		glsl_fragment_(call_("GSL_WRITE_MATERIAL", [in_socket_(I_SURFACE)]))
+		glsl_fragment_(call_(txtin_("GSL_WRITE_MATERIAL"), [in_socket_(I_SURFACE)]))
 		)

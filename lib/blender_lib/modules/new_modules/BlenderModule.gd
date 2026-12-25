@@ -14,35 +14,35 @@ func tex_coord_() -> GSLEvaluation:
 
 func world_pos_() -> GLSLShared:
 	return shared_vertex_(varying_(Type.VEC3, &"sv_world_pos"),
-		call_("obj_to_world_pos", [txt_("VERTEX"), txt_("MODEL_MATRIX")]), coords_())
+		call_(txtin_("obj_to_world_pos"), [txtin_("VERTEX"), txtin_("MODEL_MATRIX")]), coords_())
 
 
 func world_normal_() -> GLSLShared:
 	return shared_vertex_(varying_(Type.VEC3, &"sv_world_normal"),
-		call_("obj_to_world_normal_mn", [txt_("NORMAL"), txt_("MODEL_NORMAL_MATRIX")]), coords_())
+		call_(txtin_("obj_to_world_normal_mn"), [txtin_("NORMAL"), txtin_("MODEL_NORMAL_MATRIX")]), coords_())
 
 
 func view_pos_() -> GLSLShared:
 	return shared_vertex_(varying_(Type.VEC3, &"sv_view_pos"),
-		call_("obj_to_view_pos", [txt_("VERTEX"), txt_("MODEL_MATRIX"), txt_("VIEW_MATRIX")]), coords_())
+		call_(txtin_("obj_to_view_pos"), [txtin_("VERTEX"), txtin_("MODEL_MATRIX"), txtin_("VIEW_MATRIX")]), coords_())
 
 
 func view_normal_() -> GLSLShared:
 	return shared_vertex_(varying_(Type.VEC3, &"sv_view_normal"),
-		call_("obj_to_view_normal_mn", [txt_("NORMAL"), txt_("MODEL_NORMAL_MATRIX"), txt_("VIEW_MATRIX")]), coords_())
+		call_(txtin_("obj_to_view_normal_mn"), [txtin_("NORMAL"), txtin_("MODEL_NORMAL_MATRIX"), txtin_("VIEW_MATRIX")]), coords_())
 
 
 func world_uv_() -> GLSLShared:
-	return shared_vertex_(varying_(Type.VEC2, &"sv_world_uv"), txt_("UV"))
+	return shared_vertex_(varying_(Type.VEC2, &"sv_world_uv"), txtin_("UV"))
 
 
 func object_normal_() -> GLSLShared:
-	return shared_vertex_(varying_(Type.VEC3, &"sv_object_normal"), txt_("NORMAL"))
+	return shared_vertex_(varying_(Type.VEC3, &"sv_object_normal"), txtin_("NORMAL"))
 
 
 func generated_() -> GLSLShared:
 	return shared_vertex_(varying_(Type.VEC3, &"sv_generated"),
-		call_("get_generated", [txt_("VERTEX")]),
+		call_(txtin_("get_generated"), [txtin_("VERTEX")]),
 		eval_(
 			tex_coord_(),
 			define_("NEED_AABB"),
@@ -54,9 +54,9 @@ func generated_() -> GLSLShared:
 
 func tex_normal_() -> GLSLShared:
 	return shared_vertex_(varying_(Type.VEC3, &"sv_normal"),
-		call_("get_tex_normal", [txt_("NORMAL")]), tex_coord_())
+		call_(txtin_("get_tex_normal"), [txtin_("NORMAL")]), tex_coord_())
 
 
 func object_() -> GLSLShared:
 	return shared_vertex_(varying_(Type.VEC3, &"sv_object"),
-		call_("get_object", [txt_("VERTEX")]), tex_coord_())
+		call_(txtin_("get_object"), [txtin_("VERTEX")]), tex_coord_())

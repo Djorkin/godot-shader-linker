@@ -1,6 +1,6 @@
 @tool
 extends GSLFragment
-class_name GSLFormat
+class_name GSLTxtIn
 
 var value: String
 

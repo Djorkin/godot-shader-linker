@@ -32,7 +32,7 @@ func interface() -> GSLNodeInterface:
 func setup_sources() -> void:
 	super()
 	var rotation := in_socket_(I_ROTATION)
-	rotation.when_unlinked_(call_("radians", [rotation.source]))
+	rotation.when_unlinked_(call_(txtin_("radians"), [rotation.source]))
 
 
 func evaluation() -> GSLEvaluation:
@@ -41,17 +41,17 @@ func evaluation() -> GSLEvaluation:
 	var rotation := in_socket_(I_ROTATION)
 	var scale := in_socket_(I_SCALE)
 	
-	var expression: OpCall
+	var expression: RefCall
 	
 	match get_param(P_MAPPING_TYPE):
 		MappingType.TEXTURE:
-			expression = call_("MAPPING_TYPE_TEXTURE", [vector, location, rotation, scale])
+			expression = call_(txtin_("MAPPING_TYPE_TEXTURE"), [vector, location, rotation, scale])
 		MappingType.VECTOR:
-			expression = call_("MAPPING_TYPE_VECTOR", [vector, rotation, scale])
+			expression = call_(txtin_("MAPPING_TYPE_VECTOR"), [vector, rotation, scale])
 		MappingType.NORMAL:
-			expression = call_("MAPPING_TYPE_NORMAL", [vector, rotation, scale])
+			expression = call_(txtin_("MAPPING_TYPE_NORMAL"), [vector, rotation, scale])
 		_:
-			expression = call_("MAPPING_TYPE_POINT", [vector, location, rotation, scale])
+			expression = call_(txtin_("MAPPING_TYPE_POINT"), [vector, location, rotation, scale])
 	
 	return eval_(
 		inc_("MAPPING"),

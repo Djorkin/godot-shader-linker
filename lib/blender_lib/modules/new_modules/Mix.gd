@@ -42,7 +42,7 @@ func interface() -> GSLNodeInterface:
 			
 			if get_param(&"VectorFactorMode") == VectorFactorMode.NON_UNIFORM:
 				factor = input_(Type.VEC3, &"NonUniformFactor", initial)
-		
+	
 	return interface_(
 		factor,
 		input_(type, &"A", initial, semantic),
@@ -56,8 +56,8 @@ func interface() -> GSLNodeInterface:
 func setup_sources() -> void:
 	super()
 	
-	if in_socket_(0).type == Type.FLOAT:
-		(in_socket_(0).source as GLSLUniform).hint_(GLSLUniform.Hint.RANGE, [0, 1])
+	if node_interface.get_input_socket_by_index(0).type == Type.FLOAT:
+		(node_interface.get_input_socket_by_index(0).source as GLSLUniform).hint_(GLSLUniform.Hint.RANGE, [0, 1])
 	
 	if get_param(&"DataType") == DataType.COLOR_TYPE:
 		
@@ -73,39 +73,39 @@ func setup_sources() -> void:
 func evaluation() -> GSLEvaluation:
 	var a := in_socket_(&"A")
 	var b := in_socket_(&"B")
-	var factor: GSLFragment = in_socket_(0)
+	var factor: GSLFragment = node_interface.get_input_socket_by_index(0)
 	
 	if get_param(&"DataType") == DataType.COLOR_TYPE:
 		if get_param(&"ClampFactor"):
-			factor = call_("clamp", [factor, txt_("0.0"), txt_("1.0")])
+			factor = call_(txtin_("clamp"), [factor, txtin_("0.0"), txtin_("1.0")])
 		
 		var mode: int = get_param(&"BlendType")
 		if mode < 0 or mode >= BLEND_FUNCTIONS.size():
 			mode = 0
 		
-		var rgb := call_("node_mix_" + BLEND_FUNCTIONS[mode], [factor, access_(a, &"rgb"), access_(b, &"rgb")])
+		var rgb := call_(txtin_("node_mix_" + BLEND_FUNCTIONS[mode]), [factor, access_(a, &"rgb"), access_(b, &"rgb")])
 		
 		if get_param(&"ClampResult"):
-			rgb = call_("node_mix_clamp", [rgb])
+			rgb = call_(txtin_("node_mix_clamp"), [rgb])
 		
 		return eval_(
 			inc_("COLOR_CONVERSIONS"), inc_("MIX_MODES"),
-			fragment_output_(&"Color", call_("vec4", [rgb, txt_("1.0")]))
+			fragment_output_(&"Color", call_(txtin_("vec4"), [rgb, txtin_("1.0")]))
 		)
 	
 	var vector := a.type == Type.VEC3
 	var function := "mix_float"
 	
 	if vector:
-		function = "mix_vector_non_uniform" if in_socket_(0).type == Type.VEC3 else "mix_vector"
+		function = "mix_vector_non_uniform" if node_interface.get_input_socket_by_index(0).type == Type.VEC3 else "mix_vector"
 	
 	var result := local_var_(a.type, &"Mixed")
-	var clamp_factor := txt_("true" if get_param(&"ClampFactor") else "false")
+	var clamp_factor := txtin_("true" if get_param(&"ClampFactor") else "false")
 	
-	return on_output_([&"Color", &"Vector", &"Value"],
+	return on_output_([out_socket_(&"Color"), out_socket_(&"Vector"), out_socket_(&"Value")],
 		inc_("MIX_FUNCTIONS"),
-		glsl_fragment_(assign_(result, call_(function, [clamp_factor, factor, a, b]))),
-		fragment_output_(&"Color", call_("vec4", [call_("vec3", [result]), txt_("1.0")])),
-		fragment_output_(&"Vector", call_("vec3", [result])),
-		fragment_output_(&"Value", call_("dot", [result, txt_("vec3(1.0 / 3.0)")]) if vector else result)
+		glsl_fragment_(assign_(result, call_(txtin_(function), [clamp_factor, factor, a, b]))),
+		fragment_output_(&"Color", call_(txtin_("vec4"), [call_(txtin_("vec3"), [result]), txtin_("1.0")])),
+		fragment_output_(&"Vector", call_(txtin_("vec3"), [result])),
+		fragment_output_(&"Value", call_(txtin_("dot"), [result, txtin_("vec3(1.0 / 3.0)")]) if vector else result)
 	)

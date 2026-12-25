@@ -15,10 +15,6 @@ func get_children() -> Array[GSLFragment]:
 	return [operand]
 
 
-func get_dependencies() -> Array[GSLFragment]:
-	return get_children()
-
-
 func with_children(children: Array[GSLFragment]) -> GSLOperation:
 	return copy_identity_to(OpAccess.new(children[0], member))
 

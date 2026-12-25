@@ -14,5 +14,5 @@ func interface() -> GSLNodeInterface:
 
 func evaluation() -> GSLEvaluation:
 	return eval_(
-		fragment_output_(&"Vector", call_("vec3", [in_socket_(&"X"), in_socket_(&"Y"), in_socket_(&"Z")]))
+		fragment_output_(&"Vector", call_(txtin_("vec3"), [in_socket_(&"X"), in_socket_(&"Y"), in_socket_(&"Z")]))
 	)

@@ -2,13 +2,15 @@
 class_name GSLRef
 extends GSLFragment
 
-var source: GSLFragment
-var evaluation: GSLEvaluation
+var source: GSLDefinition
 
 
-func _init(_source: GSLFragment, _evaluation: GSLEvaluation = null) -> void:
+func _init(_source: GSLDefinition) -> void:
 	source = _source
-	evaluation = _evaluation
+
+
+func with_children(_children: Array[GSLFragment]) -> GSLFragment:
+	return source
 
 
 func convert_into_evaluation() -> String:

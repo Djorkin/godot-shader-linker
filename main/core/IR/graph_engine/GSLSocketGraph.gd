@@ -4,46 +4,60 @@ extends GSLGraph
 
 var links: Array[SocketLink] = []
 
-var source_by_target: Dictionary[String, String] = {}  # 1:1 mapping !!!
-var targets_by_source: Dictionary[String, Array] = {}  # 1:N mapping
+var source_by_target: Dictionary[InputSocket, OutputSocket] = {} # 1:1 !!!
+var targets_by_source: Dictionary[OutputSocket, Array] = {} # 1:N
 
 
 func get_node(node_id: String) -> GSLNode:
 	return vertex_set.get(node_id, null)
 
 
-func add_node(vertex: Vertex) -> void:
-	super.add_vertex(vertex)
+func add_node(node: GSLNode) -> void:
+	super.add_vertex(node)
 
 
 func add_link(link: SocketLink) -> void:
 	if link == null:
 		return
 	
-	var source_key := socket_key(link.source_id, link.source_socket)
-	var target_key := socket_key(link.target_id, link.target_socket)
+	var source_node := get_node(link.source_id)
+	var target_node := get_node(link.target_id)
 	
-	if source_by_target.has(target_key):
-		logger.log_warning("GSLSocketGraph: multiple sources for input: %s" % [target_key])
+	if source_node == null or target_node == null:
+		logger.log_warning("GSLSocketGraph: missing node for link")
 		return
 	
-	source_by_target[target_key] = source_key
+	var outputs := source_node.node_interface.get_output_sockets()
+	var inputs := target_node.node_interface.get_input_sockets()
 	
-	if not targets_by_source.has(source_key):
-		targets_by_source[source_key] = []
+	if link.source_socket < 0 or link.source_socket >= outputs.size():
+		logger.log_warning("GSLSocketGraph: invalid output index %d on node %s" % [link.source_socket, link.source_id])
+		return
 	
-	targets_by_source[source_key].append(target_key)
+	if link.target_socket < 0 or link.target_socket >= inputs.size():
+		logger.log_warning("GSLSocketGraph: invalid input index %d on node %s" % [link.target_socket, link.target_id])
+		return
+	
+	var source := outputs[link.source_socket]
+	var target := inputs[link.target_socket]
+	
+	if source_by_target.has(target):
+		logger.log_warning("GSLSocketGraph: multiple sources for input %s on node %s" % [target.name, link.target_id])
+		return
+	
+	source_by_target[target] = source
+	
+	if not targets_by_source.has(source):
+		targets_by_source[source] = []
+	
+	targets_by_source[source].append(target)
 	
 	links.append(link)
 	super.add_edge(link)
 
 
-func socket_key(node_id: String, socket_index: int) -> String:
-	return "%s:%d" % [node_id, socket_index]
-
-
 func set_links(new_links: Array[SocketLink]) -> void:
-	links.clear()
+	links = []
 	source_by_target.clear()
 	targets_by_source.clear()
 	super.clear_edges()
@@ -150,32 +164,6 @@ func make_subgraph(keep_ids: Array[String]) -> GSLSocketGraph:
 	return result
 
 
-func has_connection(node: GSLNode, socket_index: int, is_input: bool) -> bool:
-	var node_id := node.get_id()
-	
-	if node_id == "":
-		return false
-	
-	var key := socket_key(node_id, socket_index)
-	
-	if is_input:
-		return source_by_target.has(key)
-	
-	return targets_by_source.has(key)
-
-
-func parse_socket_key(socket_key: String) -> Dictionary:
-	var parts := socket_key.rsplit(":", false, 1)
-	
-	if parts.size() != 2:
-		return {}
-	
-	if not parts[1].is_valid_int():
-		return {}
-	
-	return {"node_id": parts[0], "socket_index": parts[1].to_int()}
-
-
 func get_root_nodes() -> Array[GSLNode]:
 	var roots: Array[GSLNode] = []
 	
@@ -186,12 +174,12 @@ func get_root_nodes() -> Array[GSLNode]:
 	return roots
 
 
-func is_input_active(node: GSLNode, input_index: int) -> bool:
-	return has_connection(node, input_index, true)
+func is_input_active(socket: InputSocket) -> bool:
+	return source_by_target.has(socket)
 
 
-func is_output_active(node: GSLNode, output_index: int) -> bool:
-	return has_connection(node, output_index, false)
+func is_output_active(socket: OutputSocket) -> bool:
+	return targets_by_source.has(socket)
 
 
 func get_input_socket(node: GSLNode, input_index: int) -> InputSocket:
@@ -201,53 +189,6 @@ func get_input_socket(node: GSLNode, input_index: int) -> InputSocket:
 		return null
 	
 	return sockets[input_index]
-
-
-func get_input_source_link(node: GSLNode, input_index: int) -> Dictionary:
-	var node_id: String = node.get_id()
-	
-	if node_id == "":
-		return {}
-	
-	var target_key := socket_key(node_id, input_index)
-	var source_key: String = source_by_target.get(target_key, "")
-	
-	if source_key == "":
-		return {}
-	
-	return parse_socket_key(source_key)
-
-
-func get_output_socket_name_by_index(node: GSLNode, output_index: int) -> String:
-	var output_sockets: Array[OutputSocket] = node.node_interface.get_output_sockets()
-	
-	if output_index < 0 or output_index >= output_sockets.size():
-		return ""
-	
-	return output_sockets[output_index].get_name()
-
-
-func select_active_root(root_node_id: String = "") -> GSLNode:
-	var root_nodes: Array[GSLNode] = get_root_nodes()
-	
-	if root_nodes.is_empty():
-		return null
-	
-	if root_node_id != "":
-		var explicit_root: GSLNode = get_node(root_node_id)
-		
-		if explicit_root == null:
-			return null
-		
-		if not explicit_root.is_root_node():
-			return null
-		
-		return explicit_root
-	
-	if root_nodes.size() == 1:
-		return root_nodes[0]
-	
-	return null
 
 
 func upstream_subgraph(root: GSLNode) -> GSLSocketGraph:

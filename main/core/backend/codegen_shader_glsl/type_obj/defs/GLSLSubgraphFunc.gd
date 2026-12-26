@@ -14,13 +14,15 @@ func _init(socket: InputSocket) -> void:
 func call_with_(transform: Callable = Callable()) -> RefCall:
 	var values: Array[GSLFragment] = []
 	# RefCall shares this array. Its arguments become known when the body is built.
-	transforms.append(func(sources: Dictionary):
-		values.clear()
-		for key in sources:
-			var source: GSLFragment = sources[key]
-			values.append(transform.call(key, source) if transform.is_valid() else source)
-	)
+	transforms.append(fill_arguments.bind(values, transform))
 	return RefCall.new(self, values)
+
+
+func fill_arguments(sources: Dictionary, values: Array[GSLFragment], transform: Callable) -> void:
+	values.clear()
+	for key in sources:
+		var source: GSLFragment = sources[key]
+		values.append(transform.call(key, source) if transform.is_valid() else source)
 
 
 func build_body(program: GSLProgram, stages: Array[GLSLFunc]) -> void:

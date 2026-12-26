@@ -26,15 +26,14 @@ func setup_sources() -> void:
 	(in_socket_(&"Filter_Width").source as GLSLUniform).hint_(GLSLUniform.Hint.RANGE, [0, 10, 0.001])
 
 
-func offset_(axis: String, width: GSLFragment) -> Callable:
-	return func(key: String, source: GSLFragment) -> GSLFragment:
-		if key not in ["UV", "SCREEN_UV", "VERTEX", "sv_world_uv", "sv_generated", "sv_object", "sv_world_pos", "sv_view_pos"]:
-			return source
-		
-		var delta := RefCall.new(GSLTxtIn.new(axis), [source])
-		var offset := OpBinary.new(delta, OpBinary.Operator.MULTIPLY, width)
-		
-		return OpBinary.new(source, OpBinary.Operator.ADD, offset)
+func offset_source(key: String, source: GSLFragment, axis: String, width: GSLFragment) -> GSLFragment:
+	if key not in ["UV", "SCREEN_UV", "VERTEX", "sv_world_uv", "sv_generated", "sv_object", "sv_world_pos", "sv_view_pos"]:
+		return source
+	
+	var delta := RefCall.new(GSLTxtIn.new(axis), [source])
+	var offset := OpBinary.new(delta, OpBinary.Operator.MULTIPLY, width)
+	
+	return OpBinary.new(source, OpBinary.Operator.ADD, offset)
 
 
 func evaluation() -> GSLEvaluation:
@@ -52,8 +51,8 @@ func evaluation() -> GSLEvaluation:
 					in_socket_(&"Strength"), mul_(in_socket_(&"Distance"), txtin_("PI")),
 					width, height.call_with_(), normal,
 					call_(txtin_("vec2"), [
-						height.call_with_(offset_("dFdx", width)),
-						height.call_with_(offset_("dFdy", width))
+						height.call_with_(offset_source.bind("dFdx", width)),
+						height.call_with_(offset_source.bind("dFdy", width))
 					]),
 					uniform_(Type.BOOL, &"invert", get_param(&"invert")),
 					builtin_(&"FRONT_FACING"), builtin_(&"VERTEX")

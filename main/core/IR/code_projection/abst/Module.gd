@@ -53,7 +53,7 @@ func on_input_(inputs: Array[InputSocket], ...frags: Array) -> GSLEvaluation:
 #region DSL
 
 # Сейчас некоторые контракты слишком обобщенные
-# Допустимость операндов нужно будет проверять в процессе семантического анализа
+# Допустимость операндов нужно будет проверять
 
 func assign_(a: GSLFragment, b: GSLFragment) -> OpAssign:
 	return OpAssign.new(a, b) 

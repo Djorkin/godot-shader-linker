@@ -5,9 +5,6 @@ extends RefCounted
 
 var logger: GSLLogger = GSLLogger.get_logger()
 
-const SIGNAL_FILESYSTEM_CHANGED: StringName = &"filesystem_changed"
-const SIGNAL_RESOURCES_REIMPORTED: StringName = &"resources_reimported"
-
 var callback: Callable = Callable()
 
 
@@ -18,18 +15,19 @@ func connect_to_fs(cb: Callable) -> void:
 		logger.log_warning("ResourceFilesystem is unavailable; watcher is not connected")
 		return
 	
-	# Сигналы ресурсной БД (editor-only)
-	SignalUtils.object_signal_connect_safe(fs, SIGNAL_FILESYSTEM_CHANGED, Callable(self, "on_filesystem_changed"))
-	if fs.has_signal(SIGNAL_RESOURCES_REIMPORTED):
-		SignalUtils.object_signal_connect_safe(fs, SIGNAL_RESOURCES_REIMPORTED, Callable(self, "on_resources_reimported"))
+	if not fs.filesystem_changed.is_connected(on_filesystem_changed):
+		fs.filesystem_changed.connect(on_filesystem_changed)
+	if not fs.resources_reimported.is_connected(on_resources_reimported):
+		fs.resources_reimported.connect(on_resources_reimported)
 
 
 func disconnect_from_fs() -> void:
 	var fs := EditorInterface.get_resource_filesystem()
 	if fs != null:
-		SignalUtils.object_signal_disconnect_safe(fs, SIGNAL_FILESYSTEM_CHANGED, Callable(self, "on_filesystem_changed"))
-		if fs.has_signal(SIGNAL_RESOURCES_REIMPORTED):
-			SignalUtils.object_signal_disconnect_safe(fs, SIGNAL_RESOURCES_REIMPORTED, Callable(self, "on_resources_reimported"))
+		if fs.filesystem_changed.is_connected(on_filesystem_changed):
+			fs.filesystem_changed.disconnect(on_filesystem_changed)
+		if fs.resources_reimported.is_connected(on_resources_reimported):
+			fs.resources_reimported.disconnect(on_resources_reimported)
 	
 	callback = Callable()
 

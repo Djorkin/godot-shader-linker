@@ -12,7 +12,7 @@ var saver: ShaderSaver = null
 
 func _init(_saver: ShaderSaver) -> void:
 	saver = _saver
-	
+
 
 func _enter_tree() -> void:
 	configure_file_dialog()
@@ -20,7 +20,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	if saver != null:
-		saver.unsubscribe_fs_signals()
+		saver.cleanup_waiting()
 
 
 func save_dialog(builder: ShaderBuilder) -> void:

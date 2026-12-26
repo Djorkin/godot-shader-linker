@@ -35,6 +35,8 @@ Procedural textures are computed on the Godot GPU in real time (not baked), so y
 </p>
 
 ## Installation
+Requires Godot 4.5+ and Blender 5.3.
+
 1. Copy the `addons/godot_shader_linker_(gsl)` directory into your Godot project.  
 2. In **Project → Plugins** enable “Godot Shader Linker (GSL)”.  
 3. A **Shader Linker** tab will appear in the editor **Bottom Panel**.
@@ -42,13 +44,13 @@ Procedural textures are computed on the Godot GPU in real time (not baked), so y
 ### Setting up the Blender add‑on
 #### Method 1 — install from zip (recommended)
 1. Blender → **Edit → Preferences → Add-ons → Install…**  
-2. Select `gls_blender_exp.zip`.  
+2. Select `GSL_blender_exp.zip`.
 3. Enable **GSL Exporter** in the add‑ons list.  
 4. Switch to Godot — the **Shader Linker** panel will show `Status: Connected to Blender`.
 
 #### Method 2 — Scripts Directories (convenient for development)
 1. Blender → **Edit → Preferences → File Paths → Scripts Directories → Add**  
-2. Point it to `.../addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/Blender_side` (or directly to `.../Blender/addons`, where `gls_blender_exp` lives).  
+2. Select `.../addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/Blender_side`. It contains `addons/GSL_blender_exp`.
 3. Restart Blender and enable **GSL Exporter** (`Add-ons`).  
 4. Switch to Godot — the **Shader Linker** panel will show `Status: Connected to Blender`.
 

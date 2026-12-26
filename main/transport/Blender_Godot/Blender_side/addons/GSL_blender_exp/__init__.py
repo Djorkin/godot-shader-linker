@@ -6,8 +6,8 @@
 bl_info = {
     "name": "GSL Exporter",
     "author": "D.Jorkin",
-    "version": (0, 3, 0),
-    "blender": (4, 0, 0),
+    "version": (1, 0, 0),
+    "blender": (5, 3, 0),
     "location": "Preferences > Add-ons",
     "description": "",
     "category": "Import-Export",

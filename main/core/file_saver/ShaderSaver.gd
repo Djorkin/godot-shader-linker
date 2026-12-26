@@ -146,6 +146,7 @@ func save_waiting_material() -> void:
 
 
 func cleanup_waiting() -> void:
+	waiting_uniform_textures.clear()
 	waiting_material = null
 	waiting_material_path = ""
 	watcher.disconnect_from_fs()

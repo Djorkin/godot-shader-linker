@@ -3,6 +3,7 @@ extends BlenderModule
 class_name BlenderNoiseTexture
 
 enum Dimension { D1, D2, D3, D4 }
+
 const FRACTALS := ["multi_fractal", "ridged_multi_fractal", "hybrid_multi_fractal", "fbm", "hetero_terrain"]
 const POINT_TYPES := [Type.FLOAT, Type.VEC2, Type.VEC3, Type.VEC4]
 const OFFSETS := ["_rand_float_offset", "_rand_vec2_offset", "_rand_vec3_offset", "_rand_vec4_offset"]
@@ -66,12 +67,15 @@ func evaluation() -> GSLEvaluation:
 	
 	return eval_(
 		on_output_([value, color],
-			define_("INCLUDE_WRAPPER"), inc_("STRUCT_NOISE_PARAMS"), inc_("BLENDER_HASH"),
-			inc_("NOISE_BASE"), inc_("FRACTAL_NOISE"), inc_("NOISE_TEXTURE"),
+			define_("INCLUDE_WRAPPER"), 
+			inc_("STRUCT_NOISE_PARAMS"), 
+			inc_("BLENDER_HASH"),
+			inc_("NOISE_BASE"), 
+			inc_("FRACTAL_NOISE"), 
+			inc_("NOISE_TEXTURE"),
+			
 			glsl_fragment_(
-				assign_(point, call_(txtin_("noise_distort"), [
-					mul_(coordinate_(dim), in_socket_(&"Scale")), in_socket_(&"Distortion")
-				])),
+				assign_(point, call_(txtin_("noise_distort"), [mul_(coordinate_(dim), in_socket_(&"Scale")), in_socket_(&"Distortion")])),
 				assign_(value, call_(noise, [point, params]))
 			)
 		),

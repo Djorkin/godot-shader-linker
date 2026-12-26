@@ -3,6 +3,7 @@ extends DefFunc
 class_name GLSLFunc
 
 var declarations: Array[GSLFragment] = []
+var substitutions: Dictionary[GSLFragment, DefArgument] = {}
 var return_type: GSLDefinition.Type
 
 

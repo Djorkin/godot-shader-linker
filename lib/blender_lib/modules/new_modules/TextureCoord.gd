@@ -37,9 +37,9 @@ func evaluation() -> GSLEvaluation:
 		
 		shared_output_(O_GENERATED),
 		shared_output_(O_NORMAL),
-		fragment_output_(O_UV, call_(txtin_("get_uv"), [txtin_("UV")])),
+		fragment_output_(O_UV, call_(txtin_("get_uv"), [builtin_(&"UV")])),
 		shared_output_(O_OBJECT),
 		fragment_output_(O_CAMERA, call_(txtin_("get_camera"), [view_pos_()])),
-		fragment_output_(O_WINDOW, call_(txtin_("get_window"), [txtin_("SCREEN_UV")])),
-		fragment_output_(O_REFLECTION, call_(txtin_("get_reflection"), [txtin_("VIEW_MATRIX"), world_pos_(), world_normal_()]))
+		fragment_output_(O_WINDOW, call_(txtin_("get_window"), [builtin_(&"SCREEN_UV")])),
+		fragment_output_(O_REFLECTION, call_(txtin_("get_reflection"), [builtin_(&"VIEW_MATRIX"), world_pos_(), world_normal_()]))
 	)

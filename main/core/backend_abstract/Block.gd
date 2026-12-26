@@ -32,11 +32,12 @@ func format_evaluation(frag: GSLFragment) -> String:
 	return expression(frag)
 
 
-func expression(fragment: GSLFragment) -> String:
+func expression(fragment: GSLFragment, substitutions: Dictionary = {}) -> String:
 	var value := program.resolve(fragment)
+	value = substitutions.get(value, value)
 	var operands := PackedStringArray()
 	
 	for operand in value.get_operands():
-		operands.append(expression(operand))
+		operands.append(expression(operand, substitutions))
 	
 	return value.convert_into_evaluation(operands)

@@ -61,6 +61,10 @@ func func_(return_type: GSLDefinition.Type, name: String, args: Array[GSLFragmen
 	return GLSLFunc.new(return_type, name, args, body)
 
 
+func subgraph_func_(input: InputSocket) -> GLSLSubgraphFunc:
+	return GLSLSubgraphFunc.new(input)
+
+
 func glsl_vertex_(...ops: Array) -> GLSLFunc:
 	return func_(Type.VOID, "vertex", [], GSLEvaluation.new(ops))
 

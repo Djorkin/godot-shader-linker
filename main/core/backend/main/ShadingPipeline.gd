@@ -5,7 +5,7 @@ extends GSLPipeline
 
 
 
-func build_from_data(data: Dictionary) -> GSLBuilder:
+func build_from_data(data: Dictionary) -> ShaderBuilder:
 	var started := Time.get_ticks_usec()
 	var struct := GLSLStruct.new(lib)
 	var generator := GSLGenerator.new()
@@ -41,6 +41,7 @@ func create_gir_from_data(data: Dictionary) -> GSLSocketGraph:
 func create_pir_from_gir(_graph: GSLSocketGraph) -> GSLProgram:
 	var assembler_pir := ProgramAssembler.new()
 	var pir: GSLProgram = assembler_pir.assemble(_graph)
+	GLSLSubgraphPass.new().extract(pir)
 	
 	return pir
 

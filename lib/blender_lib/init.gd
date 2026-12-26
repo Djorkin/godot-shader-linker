@@ -18,7 +18,7 @@ const MapRangeModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blen
 const TexWhiteNoiseModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/WhiteNoiseTexture.gd")
 const TextureImageModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/TextureImage.gd")
 const ColorRampModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/ColorRamp.gd")
-#const BumpModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Bump.gd")
+const BumpModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/Bump.gd")
 
 
 
@@ -38,7 +38,7 @@ static func register(registry: LibraryRegistry) -> void:
 	registry.register_node(LIB_ID, "map_range", MapRangeModule, ["MapRangeModule"])
 	registry.register_node(LIB_ID, "tex_white_noise", TexWhiteNoiseModule, ["TexWhiteNoiseModule"])
 	registry.register_node(LIB_ID, "tex_image", TextureImageModule, ["TexImageModule"])
-	#registry.register_node(LIB_ID, "bump", BumpModule, ["BumpModule"])
+	registry.register_node(LIB_ID, "bump", BumpModule, ["BumpModule"])
 	registry.register_node(LIB_ID, "color_ramp", ColorRampModule, ["ColorRampModule"])
 
 

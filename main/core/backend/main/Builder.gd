@@ -1,6 +1,6 @@
 @tool
 class_name ShaderBuilder
-extends GSLBuilder
+extends RefCounted
 
 
 var resource_uniforms: Array[GLSLResourceUniform] = []
@@ -14,5 +14,5 @@ func get_code() -> String:
 func build_shader(struct: GLSLStruct) -> String:
 	resource_uniforms.assign(struct.resource_uniforms)
 	code = "\n".join(struct.get_code())
-	logger.log_debug(code)
+	GSLLogger.get_logger().log_debug(code)
 	return code

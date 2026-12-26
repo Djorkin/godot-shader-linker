@@ -16,16 +16,15 @@ vec3 node_bump(
     float height,
     vec3 N,
     vec2 height_xy,
-    float invert,
+    bool invert,
     bool front_facing,
-    vec3 P,
-    vec2 viewport_size
+    vec3 P
 ) {
     N = normalize(N);
-    dist *= front_facing ? invert : -invert;
+    dist *= (front_facing != invert) ? 1.0 : -1.0;
     
-    vec3 dPdx = dFdx(P) * derivative_scale_get(viewport_size);
-    vec3 dPdy = dFdy(P) * derivative_scale_get(viewport_size);
+    vec3 dPdx = dFdx(P);
+    vec3 dPdy = dFdy(P);
     
     vec3 Rx = cross(dPdy, N);
     vec3 Ry = cross(N, dPdx);
@@ -36,6 +35,7 @@ vec3 node_bump(
     float strength_clamped = max(strength, 0.0);
     vec3 surfgrad = dHd.x * Rx + dHd.y * Ry;
     
+    if (det == 0.0) return N;
     vec3 result = normalize(filter_width * abs(det) * N - dist * sign(det) * surfgrad);
     return normalize(mix(N, result, strength_clamped));
 }

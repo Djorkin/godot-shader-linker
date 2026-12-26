@@ -61,7 +61,7 @@ func function_code(function: GLSLFunc) -> String:
 		lines.append(declaration)
 	
 	for statement in body:
-		lines.append(expression(statement))
+		lines.append(expression(statement, function.substitutions))
 	
 	return function.format_definition(parameters, lines)
 

@@ -21,6 +21,6 @@ func evaluation() -> GSLEvaluation:
 		define_("INCLUDE_WRAPPER"),
 		inc_("NORMAL_MAP"),
 		fragment_output_(&"Normal", call_(txtin_("get_normal_map"), [
-			access_(in_socket_(&"Color"), &"rgb"), in_socket_(&"Strength"), txtin_("NORMAL"), txtin_("TANGENT")
+			access_(in_socket_(&"Color"), &"rgb"), in_socket_(&"Strength"), builtin_(&"NORMAL"), builtin_(&"TANGENT")
 		]))
 	)

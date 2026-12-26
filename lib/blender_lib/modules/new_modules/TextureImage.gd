@@ -34,7 +34,7 @@ func interface() -> GSLNodeInterface:
 
 
 func setup_sources() -> void:
-	in_socket_(&"Vector").when_unlinked_(txtin_("vec3(UV, 0.0)"))
+	in_socket_(&"Vector").when_unlinked_(call_(txtin_("vec3"), [builtin_(&"UV"), txtin_("0.0")]))
 
 
 func evaluation() -> GSLEvaluation:

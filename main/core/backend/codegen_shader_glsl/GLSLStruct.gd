@@ -8,8 +8,10 @@ var shader_type: String = "shader_type spatial;"
 var render_modes: Array[String] = []
 var defines: Array[String] = []
 var uniforms: Array[String] = []
+var resource_uniforms: Array[GLSLResourceUniform] = []
 var includes: Array[String] = []
 var varyings: Array[String] = []
+var functions: Array[String] = []
 var vertex_func: Array[String] = []
 var fragment_func: Array[String] = []
 
@@ -20,8 +22,9 @@ func _init(lib: LibraryRegistry) -> void:
 	set_section(SharedBlock.new(), [])
 	set_section(RenderModeBlock.new(), render_modes)
 	set_section(DefineBlock.new(), defines)
-	set_section(UniformBlock.new(), uniforms)
+	set_section(UniformBlock.new(resource_uniforms), uniforms)
 	set_section(IncBlock.new(lib), includes)
 	set_section(VaryingBlock.new(), varyings)
+	set_section(FunctionBlock.new(), functions)
 	set_section(StageBlock.new(&"vertex"), vertex_func)
 	set_section(StageBlock.new(&"fragment"), fragment_func)

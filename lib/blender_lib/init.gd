@@ -11,13 +11,13 @@ const SeparateColorModule := preload("res://addons/godot_shader_linker_(gsl)/lib
 const SeparateXYZModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/SeparateXYZ.gd")
 const MathModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/Math.gd")
 const NormalMapModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/NormalMap.gd")
-#const NoiseTextureModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Noise_Texture.gd")
+const NoiseTextureModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/NoiseTexture.gd")
 const MixModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/Mix.gd")
 const VectorMathModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/VectorMath.gd")
 const MapRangeModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/MapRange.gd")
-#const TexWhiteNoiseModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Tex_White_Noise.gd")
-#const TextureImageModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Texture_Image.gd")
-#const ColorRampModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Color_Ramp.gd")
+const TexWhiteNoiseModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/WhiteNoiseTexture.gd")
+const TextureImageModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/TextureImage.gd")
+const ColorRampModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/ColorRamp.gd")
 #const BumpModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Bump.gd")
 
 
@@ -32,14 +32,14 @@ static func register(registry: LibraryRegistry) -> void:
 	registry.register_node(LIB_ID, "separate_xyz", SeparateXYZModule, ["SeparateXYZModule"])
 	registry.register_node(LIB_ID, "math", MathModule, ["MathModule"])
 	registry.register_node(LIB_ID, "normal_map", NormalMapModule, ["NormalMapModule"])
-	#registry.register_node(LIB_ID, "noise_texture", NoiseTextureModule, ["TexNoiseModule"])
+	registry.register_node(LIB_ID, "noise_texture", NoiseTextureModule, ["TexNoiseModule"])
 	registry.register_node(LIB_ID, "mix", MixModule, ["MixModule"])
 	registry.register_node(LIB_ID, "vector_math", VectorMathModule, ["VectorMathModule"])
 	registry.register_node(LIB_ID, "map_range", MapRangeModule, ["MapRangeModule"])
-	#registry.register_node(LIB_ID, "tex_white_noise", TexWhiteNoiseModule, ["TexWhiteNoiseModule"])
-	#registry.register_node(LIB_ID, "tex_image", TextureImageModule, ["TexImageModule"])
+	registry.register_node(LIB_ID, "tex_white_noise", TexWhiteNoiseModule, ["TexWhiteNoiseModule"])
+	registry.register_node(LIB_ID, "tex_image", TextureImageModule, ["TexImageModule"])
 	#registry.register_node(LIB_ID, "bump", BumpModule, ["BumpModule"])
-	#registry.register_node(LIB_ID, "color_ramp", ColorRampModule, ["ColorRampModule"])
+	registry.register_node(LIB_ID, "color_ramp", ColorRampModule, ["ColorRampModule"])
 
 
 

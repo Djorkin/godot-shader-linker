@@ -11,7 +11,8 @@ func get_code() -> String:
 	return code
 
 
-func build_shader(struct: CodeStruct) -> String:
+func build_shader(struct: GLSLStruct) -> String:
+	resource_uniforms.assign(struct.resource_uniforms)
 	code = "\n".join(struct.get_code())
 	logger.log_debug(code)
 	return code

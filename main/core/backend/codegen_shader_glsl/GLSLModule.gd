@@ -16,6 +16,10 @@ func uniform_(type: Type, name: StringName, default_value) -> GLSLUniform:
 	return GLSLUniform.new(type, name, default_value)
 
 
+func resource_uniform_(type: Type, name: StringName, source_path: String = "", source_object: Resource = null, wait_for_import: bool = true) -> GLSLResourceUniform:
+	return GLSLResourceUniform.new(type, name, source_path, source_object, wait_for_import)
+
+
 func instance_uniform_(type: GSLDefinition.Type, name: StringName, index: int) -> GLSLInstanceUniform:
 	return GLSLInstanceUniform.new(type, name, index)
 

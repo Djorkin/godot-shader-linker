@@ -108,6 +108,14 @@ func or_(a: GSLFragment, b: GSLFragment) -> OpBinary:
 	return OpBinary.new(a, OpBinary.Operator.OR, b)
 
 
+func arg_(type: GSLDefinition.Type, name: StringName) -> DefArgument:
+	return DefArgument.new(type, name)
+
+
+func return_(value: GSLFragment) -> OpReturn:
+	return OpReturn.new(value)
+
+
 func ref_(def: GSLDefinition) -> GSLRef:
 	return GSLRef.new(def)
 

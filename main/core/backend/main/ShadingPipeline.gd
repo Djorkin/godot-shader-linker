@@ -22,8 +22,7 @@ func build_from_data(data: Dictionary) -> ShaderBuilder:
 	generator.generate(bir, struct)
 	builder.build_shader(struct)
 	
-	if logger.dump_enabled:
-		measure_time(gir_started, pir_started, bir_started, glsl_started, started)
+	measure_time(gir_started, pir_started, bir_started, glsl_started, started)
 	
 	return builder
 
@@ -55,8 +54,12 @@ func create_bir_from_pir(pir: GSLProgram, blocks: Array[GSLBlock]) -> Array[GSLB
 
 func measure_time(gir_started: int, pir_started: int, bir_started: int, glsl_started: int, started: int) -> void:
 	var finished := Time.get_ticks_usec()
+	var total_ms := (finished - started) / 1000.0
+	logger.log_info("Shader build → %.3f ms" % total_ms)
+	if not logger.dump_enabled:
+		return
 	logger.dump_info("Shader generation: %.3f ms (setup %.3f, GIR %.3f, PIR %.3f, BIR %.3f, GLSL %.3f)" % [
-		(finished - started) / 1000.0,
+		total_ms,
 		(gir_started - started) / 1000.0,
 		(pir_started - gir_started) / 1000.0,
 		(bir_started - pir_started) / 1000.0,

@@ -8,7 +8,10 @@ struct EvalCtx {
 	vec3 world_normal;
 };
 
-uniform sampler2D SCREEN_TEXTURE : hint_screen_texture; // TODO: Ввести глобальные униформы
+#ifndef GSL_SCREEN_TEXTURE_DEFINED
+#define GSL_SCREEN_TEXTURE_DEFINED
+uniform sampler2D SCREEN_TEXTURE : hint_screen_texture;
+#endif
 
 #ifdef INCLUDE_WRAPPER
 

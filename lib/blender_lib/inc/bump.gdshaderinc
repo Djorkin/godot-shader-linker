@@ -18,13 +18,15 @@ vec3 node_bump(
     vec2 height_xy,
     bool invert,
     bool front_facing,
-    vec3 P
+    vec3 P,
+    vec2 viewport_size
 ) {
     N = normalize(N);
     dist *= (front_facing != invert) ? 1.0 : -1.0;
     
-    vec3 dPdx = dFdx(P);
-    vec3 dPdy = dFdy(P);
+    float derivative_scale = derivative_scale_get(viewport_size);
+    vec3 dPdx = dFdx(P) * derivative_scale;
+    vec3 dPdy = dFdy(P) * derivative_scale;
     
     vec3 Rx = cross(dPdy, N);
     vec3 Ry = cross(N, dPdx);

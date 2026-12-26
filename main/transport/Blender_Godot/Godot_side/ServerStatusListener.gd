@@ -104,4 +104,5 @@ func _on_request_completed(result: int, code: int, _headers: PackedStringArray, 
 		return
 	
 	set_status(Status.CONNECTED)
+	logger.log_info("Blender server → nodes=%d, links=%d" % [data["nodes"].size(), data["links"].size()])
 	material_data_received.emit(data)

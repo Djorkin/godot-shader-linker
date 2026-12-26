@@ -8,6 +8,12 @@
  compatible_mod, wrap, and related vector math helpers.
 */
 
+float smooth_extrema_offset(float a, float b, float width) {
+    if (width <= 0.0) return 0.0;
+    float h = max(width - abs(a - b), 0.0) / width;
+    return width * h * h * h / 6.0;
+}
+
 float reduce_max(vec3 color) {
     return max(max(color.r, color.g), color.b);
 }

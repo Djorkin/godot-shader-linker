@@ -53,6 +53,16 @@ func setup_sources() -> void:
 	for socket in node_interface.get_input_sockets():
 		if socket.semantic == GSLDefinition.Semantic.COLOR:
 			(socket.source as GLSLUniform).hint_(GLSLUniform.Hint.SOURCE_COLOR)
+		match socket.name:
+			&"Metallic", &"Roughness", &"Alpha", &"Specular_IOR_Level", &"Transmission_Weight", \
+			&"Coat_Weight", &"Coat_Roughness", &"Sheen_Weight", &"Sheen_Roughness":
+				(socket.source as GLSLUniform).hint_(GLSLUniform.Hint.RANGE, [0, 1])
+			&"IOR":
+				(socket.source as GLSLUniform).hint_(GLSLUniform.Hint.RANGE, [1, 100])
+			&"Coat_IOR":
+				(socket.source as GLSLUniform).hint_(GLSLUniform.Hint.RANGE, [1, 4])
+			&"Emission_Strength":
+				(socket.source as GLSLUniform).hint_(GLSLUniform.Hint.RANGE, [0, 100])
 	
 	out_socket_(&"BSDF").source = call_(txtin_("bsdf_mini"), [
 		in_socket_(&"Base_Color"), 

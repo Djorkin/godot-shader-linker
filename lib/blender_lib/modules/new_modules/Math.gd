@@ -121,9 +121,7 @@ func expression(op: int, a: InputSocket, b: InputSocket, c: InputSocket) -> GSLF
 			return sub_(span, call_(txtin_("abs"), [sub_(phase, span)]))
 		Operation.ATAN2: return call_(txtin_("atan"), [a, b])
 		Operation.SMOOTH_MINIMUM, Operation.SMOOTH_MAXIMUM:
-			var width := call_(txtin_("abs"), [c])
-			var delta := call_(txtin_("max"), [sub_(width, call_(txtin_("abs"), [sub_(a, b)])), txtin_("0.0")])
-			var offset := div_(mul_(delta, delta), mul_(txtin_("4.0"), call_(txtin_("max"), [width, txtin_("1e-8")])))
+			var offset := call_(txtin_("smooth_extrema_offset"), [a, b, c])
 			if op == Operation.SMOOTH_MINIMUM:
 				return sub_(call_(txtin_("min"), [a, b]), offset)
 			return add_(call_(txtin_("max"), [a, b]), offset)

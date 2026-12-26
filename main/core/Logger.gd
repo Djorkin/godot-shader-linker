@@ -104,7 +104,8 @@ func txtin_bbcode(message: String, state: LogState) -> String:
 		LogState.ERROR: color = Color(0.93, 0.16, 0.06)
 		LogState.DEBUG: color = Color(0.41, 0.41, 0.41)
 	
-	return frame(message, "[color=#%s][%s] %s[/color]" % [color.to_html(), LogState.keys()[state], message])
+	var line := frame(message, "[%s] %s" % [LogState.keys()[state], message])
+	return "[color=#%s]%s[/color]" % [color.to_html(), line]
 
 
 static func pretty_debug(value, indent: int = 0) -> String:

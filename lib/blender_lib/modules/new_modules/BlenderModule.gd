@@ -6,6 +6,7 @@ class_name BlenderModule
 const BUILTINS := {
 	&"UV": Type.VEC2,
 	&"SCREEN_UV": Type.VEC2,
+	&"VIEWPORT_SIZE": Type.VEC2,
 	&"VERTEX": Type.VEC3,
 	&"NORMAL": Type.VEC3,
 	&"TANGENT": Type.VEC3,

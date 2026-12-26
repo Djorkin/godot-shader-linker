@@ -44,7 +44,7 @@ func evaluation() -> GSLEvaluation:
 	return on_output_([normal],
 		glsl_fragment_(assign_(normal, in_socket_(&"Normal"))),
 		on_input_([in_socket_(&"Height")],
-			define_("INCLUDE_WRAPPER"), inc_("BUMP"), height,
+			define_("INCLUDE_WRAPPER"), inc_("EVAL"), inc_("BUMP"), height,
 			glsl_fragment_(
 				assign_(width, call_(txtin_("max"), [in_socket_(&"Filter_Width"), txtin_("0.001")])),
 				assign_(normal, call_(txtin_("node_bump"), [
@@ -55,7 +55,7 @@ func evaluation() -> GSLEvaluation:
 						height.call_with_(offset_source.bind("dFdy", width))
 					]),
 					uniform_(Type.BOOL, &"invert", get_param(&"invert")),
-					builtin_(&"FRONT_FACING"), builtin_(&"VERTEX")
+					builtin_(&"FRONT_FACING"), builtin_(&"VERTEX"), builtin_(&"VIEWPORT_SIZE")
 				]))
 			)
 		)

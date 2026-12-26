@@ -11,7 +11,10 @@
 	group_uniforms Surface_Render_Settings;
 	uniform bool u_do_multiscatter = true;
 	#ifdef TRANSMISSION
+		#ifndef GSL_SCREEN_TEXTURE_DEFINED
+		#define GSL_SCREEN_TEXTURE_DEFINED
 		uniform sampler2D SCREEN_TEXTURE : hint_screen_texture;
+		#endif
 		uniform int render_surface_type : hint_enum("Slab","Sphere") = 0;
 	#endif
 	group_uniforms;

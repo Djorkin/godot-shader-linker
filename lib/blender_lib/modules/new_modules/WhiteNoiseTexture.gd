@@ -11,7 +11,7 @@ func parameters() -> Array[GSLParameter]:
 
 func interface() -> GSLNodeInterface:
 	var value := output_(Type.FLOAT, &"Value")
-	var color := output_(Type.VEC4, &"Color")
+	var color := output_(Type.VEC4, &"Color", GSLDefinition.Semantic.COLOR)
 	var vector := input_(Type.VEC3, &"Vector", Vector3.ZERO)
 	var w := input_(Type.FLOAT, &"W", 0.0)
 	

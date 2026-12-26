@@ -28,7 +28,7 @@ func setup_parameters(params: Dictionary) -> void:
 func interface() -> GSLNodeInterface:
 	return interface_(
 		input_(Type.VEC3, &"Vector", Vector3.ZERO),
-		output_(Type.VEC4, &"Color"),
+		output_(Type.VEC4, &"Color", GSLDefinition.Semantic.COLOR),
 		output_(Type.FLOAT, &"Alpha")
 	)
 

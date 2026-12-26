@@ -25,7 +25,7 @@ func interface() -> GSLNodeInterface:
 		input_(Type.FLOAT, &"Gain", 0.5),
 		input_(Type.FLOAT, &"Distortion", 0.0),
 		output_(Type.FLOAT, &"Value"),
-		output_(Type.VEC4, &"Color")
+		output_(Type.VEC4, &"Color", GSLDefinition.Semantic.COLOR)
 	)
 
 

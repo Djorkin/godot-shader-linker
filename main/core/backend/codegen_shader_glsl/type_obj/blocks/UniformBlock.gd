@@ -8,7 +8,7 @@ var names_by_index: Dictionary[int, String] = {}
 
 func capture(pool: Array[GSLFragment]) -> void:
 	for frag in pool:
-		frag.recurse(capture_uniform)
+		program.walk(frag, capture_uniform)
 
 
 func capture_uniform(frag: GSLFragment) -> void:

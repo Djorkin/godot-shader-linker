@@ -3,6 +3,7 @@
 class_name GSLBlock
 extends RefCounted
 
+var program: GSLProgram
 var decl: Array[GSLFragment] = []
 var evals: Array[GSLFragment] = []
 
@@ -25,3 +26,17 @@ func add_declaration(declaration: GSLFragment) -> void:
 
 func add_evaluation(evaluate: GSLFragment) -> void: 
 	evals.append(evaluate)
+
+
+func format_evaluation(frag: GSLFragment) -> String:
+	return expression(frag)
+
+
+func expression(fragment: GSLFragment) -> String:
+	var value := program.resolve(fragment)
+	var operands := PackedStringArray()
+	
+	for operand in value.get_operands():
+		operands.append(expression(operand))
+	
+	return value.convert_into_evaluation(operands)

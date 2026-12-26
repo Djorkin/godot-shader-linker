@@ -9,9 +9,5 @@ func _init(_source: GSLDefinition) -> void:
 	source = _source
 
 
-func with_children(_children: Array[GSLFragment]) -> GSLFragment:
-	return source
-
-
-func convert_into_evaluation() -> String:
-	return source.convert_into_evaluation()
+func convert_into_evaluation(operands: PackedStringArray) -> String:
+	return source.convert_into_evaluation(operands)

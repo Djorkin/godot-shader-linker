@@ -7,7 +7,7 @@ var unique: Dictionary[String, GLSLSharedVar] = {}
 
 func capture(pool: Array[GSLFragment]) -> void:
 	for frag in pool:
-		frag.recurse(capture_varying)
+		program.walk(frag, capture_varying)
 
 
 func capture_varying(frag: GSLFragment) -> void:

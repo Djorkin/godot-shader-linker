@@ -15,9 +15,5 @@ func get_children() -> Array[GSLFragment]:
 	return [variable, initialization]
 
 
-func with_children(children: Array[GSLFragment]) -> GSLFragment:
-	return copy_identity_to(GLSLShared.new(children[0], children[1]))
-
-
-func convert_into_evaluation() -> String:
+func convert_into_evaluation(_operands: PackedStringArray) -> String:
 	return variable.get_code_name()

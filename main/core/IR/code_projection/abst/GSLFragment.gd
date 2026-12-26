@@ -10,20 +10,11 @@ func set_owner_node_id(node_id: String) -> void:
 
 
 func get_children() -> Array[GSLFragment]:
-	# Переопределяемый метод для получения дочерних фрагментов
+	return get_operands()
+
+
+func get_operands() -> Array[GSLFragment]:
 	return []
-
-
-func with_children(children: Array[GSLFragment]) -> GSLFragment:
-	# Переопределяемый метод для создания нового фрагмента с новыми дочерними элементами
-	return self
-
-
-func recurse(refunc: Callable) -> void:
-	refunc.call(self)
-	
-	for child in get_children():
-		child.recurse(refunc)
 
 
 func convert_into_declaration() -> String:
@@ -31,8 +22,7 @@ func convert_into_declaration() -> String:
 	return "null %s %s" % [get_script().get_global_name(), get_id()]
 
 
-func convert_into_evaluation() -> String:
-	# Переопределяемый метод для конвертации фрагмента в кодовую строку
+func convert_into_evaluation(_operands: PackedStringArray) -> String:
 	return "null %s %s" % [get_script().get_global_name(), get_id()]
 
 

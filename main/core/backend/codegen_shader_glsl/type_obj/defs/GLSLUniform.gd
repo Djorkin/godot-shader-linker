@@ -221,7 +221,7 @@ func txtin_hint_suffix(params) -> String:
 
 
 func convert_into_declaration() -> String:
-	var code := "uniform %s %s" % [get_type_name(), convert_into_evaluation()]
+	var code := "uniform %s %s" % [get_type_name(), get_code_name()]
 	
 	var hint_str := get_hint_string()
 	if hint_str != "":
@@ -234,5 +234,5 @@ func convert_into_declaration() -> String:
 	return code + ";"
 
 
-func convert_into_evaluation() -> String:
+func convert_into_evaluation(_operands: PackedStringArray) -> String:
 	return get_code_name()

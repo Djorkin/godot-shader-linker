@@ -18,7 +18,3 @@ func _init(_frags: Array, _bound_outputs: Array[OutputSocket] = []) -> void:
 
 func get_children() -> Array[GSLFragment]:
 	return frags
-
-
-func with_children(children: Array[GSLFragment]) -> GSLFragment:
-	return copy_identity_to(GSLEvaluation.new(children, bound_outputs))

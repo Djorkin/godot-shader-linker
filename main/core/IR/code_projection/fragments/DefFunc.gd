@@ -12,12 +12,12 @@ func _init(_name: String = "", _args: Array[GSLFragment] = [], _body: GSLEvaluat
 	body = _body if _body != null else GSLEvaluation.new([])
 
 
+func convert_into_evaluation(_operands: PackedStringArray) -> String:
+	return get_name()
+
+
 func get_children() -> Array[GSLFragment]:
 	var result: Array[GSLFragment] = args.duplicate()
 	result.append(body)
 	
 	return result
-
-
-func with_children(children: Array[GSLFragment]) -> GSLDefinition:
-	return copy_identity_to(DefFunc.new(name, children.slice(0, args.size()), children.back()))

@@ -19,5 +19,5 @@ func convert_into_declaration() -> String:
 	return "varying %s %s;" % [get_type_name(), get_code_name()]
 
 
-func convert_into_evaluation() -> String:
+func convert_into_evaluation(_operands: PackedStringArray) -> String:
 	return get_code_name()

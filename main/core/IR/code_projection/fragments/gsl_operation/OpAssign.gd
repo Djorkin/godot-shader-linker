@@ -12,16 +12,9 @@ func _init(_lv: GSLFragment, _rv: GSLFragment) -> void:
 	rv = _rv
 
 
-func get_children() -> Array[GSLFragment]:
+func get_operands() -> Array[GSLFragment]:
 	return [lv, rv]
 
 
-func convert_into_evaluation() -> String:
-	var lhs := lv.convert_into_evaluation()
-	var rhs := rv.convert_into_evaluation()
-	return "%s = %s" % [lhs, rhs]
-
-
-func with_children(children: Array[GSLFragment]) -> GSLOperation:
-	return copy_identity_to(OpAssign.new(children[0], children[1]))
-
+func convert_into_evaluation(operands: PackedStringArray) -> String:
+	return "%s = %s" % [operands[0], operands[1]]

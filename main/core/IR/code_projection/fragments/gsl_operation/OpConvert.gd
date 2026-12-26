@@ -20,13 +20,9 @@ func _init(
 	semantic = _semantic
 
 
-func get_children() -> Array[GSLFragment]:
+func get_operands() -> Array[GSLFragment]:
 	return [operand]
 
 
-func convert_into_evaluation() -> String:
-	return SocketCompatibility.convert_glsl(operand.convert_into_evaluation(), from_type, to_type, semantic)
-
-
-func with_children(children: Array[GSLFragment]) -> GSLOperation:
-	return copy_identity_to(OpConvert.new(children[0], from_type, to_type, semantic))
+func convert_into_evaluation(operands: PackedStringArray) -> String:
+	return SocketCompatibility.convert_glsl(operands[0], from_type, to_type, semantic)

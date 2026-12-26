@@ -12,22 +12,11 @@ func _init(_target: GSLFragment, _args: Array[GSLFragment] = []) -> void:
 	args = _args
 
 
-func get_children() -> Array[GSLFragment]:
+func get_operands() -> Array[GSLFragment]:
 	var children: Array[GSLFragment] = [target]
 	children.append_array(args)
 	return children
 
 
-func with_children(children: Array[GSLFragment]) -> RefCall:
-	return copy_identity_to(RefCall.new(children[0], children.slice(1)))
-
-
-func convert_into_evaluation() -> String:
-	var function: GSLFragment = target.source if target is GSLRef else target
-	var name: String = function.get_name() if function is DefFunc else function.convert_into_evaluation()
-	var arguments: Array[String] = []
-	
-	for arg in args:
-		arguments.append(arg.convert_into_evaluation())
-	
-	return "%s(%s)" % [name, ", ".join(arguments)]
+func convert_into_evaluation(operands: PackedStringArray) -> String:
+	return "%s(%s)" % [operands[0], ", ".join(operands.slice(1))]

@@ -43,13 +43,9 @@ func _init(_left: GSLFragment, _operator: Operator, _right: GSLFragment) -> void
 	right = _right
 
 
-func get_children() -> Array[GSLFragment]:
+func get_operands() -> Array[GSLFragment]:
 	return [left, right]
 
 
-func with_children(children: Array[GSLFragment]) -> GSLOperation:
-	return copy_identity_to(OpBinary.new(children[0], operator, children[1]))
-
-
-func convert_into_evaluation() -> String:
-	return "(%s %s %s)" % [left.convert_into_evaluation(), SYMBOLS[operator], right.convert_into_evaluation()]
+func convert_into_evaluation(operands: PackedStringArray) -> String:
+	return "(%s %s %s)" % [operands[0], SYMBOLS[operator], operands[1]]

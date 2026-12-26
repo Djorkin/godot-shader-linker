@@ -2,17 +2,19 @@
 extends GSLBlock
 class_name SharedBlock
 
-var initializers: Dictionary[String, GSLEvaluation] = {}
+var initializers: Dictionary[String, Array] = {}
 
 
 func capture(pool: Array[GSLFragment]) -> void:
 	for fragment in pool:
-		fragment.recurse(capture_shared)
+		program.walk(fragment, capture_shared)
 	
-	for initialization in initializers.values():
-		pool.append_array(initialization.frags)
+	for linearize in initializers.values():
+		pool.append_array(linearize)
 
 
 func capture_shared(fragment: GSLFragment) -> void:
 	if fragment is GLSLShared:
-		initializers[fragment.variable.get_code_name()] = fragment.initialization
+		var body := program.linearize(fragment.initialization)
+		if not body.is_empty():
+			initializers[fragment.variable.get_code_name()] = body

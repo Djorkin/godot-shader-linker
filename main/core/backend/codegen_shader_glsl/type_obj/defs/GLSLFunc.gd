@@ -15,32 +15,9 @@ func add_declaration(fragment: GSLFragment) -> void:
 	declarations.append(fragment)
 
 
-func with_children(children: Array[GSLFragment]) -> GSLDefinition:
-	var copy := GLSLFunc.new(return_type, name, children.slice(0, args.size()), children.back())
-	copy.declarations = declarations.duplicate()
-	return copy_identity_to(copy)
-
-
-func convert_into_evaluation() -> String:
-	var parameters := PackedStringArray()
-	var lines: Array[String] = []
-	
-	var return_type_str: String = SocketCompatibility.TYPE_TO_GLSL.get(return_type, "void")
-	
-	for arg in args:
-		parameters.append(arg.convert_into_declaration())
-	
-	for declaration in declarations:
-		lines.append("	" + declaration.convert_into_declaration() + ";")
-	
-	for fragment in body.frags:
-		lines.append("	" + fragment.convert_into_evaluation() + ";")
-	
+func format_definition(parameters: PackedStringArray, lines: PackedStringArray) -> String:
+	var type_name: String = SocketCompatibility.TYPE_TO_GLSL.get(return_type, "void")
+	var body_code := "" if lines.is_empty() else "\t" + ";\n\t".join(lines) + ";"
 	return """%s %s(%s) {
 %s
-}""" % [
-		return_type_str,
-		name,
-		", ".join(parameters),
-		"\n".join(lines)
-	]
+}""" % [type_name, name, ", ".join(parameters), body_code]

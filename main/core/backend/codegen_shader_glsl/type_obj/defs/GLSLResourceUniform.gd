@@ -12,4 +12,4 @@ func _init(_type: Type, _name: StringName, _source_path: String = "", _source_ob
 	source_path = _source_path
 	source_object = _source_object
 	wait_for_import = _wait_for_import
-	hint = _hint
+	hint_(_hint)

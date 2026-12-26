@@ -59,8 +59,7 @@ const HINT_COMPATIBILITY := {
 	Hint.NORMAL_ROUGHNESS_TEXTURE: [Type.SAMPLER_2D]
 }
 
-var hint: Hint
-var hint_params
+var hints: Dictionary[Hint, Variant] = {}
 
 
 func _init(_type: Type, _name: StringName, _default_value = null) -> void:
@@ -70,12 +69,21 @@ func _init(_type: Type, _name: StringName, _default_value = null) -> void:
 
 
 func hint_(_hint: Hint, _params = null) -> GLSLUniform:
-	hint = _hint
-	hint_params = _params
+	if _hint == Hint.NONE:
+		hints.clear()
+	else:
+		hints[_hint] = _params
 	return self
 
 
 func get_hint_string() -> String:
+	var parts := PackedStringArray()
+	for hint in hints:
+		parts.append(format_hint(hint, hints[hint]))
+	return ", ".join(parts)
+
+
+func format_hint(hint: Hint, hint_params: Variant) -> String:
 	match hint:
 		Hint.NONE:
 			return ""
@@ -173,18 +181,11 @@ func txtin_float(number: float) -> String:
 
 
 func is_hint_compatible() -> bool:
-	if hint == Hint.NONE:
-		return true
-	
-	if not HINT_COMPATIBILITY.has(hint):
-		return true
-	
-	var allowed_types: Array = HINT_COMPATIBILITY[hint]
-	
-	if allowed_types.is_empty():
-		return true
-	
-	return allowed_types.has(type)
+	for hint in hints:
+		var allowed_types: Array = HINT_COMPATIBILITY.get(hint, [])
+		if not allowed_types.is_empty() and not allowed_types.has(type):
+			return false
+	return true
 
 
 func txtin_hint_params(params) -> String:

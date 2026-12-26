@@ -1,4 +1,3 @@
-##Даёт коллбек, который будет вызываться при изменениях
 @tool
 class_name ImportWatcher
 extends RefCounted

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bjieaxn8bvlix"]
 
-[ext_resource type="Script" uid="uid://dlatdtdc05fhb" path="res://addons/godot_shader_linker_(gsl)/main/frontend/editor/GSL_Editor.gd" id="1_r7l4l"]
+[ext_resource type="Script" uid="uid://dlatdtdc05fhb" path="res://addons/godot_shader_linker_(gsl)/main/frontend/editor/GSLEditor.gd" id="1_r7l4l"]
 [ext_resource type="Script" uid="uid://dh8k2ewp2nkwh" path="res://addons/godot_shader_linker_(gsl)/main/frontend/editor/slots/ButtonSlot.gd" id="3_0jide"]
 [ext_resource type="Script" uid="uid://dp5mkppf8mwb2" path="res://addons/godot_shader_linker_(gsl)/main/frontend/editor/slots/SettingsSlot.gd" id="6_vn1yy"]
 

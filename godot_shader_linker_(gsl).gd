@@ -40,7 +40,7 @@ func create_editor() -> void:
 
 
 func load_editor_scene() -> PackedScene:
-	var rel := script_relative_path("main/frontend/editor/GSL_Editor.tscn")
+	var rel := script_relative_path("main/frontend/editor/GSLEditor.tscn")
 	if not rel.is_empty() and ResourceLoader.exists(rel):
 		return ResourceLoader.load(rel)
 	push_error("Scene not found: " + rel)

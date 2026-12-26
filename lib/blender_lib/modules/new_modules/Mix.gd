@@ -47,9 +47,9 @@ func interface() -> GSLNodeInterface:
 		factor,
 		input_(type, &"A", initial, semantic),
 		input_(type, &"B", initial, semantic),
-		output_(Type.VEC4, &"Color", GSLDefinition.Semantic.COLOR),
+		output_(Type.FLOAT, &"Value"),
 		output_(Type.VEC3, &"Vector"),
-		output_(Type.FLOAT, &"Value")
+		output_(Type.VEC4, &"Color", GSLDefinition.Semantic.COLOR)
 	)
 
 

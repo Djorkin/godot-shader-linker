@@ -2,6 +2,7 @@
 extends Resource
 
 const LIB_ID := "gsl.blender"
+const MaterialOutputNode := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/MaterialOutput.gd")
 const MappingNode := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/Mapping.gd")
 const TextureCoordModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/TextureCoord.gd")
 const PrincipledBSDFModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/PrincipledBSDF.gd")
@@ -21,8 +22,8 @@ const ColorRampModule := preload("res://addons/godot_shader_linker_(gsl)/lib/ble
 const BumpModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/Bump.gd")
 
 
-
 static func register(registry: LibraryRegistry) -> void:
+	registry.register_node(LIB_ID, "material_output", MaterialOutputNode, ["OutputMaterialModule"])
 	registry.register_node(LIB_ID, "texture_coord", TextureCoordModule, ["TexCoordModule"])
 	registry.register_node(LIB_ID, "mapping", MappingNode, ["MappingModule"])
 	registry.register_node(LIB_ID, "principled_bsdf", PrincipledBSDFModule, ["BsdfPrincipledModule"])
@@ -44,19 +45,24 @@ static func register(registry: LibraryRegistry) -> void:
 
 
 static func register_includes(registry: LibraryRegistry) -> void:
-		registry.register_include(LIB_ID, "MATERIAL", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/material.gdshaderinc")
-		registry.register_include(LIB_ID, "TEX_COORD", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/tex_coord.gdshaderinc")
-		registry.register_include(LIB_ID, "MAPPING", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/mapping.gdshaderinc")
-		registry.register_include(LIB_ID, "BSDF_PRINCIPLED", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/BSDF_principled.gdshaderinc")
-		registry.register_include(LIB_ID, "TEX_IMAGE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/Tex_image.gdshaderinc")
-		registry.register_include(LIB_ID, "TEX_NOISE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/Tex_noise.gdshaderinc")
-		registry.register_include(LIB_ID, "BUMP", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/Bump.gdshaderinc")
-		registry.register_include(LIB_ID, "NORMAL_MAP", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/normal_map.gdshaderinc")
-		registry.register_include(LIB_ID, "BLENDER_HASH", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/blender_hash.gdshaderinc")
-		registry.register_include(LIB_ID, "NOISE_BASE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/noise_base.gdshaderinc")
-		registry.register_include(LIB_ID, "FRACTAL_NOISE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/fractal_noise.gdshaderinc")
-		registry.register_include(LIB_ID, "NOISE_TEXTURE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/noise_texture.gdshaderinc")
-		registry.register_include(LIB_ID, "COLOR_CONVERSIONS", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/color_conversions.gdshaderinc")
-		registry.register_include(LIB_ID, "MIX_MODES", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/mix_modes.gdshaderinc")
-		registry.register_include(LIB_ID, "MIX_FUNCTIONS", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/mix_functions.gdshaderinc")
-		registry.register_include(LIB_ID, "COLOR_RAMP", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/color_ramp.gdshaderinc")
+	registry.register_include(LIB_ID, "COORDS", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/coords.gdshaderinc")
+	registry.register_include(LIB_ID, "EVAL", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/eval.gdshaderinc")
+	registry.register_include(LIB_ID, "PHYSICAL", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/physical.gdshaderinc")
+	registry.register_include(LIB_ID, "MATH", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/math.gdshaderinc")
+	registry.register_include(LIB_ID, "STRUCT_TEX_IMG", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/struct_tex_img.gdshaderinc")
+	registry.register_include(LIB_ID, "STRUCT_NOISE_PARAMS", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/struct_noise_params.gdshaderinc")
+	registry.register_include(LIB_ID, "MATERIAL", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/material.gdshaderinc")
+	registry.register_include(LIB_ID, "TEX_COORD", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/tex_coord.gdshaderinc")
+	registry.register_include(LIB_ID, "MAPPING", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/mapping.gdshaderinc")
+	registry.register_include(LIB_ID, "BSDF_PRINCIPLED", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/bsdf_principled.gdshaderinc")
+	registry.register_include(LIB_ID, "TEX_IMAGE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/tex_image.gdshaderinc")
+	registry.register_include(LIB_ID, "BUMP", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/bump.gdshaderinc")
+	registry.register_include(LIB_ID, "NORMAL_MAP", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/normal_map.gdshaderinc")
+	registry.register_include(LIB_ID, "BLENDER_HASH", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/blender_hash.gdshaderinc")
+	registry.register_include(LIB_ID, "NOISE_BASE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/noise_base.gdshaderinc")
+	registry.register_include(LIB_ID, "FRACTAL_NOISE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/fractal_noise.gdshaderinc")
+	registry.register_include(LIB_ID, "NOISE_TEXTURE", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/noise_texture.gdshaderinc")
+	registry.register_include(LIB_ID, "COLOR_CONVERSIONS", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/color_conversions.gdshaderinc")
+	registry.register_include(LIB_ID, "MIX_MODES", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/mix_modes.gdshaderinc")
+	registry.register_include(LIB_ID, "MIX_FUNCTIONS", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/mix_functions.gdshaderinc")
+	registry.register_include(LIB_ID, "COLOR_RAMP", "res://addons/godot_shader_linker_(gsl)/lib/blender_lib/inc/color_ramp.gdshaderinc")

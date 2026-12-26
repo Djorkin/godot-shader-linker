@@ -30,7 +30,7 @@ func _ready() -> void:
 		status_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	
 	connect_signals()
-	SSL_inst.check_server()
+	add_child(SSL_inst)
 
 
 func request_material_data() -> void:
@@ -43,23 +43,12 @@ func _on_raw_material_data_received(data: Dictionary) -> void:
 	raw_material_data_received.emit(data)
 
 
-func _process(_delta: float) -> void:
-	if SSL_inst:
-		SSL_inst.poll_udp()
-
-
 func _exit_tree() -> void:
 	disconnect_signals()
-	if SSL_inst:
-		SSL_inst.shutdown()
-		SSL_inst = null
 
 
 func _on_refresh_status() -> void:
-	if not current_status_ok():
-		return
-	logger.log_info("Refreshing server status")
-	SSL_inst.check_server()
+	SSL_inst.check_server(true)
 
 
 func _on_server_status_changed(status: ServerStatusListener.Status) -> void:

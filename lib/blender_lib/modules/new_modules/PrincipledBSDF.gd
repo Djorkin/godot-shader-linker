@@ -37,7 +37,7 @@ func interface() -> GSLNodeInterface:
 		input_(Type.FLOAT, &"Sheen_Weight", 0.0),
 		input_(Type.FLOAT, &"Sheen_Roughness", 0.5),
 		input_(Type.VEC4, &"Sheen_Tint", WHITE, COLOR),
-		input_(Type.VEC4, &"Emission", Vector4(0.0, 0.0, 0.0, 1.0), COLOR),
+		input_(Type.VEC4, &"Emission_Color", Vector4(0.0, 0.0, 0.0, 1.0), COLOR),
 		input_(Type.FLOAT, &"Emission_Strength", 0.0),
 		input_(Type.FLOAT, &"Thin_Film_Thickness", 0.0),
 		input_(Type.FLOAT, &"Thin_Film_IOR", 1.33),
@@ -73,7 +73,7 @@ func setup_sources() -> void:
 		in_socket_(&"Sheen_Weight"), 
 		in_socket_(&"Sheen_Roughness"),
 		in_socket_(&"Sheen_Tint"), 
-		in_socket_(&"Emission"), 
+		in_socket_(&"Emission_Color"),
 		in_socket_(&"Emission_Strength"),
 		txtin_("true"), 
 		builtin_(&"SCREEN_UV")

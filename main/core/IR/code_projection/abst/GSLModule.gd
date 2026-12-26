@@ -44,6 +44,12 @@ func on_output_(outputs: Array[OutputSocket], ...frags: Array) -> GSLEvaluation:
 	return GSLEvaluation.new(frags, outputs)
 
 
+func on_input_(inputs: Array[InputSocket], ...frags: Array) -> GSLEvaluation:
+	var body := GSLEvaluation.new(frags)
+	body.bound_inputs = inputs
+	return body
+
+
 #region DSL
 
 # Сейчас некоторые контракты слишком обобщенные

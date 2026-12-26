@@ -14,9 +14,8 @@ struct Material {
 Material material_from_color(vec4 c) {
 	Material m;
 	m.albedo = c.rgb;
-	#ifdef ALPHA_TRANSFER
-		m.alpha  = c.a;
-	#endif
+	m.alpha           = c.a;
+	m.specular        = vec3(0.0);
 	m.metallic        = 0.0;
 	m.roughness       = 0.5;
 	m.specular_level  = 0.0;
@@ -41,13 +40,25 @@ Material material_from_color(float c) {
 }
 
 
-void write_material(Material mat, out vec3 albedo) {
+void write_material(Material mat, out vec3 albedo, out float metallic, out float roughness,
+		out float specular, inout vec3 normal, out vec3 emission, out float coat, out float coat_roughness
+		#ifdef ALPHA_TRANSFER
+		, out float alpha
+		#endif
+		) {
 	albedo = mat.albedo;
-}
-
-
-void write_material(vec3 color, out vec3 albedo) {
-	write_material(material_from_color(color), albedo);
+	metallic = mat.metallic;
+	roughness = mat.roughness;
+	specular = mat.specular_level;
+	if (dot(mat.normal, mat.normal) > 0.0) {
+		normal = mat.normal;
+	}
+	emission = mat.emission;
+	coat = mat.coat_weight;
+	coat_roughness = mat.coat_roughness;
+	#ifdef ALPHA_TRANSFER
+		alpha = mat.alpha;
+	#endif
 }
 
 
@@ -55,4 +66,8 @@ Material default_surface_material() {
 	return material_from_color(vec3(0.0));
 }
 
-#define GSL_WRITE_MATERIAL(surface) write_material(surface, ALBEDO)
+#ifdef ALPHA_TRANSFER
+	#define GSL_WRITE_MATERIAL(surface) write_material(surface, ALBEDO, METALLIC, ROUGHNESS, SPECULAR, NORMAL, EMISSION, CLEARCOAT, CLEARCOAT_ROUGHNESS, ALPHA)
+#else
+	#define GSL_WRITE_MATERIAL(surface) write_material(surface, ALBEDO, METALLIC, ROUGHNESS, SPECULAR, NORMAL, EMISSION, CLEARCOAT, CLEARCOAT_ROUGHNESS)
+#endif

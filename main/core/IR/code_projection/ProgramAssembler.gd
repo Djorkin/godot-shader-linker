@@ -17,6 +17,7 @@ func assemble(graph: GSLSocketGraph) -> GSLProgram:
 				program.active_outputs[socket as OutputSocket] = true
 	
 	for target in graph.source_by_target:
+		program.active_inputs[target] = true
 		var source := graph.source_by_target[target]
 		
 		if source.type == target.type:

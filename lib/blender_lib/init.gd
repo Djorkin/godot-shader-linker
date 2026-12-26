@@ -4,7 +4,7 @@ extends Resource
 const LIB_ID := "gsl.blender"
 const MappingNode := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/Mapping.gd")
 const TextureCoordModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/TextureCoord.gd")
-#const PrincipledBSDFModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/nodes/Principled_BSDF.gd")
+const PrincipledBSDFModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/PrincipledBSDF.gd")
 const CombineColorModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/CombineColor.gd")
 const CombineXYZModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/CombineXYZ.gd")
 const SeparateColorModule := preload("res://addons/godot_shader_linker_(gsl)/lib/blender_lib/modules/new_modules/SeparateColor.gd")
@@ -25,7 +25,7 @@ const ColorRampModule := preload("res://addons/godot_shader_linker_(gsl)/lib/ble
 static func register(registry: LibraryRegistry) -> void:
 	registry.register_node(LIB_ID, "texture_coord", TextureCoordModule, ["TexCoordModule"])
 	registry.register_node(LIB_ID, "mapping", MappingNode, ["MappingModule"])
-	#registry.register_node(LIB_ID, "principled_bsdf", PrincipledBSDFModule, ["BsdfPrincipledModule"])
+	registry.register_node(LIB_ID, "principled_bsdf", PrincipledBSDFModule, ["BsdfPrincipledModule"])
 	registry.register_node(LIB_ID, "combine_color", CombineColorModule, ["CombineColorModule"])
 	registry.register_node(LIB_ID, "combine_xyz", CombineXYZModule, ["CombineXYZModule"])
 	registry.register_node(LIB_ID, "separate_color", SeparateColorModule, ["SeparateColorModule"])

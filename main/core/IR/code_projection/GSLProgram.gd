@@ -6,6 +6,7 @@ extends RefCounted
 var roots: Array[GSLFragment] = []
 var bindings: Dictionary[GSLSocket, GSLFragment] = {}
 var active_outputs: Dictionary[OutputSocket, bool] = {}
+var active_inputs: Dictionary[InputSocket, bool] = {}
 
 
 func resolve(fragment: GSLFragment) -> GSLFragment:
@@ -27,7 +28,11 @@ func is_active(body: GSLEvaluation) -> bool:
 		if active_outputs.has(socket):
 			return true
 	
-	return body.bound_outputs.is_empty()
+	for socket in body.bound_inputs:
+		if active_inputs.has(socket):
+			return true
+	
+	return body.bound_outputs.is_empty() and body.bound_inputs.is_empty()
 
 
 func collect(body: GSLEvaluation, result: Array[GSLFragment]) -> void:

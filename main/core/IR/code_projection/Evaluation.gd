@@ -5,6 +5,7 @@ class_name GSLEvaluation
 
 var frags: Array[GSLFragment] = []
 var bound_outputs: Array[OutputSocket] = []
+var bound_inputs: Array[InputSocket] = []
 
 
 func _init(_frags: Array, _bound_outputs: Array[OutputSocket] = []) -> void:

@@ -18,6 +18,16 @@ const BUILTINS := {
 }
 
 
+func setup_color_uniform(socket: InputSocket) -> void:
+	var color := socket.source as GLSLUniform
+	var value = socket.value
+	var alpha: float = value.w if value is Vector4 else 1.0
+	# Blender stores linear RGB. Godot decodes source_color from sRGB.
+	var srgb := Color(value.x, value.y, value.z).linear_to_srgb()
+	color.value = Vector4(srgb.r, srgb.g, srgb.b, alpha)
+	color.hint_(GLSLUniform.Hint.SOURCE_COLOR)
+
+
 func builtin_(key: StringName) -> GLSLBuiltin:
 	return GLSLBuiltin.new(BUILTINS[key], key)
 

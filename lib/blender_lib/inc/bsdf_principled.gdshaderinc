@@ -103,16 +103,11 @@
 		// emission component
 		mat.emission = coat_tint.rgb * emission.rgb * emission_strength;
 
-		// IOR adaptation
-		float ior_power = clamp((ior - 1.0) / 99.0, 0.0, 1.0);
-		float metallic_boost = ior_power * specular_ior_level * 2.0;
-		float final_metallic = clamp(metallic + metallic_boost, 0.0, 1.0);
-
 		// Transmission component
 		vec3 transmission = vec3(0.0);
 		float absorption_strength = 1.0;
 		vec3 absorption_color = vec3(0.0);
-		float tr_weight = transmission_weight * (1.0 - final_metallic);
+		float tr_weight = transmission_weight * (1.0 - metallic);
 		#ifdef TRANSMISSION
 			if (tr_weight > 0.0) {
 				vec3 refr_dir = refract(-V, N, 1.0 / ior);
@@ -148,25 +143,13 @@
 		#endif
 		weight = saturate(weight); 
 
-		//Specular component
-		float f0 = F0_from_ior(ior);
-
-		if (specular_ior_level != 0.5) {
-			f0 *= 2.0 * specular_ior_level;
-			float new_ior = ior_from_F0(f0);
-			if (ior < 1.0) {
-				new_ior = 1.0 / new_ior;
-			}
-			ior = new_ior;
-		}
-
 		mat.albedo = weight * base_color.rgb * coat_tint.rgb;
 		mat.albedo += sheen_data_color;
 		mat.emission += transmission;        
-		mat.metallic = final_metallic;
+		mat.metallic = metallic;
 		mat.normal = N;
-		mat.roughness = roughness + 0.013; 
-		mat.specular_level = saturate(ior_to_specular_level(ior) * specular_ior_level);
+		mat.roughness = roughness;
+		mat.specular_level = ior_to_specular_level(ior, specular_ior_level);
 		mat.coat_weight = coat_weight;
 		mat.coat_roughness = coat_roughness; 
 

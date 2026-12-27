@@ -21,21 +21,15 @@ float principled_sheen(float NV, float rough) {
     return clamp(den / num, 0.0, 1.0);
 }
 
-float ior_from_F0(float F0)
-{
-    float f = sqrt(clamp(F0, 0.0, 0.99));
-    return (-f - 1.0) / (f - 1.0);
-}
-
 float F0_from_ior(float ior) {
-    return pow((ior - 1.0) / (ior + 1.0), 2.0);
+    float r = (ior - 1.0) / (ior + 1.0);
+    return r * r;
 }
 
-// Convert Blender IOR to Godot Specular Level
-float ior_to_specular_level(float ior) {
-    float f0 = F0_from_ior(ior);
-    // For high IOR like Blender (up to 100), allow high specular values
-    return clamp(f0 / 0.08, 0.0, 8.0);
+// Blender scales dielectric F0 by twice IOR Level. Godot uses F0 = 0.16 * SPECULAR².
+float ior_to_specular_level(float ior, float level) {
+    float f0 = F0_from_ior(ior) * (2.0 * level);
+    return sqrt(clamp(f0 / 0.16, 0.0, 1.0));
 }
 
 vec3 FresnelSchlick(float cosTheta, vec3 F0) {

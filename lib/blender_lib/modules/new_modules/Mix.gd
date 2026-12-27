@@ -60,14 +60,8 @@ func setup_sources() -> void:
 		(node_interface.get_input_socket_by_index(0).source as GLSLUniform).hint_(GLSLUniform.Hint.RANGE, [0, 1])
 	
 	if get_param(&"DataType") == DataType.COLOR_TYPE:
-		
-		for socket in [in_socket_(&"A"), in_socket_(&"B")]:
-			var color := socket.source as GLSLUniform
-			
-			if color.value is Vector3:
-				color.value = Vector4(color.value.x, color.value.y, color.value.z, 1.0)
-			
-			color.hint_(GLSLUniform.Hint.SOURCE_COLOR)
+		setup_color_uniform(in_socket_(&"A"))
+		setup_color_uniform(in_socket_(&"B"))
 
 
 func evaluation() -> GSLEvaluation:

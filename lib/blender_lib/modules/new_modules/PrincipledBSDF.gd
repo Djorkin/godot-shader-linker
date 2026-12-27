@@ -52,7 +52,7 @@ func setup_sources() -> void:
 	
 	for socket in node_interface.get_input_sockets():
 		if socket.semantic == GSLDefinition.Semantic.COLOR:
-			(socket.source as GLSLUniform).hint_(GLSLUniform.Hint.SOURCE_COLOR)
+			setup_color_uniform(socket)
 		match socket.name:
 			&"Metallic", &"Roughness", &"Alpha", &"Specular_IOR_Level", &"Transmission_Weight", \
 			&"Coat_Weight", &"Coat_Roughness", &"Sheen_Weight", &"Sheen_Roughness":

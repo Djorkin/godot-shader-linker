@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bwf0alcy3hvh8"]
 
-[ext_resource type="Script" uid="uid://dum0a0yg5tqrd" path="res://addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/UI/m_status.gd" id="1_hskar"]
-[ext_resource type="Shader" uid="uid://dcailvnnguus6" path="res://addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/UI/status_dot.gdshader" id="2_hskar"]
+[ext_resource type="Script" path="res://addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/UI/m_status.gd" id="1_hskar"]
+[ext_resource type="Shader" path="res://addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/UI/status_dot.gdshader" id="2_hskar"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cof3k"]
 shader = ExtResource("2_hskar")

@@ -2,7 +2,13 @@
 
 **Godot Shader Linker** brings procedural materials from Blender into Godot **without baking textures**. It reads the material graph in Blender's Shader Editor and generates a Godot shader from the supported nodes and their connections.
 
-[About the project](ABOUT.md)
+[About the project](docs/EN/ABOUT.md) · [Русский](docs/RU/README.md)
+
+## Video demos
+
+- [Silver Frost in Blender and Godot](https://github.com/Djorkin/godot-shader-linker/releases/download/v1.0.0-alpha/Silver-Frost-Blender-Godot.mp4) (10 s)
+- [Import a material and adjust frost in the Inspector](https://github.com/Djorkin/godot-shader-linker/releases/download/v1.0.0-alpha/GSL-Silver-Frost-Workflow.mp4) (48 s)
+- [Transfer five materials, including two separate ornament caps](https://github.com/Djorkin/godot-shader-linker/releases/download/v1.0.0-alpha/GSL-Five-Materials.mp4) (51 s)
 
 ## How it works
 
@@ -40,7 +46,7 @@ Godot evaluates the pattern on the GPU in real time. You can edit shader paramet
 > GSL v1.0.0-alpha requires Godot 4.5 or later and Blender 5.3.
 > Changes to the architecture and libraries may affect compatibility with materials created using earlier versions of GSL.
 
-1. Copy the `addons/godot_shader_linker_(gsl)` directory into your Godot project, keeping the `addons` folder at the project root.
+1. Extract [GSL-Godot.zip](https://github.com/Djorkin/godot-shader-linker/releases/download/v1.0.0-alpha/GSL-Godot.zip) into your Godot project root so that `addons/godot_shader_linker_(gsl)` sits alongside your other plugins.
 2. In Godot, go to **Project → Project Settings → Plugins** and enable **Godot Shader Linker (GSL)**.
 3. Open the **Shader Linker** tab in the editor's bottom panel.
 

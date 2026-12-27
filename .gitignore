@@ -9,7 +9,6 @@ release/
 debug/
 mono/
 logs/
-docs/
 
 # Временные файлы редактора
 *.tmp

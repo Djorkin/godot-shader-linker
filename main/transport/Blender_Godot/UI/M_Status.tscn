@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bwf0alcy3hvh8"]
 
-[ext_resource type="Script" uid="uid://dum0a0yg5tqrd" path="res://addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/UI/m_status.gd" id="1_hskar"]
-[ext_resource type="Shader" uid="uid://dcailvnnguus6" path="res://addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/UI/status_dot.gdshader" id="2_hskar"]
+[ext_resource type="Script" path="res://addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/UI/m_status.gd" id="1_hskar"]
+[ext_resource type="Shader" path="res://addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/UI/status_dot.gdshader" id="2_hskar"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cof3k"]
 shader = ExtResource("2_hskar")
@@ -11,17 +11,12 @@ shader_parameter/edge_smooth = 0.1
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_ldcia"]
 
-[sub_resource type="DPITexture" id="DPITexture_cglgb"]
+[sub_resource type="DPITexture" id="DPITexture_2vuco"]
 _source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><path fill=\"#ff5d5d\" d=\"M2 1v8.586l1.293-1.293a1 1 0 0 1 1.414 0L7 10.587l2.293-2.293a1 1 0 0 1 1.414 0L13 10.586l1-1V6H9V1H2zm8 0v4h4zm-6 9.414-2 2V15h12v-2.586l-.293.293a1 1 0 0 1-1.414 0L10 10.414l-2.293 2.293a1 1 0 0 1-1.414 0L4 10.414z\"/></svg>
 "
 
 [node name="Status_Panel" type="MarginContainer" unique_id=867731813]
 custom_minimum_size = Vector2(0, 30)
-anchors_preset = -1
-anchor_right = 1.0
-anchor_bottom = 0.042000003
-offset_bottom = -0.24000168
-grow_horizontal = 2
 theme_override_constants/margin_left = 5
 theme_override_constants/margin_right = 5
 script = ExtResource("1_hskar")
@@ -51,7 +46,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_horizontal = 8
-icon = SubResource("DPITexture_cglgb")
+icon = SubResource("DPITexture_2vuco")
 flat = true
 icon_alignment = 1
 

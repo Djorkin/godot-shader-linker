@@ -2,32 +2,35 @@
 class_name SaverUI
 extends Control
 
-
+var logger: GSLLogger = GSLLogger.get_logger()
 var save_path: String = "res://"
-var texture_base_dir: String = "res://GSL_Textures"
 
 var file_dialog: EditorFileDialog = null
 var current_builder: ShaderBuilder = null
 
 var saver: ShaderSaver = null
 
+func _init(_saver: ShaderSaver) -> void:
+	saver = _saver
+
 
 func _enter_tree() -> void:
-	saver = ShaderSaver.new()
-	saver.texture_base_dir = texture_base_dir
 	configure_file_dialog()
 
 
 func _exit_tree() -> void:
 	if saver != null:
-		saver.unsubscribe_fs_signals()
+		saver.cleanup_waiting()
 
 
-func set_texture_base_dir(path: String) -> void:
-	# Вызывается снаружи (CoreModule/Editor Settings), чтобы синхронизировать путь
-	texture_base_dir = path
-	if saver != null:
-		saver.texture_base_dir = path
+func save_dialog(builder: ShaderBuilder) -> void:
+	match saver.save_mode:
+		ShaderSaver.SaveMode.SHADER:
+			save_shader_dialog(builder)
+		ShaderSaver.SaveMode.MATERIAL:
+			save_material_dialog(builder)
+		_:
+			logger.log_warning("Unknown save mode: " + str(saver.save_mode))
 
 
 func configure_file_dialog() -> void:
@@ -61,14 +64,9 @@ func save_material_dialog(builder: ShaderBuilder) -> void:
 
 
 func on_file_selected(path: String) -> void:
-	if saver == null:
-		return
-	if current_builder == null:
-		return
-
 	# Запоминаем последнюю директорию для удобства
 	save_path = path.get_base_dir()
-
+	
 	if path.ends_with(".gdshader"):
 		saver.save_shader_file(path, current_builder)
 	elif path.ends_with(".tres"):

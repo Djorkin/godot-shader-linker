@@ -6,8 +6,8 @@
 bl_info = {
     "name": "GSL Exporter",
     "author": "D.Jorkin",
-    "version": (0, 3, 0),
-    "blender": (4, 0, 0),
+    "version": (1, 0, 0),
+    "blender": (5, 3, 0),
     "location": "Preferences > Add-ons",
     "description": "",
     "category": "Import-Export",
@@ -41,10 +41,12 @@ def register():
     for cls in classes:
         bpy.utils.register_class(cls)
     try:
-        from . import net_server  
+        from . import net_server
         net_server.launch_server()
     except Exception as e:
-        print(f"[GSL Exporter] Failed to start HTTP server: {e}")
+        for cls in reversed(classes):
+            bpy.utils.unregister_class(cls)
+        raise RuntimeError(f"[GSL Exporter] Failed to start HTTP server: {e}") from e
 
     # Регистрируем обработчик выхода Blender (разные версии API)
     if hasattr(_h, "quit_pre"):
@@ -63,6 +65,7 @@ def unregister():
 
     if hasattr(_h, "quit_pre") and _on_blender_quit in _h.quit_pre:
         _h.quit_pre.remove(_on_blender_quit)
+    atexit.unregister(_on_blender_quit)
 
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

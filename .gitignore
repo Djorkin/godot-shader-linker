@@ -9,7 +9,6 @@ release/
 debug/
 mono/
 logs/
-docs/
 
 # Временные файлы редактора
 *.tmp
@@ -38,7 +37,7 @@ override.cfg
 *.txt
 **/__pycache__/
 
-# Исключения (не игнорировать основные файлы проекта)
+# Исключения
 !project.godot
 !*.gd
 !*.tscn
@@ -46,4 +45,3 @@ override.cfg
 !*.gdshader 
 *.uid
 .vs/
-

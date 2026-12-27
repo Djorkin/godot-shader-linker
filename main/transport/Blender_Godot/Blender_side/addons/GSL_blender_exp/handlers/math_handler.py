@@ -63,10 +63,6 @@ def handle(n, node_info: dict, params: dict, mat) -> None:
     op_val = str(raw_op).upper().replace(" ", "_")
     op_idx = op_map.get(op_val, 0)
     params["operation"] = op_idx
-    try:
-        params["bl_operation"] = str(raw_op)
-    except Exception:
-        params["bl_operation"] = "ADD"
 
     try:
         params["use_clamp"] = bool(getattr(n, "use_clamp", False))

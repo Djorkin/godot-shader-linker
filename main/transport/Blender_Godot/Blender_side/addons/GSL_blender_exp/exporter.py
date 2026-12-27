@@ -54,6 +54,27 @@ def collect_material_data() -> dict:
 
 
 
+def _material_links(tree):
+    sources = {
+        link.to_node: link.from_socket
+        for link in tree.links
+        if link.to_node and link.to_node.bl_idname == "NodeReroute" and not link.is_muted
+    }
+    for link in tree.links:
+        if not link.to_node or link.to_node.bl_idname == "NodeReroute" or link.is_muted:
+            continue
+        source = link.from_socket
+        seen = set()
+        while source and source.node.bl_idname == "NodeReroute":
+            if source.node in seen:
+                source = None
+                break
+            seen.add(source.node)
+            source = sources.get(source.node)
+        if source:
+            yield source, link.to_socket
+
+
 def gather_material() -> dict:
     obj = bpy.context.object  # type: ignore[attr-defined]
     if obj is None:
@@ -67,12 +88,16 @@ def gather_material() -> dict:
         return {"error": "material.use_nodes is False"}
 
     tree = mat.node_tree
+    material_links = list(_material_links(tree))
+    linked_inputs = {target for _, target in material_links}
 
     nodes: list[dict] = []
     node_id_map: dict = {}
 
     # collect nodes
     for idx, n in enumerate(tree.nodes):
+        if n.bl_idname == "NodeReroute":
+            continue
         node_id = _make_node_id(n.name or n.bl_idname, idx)
         node_id_map[n] = node_id
 
@@ -88,7 +113,7 @@ def gather_material() -> dict:
 
         # unconnected inputs
         for s in n.inputs:
-            if s.is_linked:
+            if s in linked_inputs:
                 continue
             if not _is_visible_socket(s):
                 continue
@@ -144,27 +169,24 @@ def gather_material() -> dict:
 
     # collect links
     links: list[str] = []
-    for l in tree.links:
-        if l.from_node is None or l.to_node is None:
-            continue
-
-        from_id = node_id_map.get(l.from_node)
-        to_id = node_id_map.get(l.to_node)
+    for source, target in material_links:
+        from_id = node_id_map.get(source.node)
+        to_id = node_id_map.get(target.node)
         if not from_id or not to_id:
             continue
 
         # Индексы сокетов по умолчанию – как в Blender.
-        out_idx = l.from_node.outputs.find(l.from_socket.name)
-        in_idx = l.to_node.inputs.find(l.to_socket.name)
+        out_idx = list(source.node.outputs).index(source)
+        in_idx = list(target.node.inputs).index(target)
 
         # Нормализация индекса выхода для узлов с единым логическим выходом в Godot
         # Map Range в Godot имеет один выход Result (index 0), даже если в Blender есть расхождения
-        if getattr(l.from_node, "bl_idname", "") == "ShaderNodeMapRange":
+        if source.node.bl_idname == "ShaderNodeMapRange":
             out_idx = 0
 
-        adapter = get_link_adapter(l.to_node.bl_idname)
+        adapter = get_link_adapter(target.node.bl_idname)
         if adapter:
-            new_idx = adapter(l.to_node, l.to_socket, in_idx)
+            new_idx = adapter(target.node, target, in_idx)
             if new_idx is None:
                 # skip link to inactive socket (e.g., third input when op is not 3-input)
                 continue

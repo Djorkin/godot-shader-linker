@@ -1,9 +1,9 @@
 @tool
-extends RefCounted
+extends Node
 class_name ServerStatusListener
 
 
-const SERVER_URL : String = "http://127.0.0.1:5050/link"
+const SERVER_URL : String = "http://127.0.0.1:5050"
 
 
 enum Status {
@@ -13,145 +13,96 @@ enum Status {
 	ERROR,
 }
 
-var udp: PacketPeerUDP
-var udp_port: int = 6020
-var udp_bind_failed: bool = false
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 var current_status: Status = Status.DISCONNECTED
+var pending: HTTPRequest
+var importing := false
 
 signal server_status_changed(status: Status)
 signal material_data_received(raw_data: Dictionary)
 
 
+func _ready() -> void:
+	var timer := Timer.new()
+	add_child(timer)
+	timer.timeout.connect(check_server)
+	timer.start(3.0)
+	check_server(true)
+
+
 func set_status(status: Status) -> void:
 	if current_status == status:
 		return
+	
 	current_status = status
 	server_status_changed.emit(current_status)
 
-func check_server() -> void:
-	set_status(Status.CHECKING_PORT)
-	var main_loop := Engine.get_main_loop()
-	if main_loop and main_loop is SceneTree:
-		var tree: SceneTree = main_loop
-		var http := HTTPRequest.new()
-		tree.root.add_child(http)
-		http.request_completed.connect(_on_status_request_completed.bind(http))
-		var err := http.request(SERVER_URL)
-		if err != OK:
-			set_status(Status.DISCONNECTED)
-			logger.log_warning("Failed to send status request (%s)" % err)
-			http.queue_free()
 
-
-func _on_status_request_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest) -> void:
-	if is_instance_valid(http):
-		http.queue_free()
-	
-	if result != HTTPRequest.RESULT_SUCCESS:
-		set_status(Status.DISCONNECTED)
-		logger.log_warning("Blender server is not available (result %d)" % result)
+func check_server(manual := false) -> void:
+	if pending:
 		return
-	
-	if response_code != 200:
-		set_status(Status.ERROR)
-		logger.log_error("Blender server returned code %d" % response_code)
-		return
-	
-	if body.is_empty():
-		set_status(Status.ERROR)
-		logger.log_error("Empty response from Blender server")
-		return
-	
-	set_status(Status.CONNECTED)
+	if manual:
+		set_status(Status.CHECKING_PORT)
+	send_request("/status")
 
 
 func request_material() -> void:
-	var main_loop := Engine.get_main_loop()
-	if not (main_loop and main_loop is SceneTree):
-		logger.log_error("SceneTree not found – request_material should be called from editor")
+	if importing:
+		logger.log_warning("Material request already in progress")
 		return
-	var tree: SceneTree = main_loop
-	var http := HTTPRequest.new()
-	tree.root.add_child(http)
-	http.request_completed.connect(_on_material_request_completed.bind(http))
-	var err := http.request(SERVER_URL)
+	
+	if pending:
+		pending.cancel_request()
+		pending.queue_free()
+	send_request("/link")
+
+
+func send_request(path: String) -> void:
+	importing = path == "/link"
+	pending = HTTPRequest.new()
+	add_child(pending)
+	pending.timeout = 10.0 if importing else 2.0
+	pending.request_completed.connect(_on_request_completed.bind(pending))
+	
+	var err := pending.request(SERVER_URL + path)
 	if err != OK:
-		logger.log_error("Failed to send material request (%s)" % err)
-		set_status(Status.DISCONNECTED)
-		http.queue_free()
+		_on_request_completed(HTTPRequest.RESULT_CANT_CONNECT, 0, [], PackedByteArray(), pending)
 
 
-func _on_material_request_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest) -> void:
-	if is_instance_valid(http):
-		http.queue_free()
+func _on_request_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest) -> void:
+	if http != pending:
+		return
+	var material := importing
+	importing = false
+	pending.queue_free()
+	pending = null
 	
 	if result != HTTPRequest.RESULT_SUCCESS:
+		if material or current_status == Status.CONNECTED:
+			logger.log_warning("Blender server unavailable (HTTP request result %d)" % result)
 		set_status(Status.DISCONNECTED)
-		logger.log_error("Blender server is not available (result %d)" % result)
 		return
 	
-	if response_code != 200:
-		set_status(Status.ERROR)
-		logger.log_error("Blender server returned code %d" % response_code)
+	var json := JSON.new()
+	var data = json.data if json.parse(body.get_string_from_utf8()) == OK else null
+	
+	if not material:
+		if code == 200 and data is Dictionary and data.get("service") == "GSL" and data.get("status") == "ready":
+			set_status(Status.CONNECTED)
+		else:
+			if current_status != Status.ERROR:
+				logger.log_error("Invalid GSL /status response (HTTP %d). Check the Blender exporter version and port 5050." % code)
+			set_status(Status.ERROR)
 		return
 	
-	if body.is_empty():
-		set_status(Status.ERROR)
-		logger.log_error("Empty response from Blender server")
+	if data is Dictionary and data.has("error"):
+		logger.log_error("Blender export failed: %s" % data["error"])
 		return
 	
-	var text := body.get_string_from_utf8()
-	var data = JSON.parse_string(text)
-	
-	if typeof(data) != TYPE_DICTIONARY:
-		set_status(Status.ERROR)
-		logger.log_error("Invalid JSON or response format")
+	if code != 200 or not data is Dictionary or not data.get("nodes") is Array or not data.get("links") is Array:
+		logger.log_error("Invalid Blender material response (HTTP %d)" % code)
 		return
-	
-	if data.has("nodes") and data.has("links"):
-		var nodes = data["nodes"].size()
-		var links = data["links"].size()
-		logger.log_info("Blender server → nodes=" + str(nodes) + ", links=" + str(links))
-	else:
-		logger.log_info("Blender server → " + str(data))
 	
 	set_status(Status.CONNECTED)
+	logger.log_info("Blender server → nodes=%d, links=%d" % [data["nodes"].size(), data["links"].size()])
 	material_data_received.emit(data)
-
-
-func shutdown() -> void:
-	set_status(Status.DISCONNECTED)
-	if udp:
-		udp.close()
-		udp = null
-
-
-func ensure_udp_bound() -> void:
-	if udp or udp_bind_failed:
-		return
-	udp = PacketPeerUDP.new()
-	var err := udp.bind(udp_port, "127.0.0.1")
-	if err != OK:
-		udp_bind_failed = true
-		logger.log_warning("Failed to bind UDP port %d (%s)" % [udp_port, str(err)])
-		udp = null
-
-
-func poll_udp() -> void:
-	ensure_udp_bound()
-	if not udp:
-		return
-	while udp.get_available_packet_count() > 0:
-		var bytes := udp.get_packet()
-		var txt := bytes.get_string_from_utf8()
-		var obj := JSON.parse_string(txt)
-		if typeof(obj) != TYPE_DICTIONARY or not obj.has("status"):
-			continue
-		match obj["status"]:
-			"started":
-				set_status(Status.CONNECTED)
-			"stopped":
-				set_status(Status.DISCONNECTED)
-			"error":
-				set_status(Status.ERROR)

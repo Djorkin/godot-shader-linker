@@ -48,11 +48,11 @@ func get_status_message(status: ServerStatusListener.Status) -> String:
 		ServerStatusListener.Status.CONNECTED:
 			return "Connected to Blender"
 		ServerStatusListener.Status.CHECKING_PORT:
-			return "Checking port"
+			return "Checking Blender"
 		ServerStatusListener.Status.DISCONNECTED:
 			return "Disconnected from Blender"
 		ServerStatusListener.Status.ERROR:
-			return "Error"
+			return "Invalid GSL server response"
 		_:
 			return "Unknown status"
 

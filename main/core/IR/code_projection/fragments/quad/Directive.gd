@@ -1,3 +1,4 @@
 @tool 
+@abstract
 class_name GSLDirective
-extends ModuleFragment
+extends GSLFragment

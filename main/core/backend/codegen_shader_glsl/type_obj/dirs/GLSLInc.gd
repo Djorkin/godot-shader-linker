@@ -3,11 +3,12 @@ extends GSLDirective
 class_name GLSLInc
 
 
-var path: String
-
-func get_hash_key() -> Variant:
-	return path
+var value: String
 
 
 func _init(_path: String) -> void:
-	path = _path
+	value = _path
+
+
+func convert_into_declaration() -> String:
+	return "#include \"%s\"" % value

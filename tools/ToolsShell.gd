@@ -2,7 +2,7 @@
 extends ShellModule
 class_name ToolsShell
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 
 func connect_module() -> void:

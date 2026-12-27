@@ -1,48 +1,59 @@
 @tool
-extends GLSLModule
+extends BlenderModule
+class_name BlenderMapping
 
-enum MappingType {POINT, TEXTURE, VECTOR, NORMAL}
+enum MappingType { POINT, TEXTURE, VECTOR, NORMAL }
 
-const I_VECTOR: String = "Vector"
-const I_LOCATION: String = "Location"
-const I_ROTATION: String = "Rotation"
-const I_SCALE: String = "Scale"
+const I_VECTOR: StringName = &"Vector"
+const I_LOCATION: StringName = &"Location"
+const I_ROTATION: StringName = &"Rotation"
+const I_SCALE: StringName = &"Scale"
 
-const O_VECTOR: String = "Vector"
+const O_VECTOR: StringName = &"Vector"
 
-const P_MAPPING_TYPE: String = "MappingType"
-
-
-func graph_interface():
-	set_node_name("Mapping")
-	create_socket(InputSocket.new(I_VECTOR, Socket.Type.VEC3, Vector3.ZERO))
-	create_socket(InputSocket.new(I_LOCATION, Socket.Type.VEC3, Vector3.ZERO))
-	create_socket(InputSocket.new(I_ROTATION, Socket.Type.VEC3, Vector3.ZERO))
-	create_socket(InputSocket.new(I_SCALE, Socket.Type.VEC3, Vector3.ONE))
-	create_socket(OutputSocket.new(O_VECTOR, Socket.Type.VEC3))
+const P_MAPPING_TYPE: StringName = &"MappingType"
 
 
-func build():
-	inc_("MAPPING")
+func parameters() -> Array[GSLParameter]:
+	return [param_(P_MAPPING_TYPE, MappingType.POINT)]
+
+
+func interface() -> GSLNodeInterface:
 	
-	register_fragment_(uniform_(Socket.Type.INT, P_MAPPING_TYPE, MappingType.POINT)
-		.hint_(GLSLUniform.Hint.ENUM, ["Point","Texture","Vector","Normal"]))
-	
-	var mapping := call_("apply_mapping").bind_args(
-		[
-		param_(P_MAPPING_TYPE),
-		in_socket_(I_VECTOR),
-		in_socket_(I_LOCATION), 
-		#in_socket_(I_ROTATION).if_not_active(call_("radians").bind_args(in_socket_(I_ROTATION))),
-		in_socket_(I_ROTATION),
-		in_socket_(I_SCALE), 
-		]
-	)
-	
-	fragment_(
-		assign_(out_socket_(O_VECTOR), mapping)
+	return interface_(
+		input_(Type.VEC3, I_VECTOR, Vector3.ZERO),
+		input_(Type.VEC3, I_LOCATION, Vector3.ZERO),
+		input_(Type.VEC3, I_ROTATION, Vector3.ZERO),
+		input_(Type.VEC3, I_SCALE, Vector3.ONE),
+		output_(Type.VEC3, O_VECTOR)
 	)
 
 
-func is_root_node() -> bool: # Временный тест хак
-	return true
+func setup_sources() -> void:
+	super()
+	var rotation := in_socket_(I_ROTATION)
+	rotation.when_unlinked_(call_(txtin_("radians"), [rotation.source]))
+
+
+func evaluation() -> GSLEvaluation:
+	var vector := in_socket_(I_VECTOR)
+	var location := in_socket_(I_LOCATION)
+	var rotation := in_socket_(I_ROTATION)
+	var scale := in_socket_(I_SCALE)
+	
+	var expression: RefCall
+	
+	match get_param(P_MAPPING_TYPE):
+		MappingType.TEXTURE:
+			expression = call_(txtin_("MAPPING_TYPE_TEXTURE"), [vector, location, rotation, scale])
+		MappingType.VECTOR:
+			expression = call_(txtin_("MAPPING_TYPE_VECTOR"), [vector, rotation, scale])
+		MappingType.NORMAL:
+			expression = call_(txtin_("MAPPING_TYPE_NORMAL"), [vector, rotation, scale])
+		_:
+			expression = call_(txtin_("MAPPING_TYPE_POINT"), [vector, location, rotation, scale])
+	
+	return eval_(
+		inc_("MAPPING"),
+		glsl_fragment_(assign_(out_socket_(O_VECTOR), expression))
+	)

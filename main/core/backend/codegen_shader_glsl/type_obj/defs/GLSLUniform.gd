@@ -25,66 +25,65 @@ enum Hint {
 
 
 const HINT_COMPATIBILITY := {
-	Hint.SOURCE_COLOR: [Socket.Type.VEC3, Socket.Type.VEC4, Socket.Type.SAMPLER_2D],
-	Hint.ENUM: [Socket.Type.INT],
-	Hint.RANGE: [Socket.Type.INT, Socket.Type.FLOAT],
-	Hint.NORMAL: [Socket.Type.SAMPLER_2D, Socket.Type.SAMPLER_2D_ARRAY],
+	Hint.SOURCE_COLOR: [Type.VEC3, Type.VEC4, Type.SAMPLER_2D],
+	Hint.ENUM: [Type.INT],
+	Hint.RANGE: [Type.INT, Type.FLOAT],
+	Hint.NORMAL: [Type.SAMPLER_2D, Type.SAMPLER_2D_ARRAY],
 	Hint.DEFAULT_WHITE: [
-		Socket.Type.SAMPLER_2D,
-		Socket.Type.SAMPLER_2D_ARRAY,
-		Socket.Type.SAMPLER_3D,
-		Socket.Type.SAMPLER_CUBE,
-		Socket.Type.SAMPLER_CUBE_ARRAY
+		Type.SAMPLER_2D,
+		Type.SAMPLER_2D_ARRAY,
+		Type.SAMPLER_3D,
+		Type.SAMPLER_CUBE,
+		Type.SAMPLER_CUBE_ARRAY
 	],
 	Hint.DEFAULT_BLACK: [
-		Socket.Type.SAMPLER_2D,
-		Socket.Type.SAMPLER_2D_ARRAY,
-		Socket.Type.SAMPLER_3D,
-		Socket.Type.SAMPLER_CUBE,
-		Socket.Type.SAMPLER_CUBE_ARRAY
+		Type.SAMPLER_2D,
+		Type.SAMPLER_2D_ARRAY,
+		Type.SAMPLER_3D,
+		Type.SAMPLER_CUBE,
+		Type.SAMPLER_CUBE_ARRAY
 	],
 	Hint.DEFAULT_TRANSPARENT: [
-		Socket.Type.SAMPLER_2D,
-		Socket.Type.SAMPLER_2D_ARRAY,
-		Socket.Type.SAMPLER_3D,
-		Socket.Type.SAMPLER_CUBE,
-		Socket.Type.SAMPLER_CUBE_ARRAY
+		Type.SAMPLER_2D,
+		Type.SAMPLER_2D_ARRAY,
+		Type.SAMPLER_3D,
+		Type.SAMPLER_CUBE,
+		Type.SAMPLER_CUBE_ARRAY
 	],
-	Hint.ANISOTROPY: [Socket.Type.SAMPLER_2D, Socket.Type.SAMPLER_2D_ARRAY],
-	Hint.ROUGHNESS: [Socket.Type.SAMPLER_2D],
-	Hint.FILTER: [Socket.Type.SAMPLER_2D],
-	Hint.REPEAT: [Socket.Type.SAMPLER_2D],
-	Hint.SCREEN_TEXTURE: [Socket.Type.SAMPLER_2D],
-	Hint.DEPTH_TEXTURE: [Socket.Type.SAMPLER_2D],
-	Hint.NORMAL_ROUGHNESS_TEXTURE: [Socket.Type.SAMPLER_2D]
+	Hint.ANISOTROPY: [Type.SAMPLER_2D, Type.SAMPLER_2D_ARRAY],
+	Hint.ROUGHNESS: [Type.SAMPLER_2D],
+	Hint.FILTER: [Type.SAMPLER_2D],
+	Hint.REPEAT: [Type.SAMPLER_2D],
+	Hint.SCREEN_TEXTURE: [Type.SAMPLER_2D],
+	Hint.DEPTH_TEXTURE: [Type.SAMPLER_2D],
+	Hint.NORMAL_ROUGHNESS_TEXTURE: [Type.SAMPLER_2D]
 }
 
-var qualifier := GLSLTypeTable.QUALIFIER.UNIFORM
-var type: Socket.Type
-var name: String
-var default_value
-var hint: Hint
-var hint_params
+var hints: Dictionary[Hint, Variant] = {}
 
 
-func _init(_type: Socket.Type, _name: String, _default_value = null) -> void:
-	stage = GLSLStruct.STAGE.UNIFORMS
+func _init(_type: Type, _name: StringName, _default_value = null) -> void:
 	type = _type
 	name = _name
-	default_value = _default_value
+	value = _default_value
 
 
 func hint_(_hint: Hint, _params = null) -> GLSLUniform:
-	hint = _hint
-	hint_params = _params
+	if _hint == Hint.NONE:
+		hints.clear()
+	else:
+		hints[_hint] = _params
 	return self
 
 
-func get_type_name() -> String:
-	return SocketCompatibility.TYPE_TO_GLSL.get(type, "")
-
-
 func get_hint_string() -> String:
+	var parts := PackedStringArray()
+	for hint in hints:
+		parts.append(format_hint(hint, hints[hint]))
+	return ", ".join(parts)
+
+
+func format_hint(hint: Hint, hint_params: Variant) -> String:
 	match hint:
 		Hint.NONE:
 			return ""
@@ -95,12 +94,12 @@ func get_hint_string() -> String:
 		Hint.ENUM:
 			if hint_params == null:
 				return "hint_enum"
-			return "hint_enum(%s)" % format_hint_params(hint_params)
+			return "hint_enum(%s)" % txtin_hint_params(hint_params)
 		
 		Hint.RANGE:
 			if hint_params == null:
 				return "hint_range"
-			return "hint_range(%s)" % format_hint_params(hint_params)
+			return "hint_range(%s)" % txtin_hint_params(hint_params)
 		
 		Hint.NORMAL:
 			return "hint_normal"
@@ -120,17 +119,17 @@ func get_hint_string() -> String:
 		Hint.ROUGHNESS:
 			if hint_params == null:
 				return "hint_roughness"
-			return "hint_roughness(%s)" % format_hint_params(hint_params)
+			return "hint_roughness(%s)" % txtin_hint_params(hint_params)
 		
 		Hint.FILTER:
 			if hint_params == null:
 				return "filter"
-			return "filter_%s" % format_hint_suffix(hint_params)
+			return "filter_%s" % txtin_hint_suffix(hint_params)
 		
 		Hint.REPEAT:
 			if hint_params == null:
 				return "repeat"
-			return "repeat_%s" % format_hint_suffix(hint_params)
+			return "repeat_%s" % txtin_hint_suffix(hint_params)
 		
 		Hint.SCREEN_TEXTURE:
 			return "hint_screen_texture"
@@ -144,62 +143,58 @@ func get_hint_string() -> String:
 			return ""
 
 
-func get_default_value_string() -> String:
-	if default_value == null:
+func get_value_string() -> String:
+	if value == null:
 		return ""
 	
 	match type:
-		Socket.Type.BOOL:
-			return "true" if bool(default_value) else "false"
+		Type.BOOL:
+			return "true" if bool(value) else "false"
 		
-		Socket.Type.INT:
-			return str(int(default_value))
+		Type.INT:
+			return str(int(value))
 		
-		Socket.Type.FLOAT:
-			var f := float(default_value)
-			return "%s" % f
+		Type.FLOAT:
+			return txtin_float(float(value))
 		
-		Socket.Type.VEC2:
-			var v: Vector2 = default_value
-			return "vec2(%s, %s)" % [v.x, v.y]
+		Type.VEC2:
+			var v: Vector2 = value
+			return "vec2(%s, %s)" % [txtin_float(v.x), txtin_float(v.y)]
 		
-		Socket.Type.VEC3:
-			var v: Vector3 = default_value
-			return "vec3(%s, %s, %s)" % [v.x, v.y, v.z]
+		Type.VEC3:
+			var v: Vector3 = value
+			return "vec3(%s, %s, %s)" % [txtin_float(v.x), txtin_float(v.y), txtin_float(v.z)]
 		
-		Socket.Type.VEC4:
-			if default_value is Vector4:
-				var v: Vector4 = default_value
-				return "vec4(%s, %s, %s, %s)" % [v.x, v.y, v.z, v.w]
+		Type.VEC4:
+			if value is Vector4:
+				var v: Vector4 = value
+				return "vec4(%s, %s, %s, %s)" % [txtin_float(v.x), txtin_float(v.y), txtin_float(v.z), txtin_float(v.w)]
 			return "vec4(0.0, 0.0, 0.0, 1.0)"
 		
 		_:
 			return ""
 
 
+func txtin_float(number: float) -> String:
+	var literal := String.num(number, 4)
+	return literal + ".0" if literal.is_valid_int() else literal
+
+
 func is_hint_compatible() -> bool:
-	if hint == Hint.NONE:
-		return true
-	
-	if not HINT_COMPATIBILITY.has(hint):
-		return true
-	
-	var allowed_types: Array = HINT_COMPATIBILITY[hint]
-	
-	if allowed_types.is_empty():
-		return true
-	
-	return allowed_types.has(type)
+	for hint in hints:
+		var allowed_types: Array = HINT_COMPATIBILITY.get(hint, [])
+		if not allowed_types.is_empty() and not allowed_types.has(type):
+			return false
+	return true
 
 
-
-func format_hint_params(params) -> String:
+func txtin_hint_params(params) -> String:
 	if params == null:
 		return ""
 	
 	if params is Array:
 		var parts: Array[String] = []
-	
+		
 		for value in params:
 			if value is String:
 				parts.append('"%s"' % value)
@@ -211,7 +206,7 @@ func format_hint_params(params) -> String:
 	return str(params)
 
 
-func format_hint_suffix(params) -> String:
+func txtin_hint_suffix(params) -> String:
 	if params == null:
 		return ""
 	
@@ -224,3 +219,21 @@ func format_hint_suffix(params) -> String:
 		return "_".join(parts)
 	
 	return str(params).strip_edges()
+
+
+func convert_into_declaration() -> String:
+	var code := "uniform %s %s" % [get_type_name(), get_code_name()]
+	
+	var hint_str := get_hint_string()
+	if hint_str != "":
+		code += " : %s" % hint_str
+	
+	var value_str := get_value_string()
+	if value_str != "":
+		code += " = %s" % value_str 
+	
+	return code + ";"
+
+
+func convert_into_evaluation(_operands: PackedStringArray) -> String:
+	return get_code_name()

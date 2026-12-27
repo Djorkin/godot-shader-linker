@@ -1,29 +1,29 @@
 # Godot Shader Linker (GSL)
 
-**Godot Shader Linker** is a tool for importing material node graphs from external tools into Godot.
+**Godot Shader Linker** brings procedural materials from Blender into Godot **without baking textures**. It reads the material graph in Blender's Shader Editor and generates a Godot shader from the supported nodes and their connections.
 
-It currently focuses on **Blender**, converting **EEVEE** materials into Godot shaders in one click while preserving procedural logic **without baking textures**.  
-The project is moving toward a modular architecture to support additional sources in the future.
+[About the project](ABOUT.md)
 
-## What it does (and why it exists)
+## How it works
 
-Typical Blender -> engine exports handle geometry and basic PBR values, but they usually **don’t transfer procedural material logic**:
-Blender node graphs, procedural textures, and custom shader behavior. As a result, models often arrive with “empty/white” materials,
-and you end up baking textures or rebuilding shaders manually.
+A typical model export from Blender to Godot can transfer geometry, textures, and basic material properties. If a node graph generates the surface pattern, you often have to bake it into a texture or recreate it by hand in the engine.
 
-GSL bridges this gap. It consists of two parts: a Blender Python add‑on that runs a local server and serializes the Shader Editor node graph,
-and a Godot GDScript plug‑in that receives the data and generates an analogous shader. The **Link Shader** / **Link Material** buttons produce
-ready‑to‑use `.gdshader` and `.tres` files.
+GSL transfers the calculations that produce the pattern. The Blender add-on sends the active material's node graph through a local server. The Godot plugin turns that graph into a shader and lets you save it as a shader file (`.gdshader`) or a ready-to-use material (`.tres`).
 
-Procedural textures are computed on the Godot GPU in real time (not baked), so you can animate parameters via GDScript or `AnimationPlayer`.
+Godot evaluates the pattern on the GPU in real time. You can edit shader parameters in the Inspector and animate them with GDScript or `AnimationPlayer`. For example, if one parameter controls a material's brightness in Blender, you can animate that parameter directly in Godot after import.
 
-## Key Features
+## Key features
 
-- One‑click import. The **Link Shader / Material** buttons create `.gdshader` and `.tres`.
-- Parses the node graph and generates a Godot shader on the fly.
-- Procedural textures — computed on the Godot GPU side.
-- Full integration with the Godot ecosystem (Inspector, WorldEnvironment, post‑processing).
-- Parameter animation via GDScript or `AnimationPlayer`.
+- Import a Blender material graph in one click.
+- Generate shaders (`.gdshader`) and materials (`.tres`).
+- Preserve procedural logic without baking textures.
+- Import textures used by the material automatically.
+- Edit material parameters in the Inspector.
+- Animate parameters with GDScript or `AnimationPlayer`.
+- Inspect and edit the generated shader code.
+
+<details>
+<summary>Earlier demos (GSL v0.2.0)</summary>
 
 <p align="center">
   <em>Linking a Blender material → Godot shader (GSL v0.2.0)</em>
@@ -33,107 +33,111 @@ Procedural textures are computed on the Godot GPU in real time (not baked), so y
 <p align="center">
   <img src="https://github.com/Djorkin/godot-shader-linker/releases/download/v0.2.0/3.gif" alt="GSL demo 3" width="720">
 </p>
+</details>
 
 ## Installation
-1. Copy the `addons/godot_shader_linker_(gsl)` directory into your Godot project.  
-2. In **Project → Plugins** enable “Godot Shader Linker (GSL)”.  
-3. A **Shader Linker** tab will appear in the editor **Bottom Panel**.
 
-### Setting up the Blender add‑on
-#### Method 1 — install from zip (recommended)
-1. Blender → **Edit → Preferences → Add-ons → Install…**  
-2. Select `gls_blender_exp.zip`.  
-3. Enable **GSL Exporter** in the add‑ons list.  
-4. Switch to Godot — the **Shader Linker** panel will show `Status: Connected to Blender`.
+> GSL v1.0.0-alpha requires Godot 4.5 or later and Blender 5.3.
+> Changes to the architecture and libraries may affect compatibility with materials created using earlier versions of GSL.
 
-#### Method 2 — Scripts Directories (convenient for development)
-1. Blender → **Edit → Preferences → File Paths → Scripts Directories → Add**  
-2. Point it to `.../addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/Blender_side` (or directly to `.../Blender/addons`, where `gls_blender_exp` lives).  
-3. Restart Blender and enable **GSL Exporter** (`Add-ons`).  
-4. Switch to Godot — the **Shader Linker** panel will show `Status: Connected to Blender`.
+1. Copy the `addons/godot_shader_linker_(gsl)` directory into your Godot project, keeping the `addons` folder at the project root.
+2. In Godot, go to **Project → Project Settings → Plugins** and enable **Godot Shader Linker (GSL)**.
+3. Open the **Shader Linker** tab in the editor's bottom panel.
 
-## Quick Start
-1. In Blender select a material in the **Shader Editor**.  
-2. Press **Link Shader** or **Link Material**.  
-3. The generated `.gdshader` / `.tres` will appear in Godot.  
-4. Assign the material to a `MeshInstance` and check the result.
+## Installing the Blender add-on
 
-## Supported Nodes
+### Option 1 — Install from ZIP (recommended)
+
+1. Download `GSL_blender_exp.zip` for your version of GSL from the [releases page](https://github.com/Djorkin/godot-shader-linker/releases).
+2. In Blender, open **Edit → Preferences → Add-ons** and choose **Install from Disk** from the menu.
+3. Select `GSL_blender_exp.zip` and enable **GSL Exporter** in the add-on list.
+4. In Godot, check that the **Shader Linker** panel shows **Connected to Blender**.
+
+### Option 2 — Use a scripts directory (for development)
+
+1. In Blender, open **Edit → Preferences → File Paths → Script Directories** and click **Add**.
+2. Select `addons/godot_shader_linker_(gsl)/main/transport/Blender_Godot/Blender_side` in your Godot project. This directory contains `addons/GSL_blender_exp`.
+3. Restart Blender and enable **GSL Exporter** under **Add-ons**.
+4. In Godot, check that the **Shader Linker** panel shows **Connected to Blender**.
+
+## Quick start
+
+1. In Blender, select the object and make the material you want to transfer active in the **Shader Editor**.
+2. In Godot, open **Shader Linker** and click **Create Shader** or **Create Material**.
+3. Choose where to save the shader (`.gdshader`) or material (`.tres`).
+4. If you saved only the shader, assign it to a new `ShaderMaterial`. Apply the material to a `MeshInstance3D` and check the result.
+
+## Supported nodes
 
 - Coordinates
   - Texture Coordinate
   - Mapping
-
 - Textures
-  - Image Texture (projections: Flat, Box, Sphere, Tube; interpolations: Linear, Closest; extension: Repeat, Extend)
-  - Noise Texture
-  - Fractal Noise
-
+  - Image Texture (Flat, Box, Sphere, and Tube projections, Linear and Closest interpolation, Repeat and Extend modes)
+  - Noise Texture (including fractal noise)
+  - White Noise Texture
 - Color
-  - Color Ramp
-
-- Conversions
+  - Mix
+  - Color Ramp (Linear and Constant)
+- Converters
+  - Map Range
   - Combine Color
   - Separate Color
   - Combine XYZ
   - Separate XYZ
-
 - Math
-  - Math (subset of modes: Add, Subtract, Multiply, Divide, Power, Modulo, Floor, Ceil, Truncate, PingPong, Atan2, Compare, etc.)
-  - Vector Math (subset: Add, Subtract, Multiply, Divide, Dot Product, Cross Product, Normalize, Length, Distance, Scale, Project, Reflect, Refract, Wrap, Snap)
-
-- Normals and microrelief
+  - Math (supported operations include Add, Subtract, Multiply, Divide, Power, Modulo, Floor, Ceil, Truncate, Ping-Pong, Arctan2, and Compare)
+  - Vector Math (Add, Subtract, Multiply, Divide, Dot Product, Cross Product, Normalize, Length, Distance, Scale, Project, Reflect, Refract, Wrap, and Snap)
+- Normals and surface detail
   - Normal Map (Tangent Space)
-  - Bump
-
+  - Bump (results may differ from Blender, and some node combinations may cause errors)
 - Shading
-  - Principled BSDF (base set, simplified coat)
-
+  - Principled BSDF (basic features with simplified coat shading)
 - Output
   - Material Output
 
-## Known Issues
-- TAA may flicker on animated/procedural materials. Use FXAA or reduce parameter dynamics.  
-- SDFGI works incorrectly with transparent materials.
-- For materials with `Transmission > 0`, set `transparency > 0`, otherwise the object will appear black.
-- Before overwriting a material/shader, close it in Shader Editor — otherwise a previous version may remain in the project.
-- If you rely on `Generated` coordinates, run **Bake AABB** first (bakes `bbox_min/bbox_max` into Instance Shader Parameters).
-- In certain node combinations the final signal may remain unfiltered, leading to noticeable aliasing.
+## Known issues
 
-## Visual Match Recommendations (with Blender)
-- Match the camera perspective in Godot and Blender.  
-- Add a `WorldEnvironment`, load the same HDRI (`Sky`) and rotate it by 90°.  
+> GSL reproduces the calculations performed by supported nodes. Differences between the Blender and Godot renderers can affect how materials look, especially with complex lighting, transparency, Transmission, and Bump.
 
+- For materials with `Transmission > 0`, set the mesh instance's `transparency` above zero to prevent the object from appearing black.
+- Before overwriting a material or shader, close the shader in Godot's Shader Editor. Otherwise, the editor may keep the previous version.
+- For materials that use `Generated` coordinates, run **Bake AABB** before previewing the result.
+- Some node combinations can produce an unfiltered signal that causes visible aliasing.
+
+## Matching the Blender preview
+
+- Match the camera perspective in Godot and Blender.
+- Add a `WorldEnvironment` in Godot, load the same HDRI into the `Sky`, and rotate the sky by 90°.
+- Under **Tonemap**, select **Linear**.
 
 ## License
-The project is distributed under the **GPL-3.0-or-later** license.
+
+GSL is distributed under the [GPL-3.0-or-later license](LICENSE).
 
 ## Attributions
-Portions of the implementation are adapted from Blender sources to achieve behavior parity (Blender is distributed under GPL‑2.0‑or‑later):
 
-- GPU Vector Math and utilities:
+Parts of GSL are adapted from Blender's source code (GPL-2.0-or-later) to match Blender's behavior as closely as possible.
+
+- GPU Vector Math and utilities
   - source/blender/gpu/shaders/common/gpu_shader_math_vector_lib.glsl
   - source/blender/gpu/shaders/common/gpu_shader_math_base_lib.glsl
   - source/blender/gpu/shaders/material/gpu_shader_material_vector_math.glsl
-- Color Ramp:
+- Color Ramp
   - source/blender/gpu/shaders/common/gpu_shader_common_color_ramp.glsl
-- Principled BSDF and related utilities:
+- Principled BSDF and related utilities
   - source/blender/gpu/shaders/material/gpu_shader_material_principled.glsl
-- Bump:
+- Bump
   - source/blender/gpu/shaders/material/gpu_shader_material_bump.glsl
-- Image Texture / projections and sampling:
+- Image Texture / projections and sampling
   - source/blender/gpu/shaders/material/gpu_shader_material_tex_image.glsl
-- Noise / Fractal Noise:
+- Noise / Fractal Noise
   - source/blender/gpu/shaders/material/gpu_shader_material_noise.glsl
-- Hash/noise helpers:
+- Hash/noise helpers
   - source/blender/gpu/shaders/common/gpu_shader_common_hash.glsl
-- Color conversions (Cycles):
+- Color conversions (Cycles)
   - intern/cycles/kernel/svm/node_color.h (partial utilities port)
 
-Links to specific references and formulas are also duplicated in the headers of corresponding `.gdshaderinc` files (comment “Portions adapted from Blender…”).
-
-## Links
-
-- Blender add-on: [v0.3.0](https://github.com/Djorkin/godot-shader-linker/releases/tag/v0.3.0)
+The headers of the corresponding `.gdshaderinc` files also reference the original implementations and formulas.
 
 

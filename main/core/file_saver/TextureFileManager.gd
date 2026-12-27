@@ -4,7 +4,7 @@ extends RefCounted
 
 # Отвечает за пути/копирование текстур в проект (res://)
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 var texture_dir: String = "res://GSL_Textures"
 var texture_copy_policy: String = "copy_if_outside" # copy_if_outside | none

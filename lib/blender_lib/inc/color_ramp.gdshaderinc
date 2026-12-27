@@ -28,17 +28,11 @@ void valtorgb_opti_ease(float fac, vec2 mulbias, vec4 color1, vec4 color2, out v
     outalpha = outcol.a;
 }
 
-float compute_color_map_coordinate(float coordinate)
-{
-    const float sampler_resolution = 257.0;
-    const float sampler_offset = 0.5 / sampler_resolution;
-    const float sampler_scale = 1.0 - (1.0 / sampler_resolution);
-    return coordinate * sampler_scale + sampler_offset;
-}
-
 void valtorgb_lut(float fac, sampler2D colormap, out vec4 outcol, out float outalpha)
 {
-    vec2 uv = vec2(compute_color_map_coordinate(fac), 0.5);
+    float w = float(textureSize(colormap, 0).x);
+    float x = clamp(fac, 0.0, 1.0) * (w - 1.0) + 0.5;
+    vec2 uv = vec2(x / w, 0.5);
     outcol = texture(colormap, uv);
     outalpha = outcol.a;
 }

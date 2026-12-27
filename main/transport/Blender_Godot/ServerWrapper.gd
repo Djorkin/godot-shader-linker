@@ -2,7 +2,7 @@
 extends Control
 class_name ServerWrapper
 
-var logger: GslLogger = GslLogger.get_logger()
+var logger: GSLLogger = GSLLogger.get_logger()
 
 var SSL_inst: ServerStatusListener = ServerStatusListener.new()
 var status_ui: Control = null
@@ -21,6 +21,7 @@ func _ready() -> void:
 	if status_scene != null:
 		status_ui = status_scene.instantiate()
 		add_child(status_ui)
+		status_ui.refresh_status.connect(_on_refresh_status)
 	else:
 		logger.log_error("TransportModule: status UI scene is missing, module will run without UI")
 		status_ui = Control.new()
@@ -29,8 +30,9 @@ func _ready() -> void:
 	if status_ui != null:
 		status_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	
-	connect_signals()
-	SSL_inst.check_server()
+	SSL_inst.material_data_received.connect(_on_raw_material_data_received)
+	SSL_inst.server_status_changed.connect(_on_server_status_changed)
+	add_child(SSL_inst)
 
 
 func request_material_data() -> void:
@@ -43,23 +45,8 @@ func _on_raw_material_data_received(data: Dictionary) -> void:
 	raw_material_data_received.emit(data)
 
 
-func _process(_delta: float) -> void:
-	if SSL_inst:
-		SSL_inst.poll_udp()
-
-
-func _exit_tree() -> void:
-	disconnect_signals()
-	if SSL_inst:
-		SSL_inst.shutdown()
-		SSL_inst = null
-
-
 func _on_refresh_status() -> void:
-	if not current_status_ok():
-		return
-	logger.log_info("Refreshing server status")
-	SSL_inst.check_server()
+	SSL_inst.check_server(true)
 
 
 func _on_server_status_changed(status: ServerStatusListener.Status) -> void:
@@ -101,22 +88,3 @@ func script_relative_path(rel: String) -> String:
 	if base.is_empty():
 		return ""
 	return base.path_join(rel)
-
-
-func connect_signals() -> void:
-	# self <--material_data_received-- SSL
-	# self <--server_status_changed-- SSL
-	if SSL_inst != null:
-		SignalUtils.object_signal_connect_safe(SSL_inst, &"material_data_received", Callable(self, "_on_raw_material_data_received"))
-		SignalUtils.object_signal_connect_safe(SSL_inst, &"server_status_changed", Callable(self, "_on_server_status_changed"))
-	# self <--refresh_status-- status_ui
-	if status_ui != null:
-		SignalUtils.object_signal_connect_safe(status_ui, &"refresh_status", Callable(self, "_on_refresh_status"))
-
-
-func disconnect_signals() -> void:
-	if SSL_inst:
-		SignalUtils.object_signal_disconnect_safe(SSL_inst, &"material_data_received", Callable(self, "_on_raw_material_data_received"))
-		SignalUtils.object_signal_disconnect_safe(SSL_inst, &"server_status_changed", Callable(self, "_on_server_status_changed"))
-	if status_ui:
-		SignalUtils.object_signal_disconnect_safe(status_ui, &"refresh_status", Callable(self, "_on_refresh_status"))

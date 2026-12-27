@@ -1,90 +1,104 @@
 @tool
 @abstract
 class_name GSLNode
-extends Resource
+extends Vertex
 
 signal request_rebuild(node: GSLNode)
+
+var logger: GSLLogger = GSLLogger.get_logger()
 
 var node_name: String = "Unnamed"
 var registry : LibraryRegistry
 
-var _is_setup_done := false # Страховка от накопительного эффекта состояний 
+var node_parameters: Dictionary[StringName, GSLParameter] = {}
+var node_interface: GSLNodeInterface
 
-var unique_id: String
-var input_sockets: Array[InputSocket] = []
-var output_sockets: Array[OutputSocket] = []
-var params: Array = [] # Заготовка под UI
+var frag_counter: int = 0
+
+
+func parameters() -> Array[GSLParameter]:
+	return []
+
+
+func param_(key: StringName, default_value: Variant) -> GSLParameter:
+	return GSLParameter.new(key, default_value)
+
+
+func setup_parameters(params: Dictionary) -> void:
+	node_parameters.clear()
+	for parameter in parameters():
+		var key := parameter.name
+		var requested: Variant = params.get(key, params.get(String(key).to_snake_case(), parameter.value))
+		parameter.replace_value(requested)
+		node_parameters[key] = parameter
+
+
+func get_param(key: StringName) -> Variant:
+	return node_parameters[key].value
+
 
 @abstract
-func graph_interface()
-
-@abstract
-func build()
+func interface() -> GSLNodeInterface
 
 
-func _init() -> void:
-	unique_id = generate_uuid()
+func interface_(...sockets: Array) -> GSLNodeInterface:
+	var result: Array[GSLSocket] = []
+	result.assign(sockets)
+	
+	return GSLNodeInterface.new(result)
 
 
-func ensure_setup() -> void:
-	if not _is_setup_done:
-		graph_interface()
-		build()
-		_is_setup_done = true
+func setup_interface(params: Dictionary = {}) -> void:
+	if node_interface != null:
+		return
+	
+	if node_parameters.is_empty():
+		setup_parameters(params)
+	
+	node_interface = interface()
+	
+	for socket in node_interface.get_sockets():
+		stamp(socket)
 
 
-func set_registry(_registry: LibraryRegistry) -> void: 
-	registry = _registry
+func input_(type: GSLDefinition.Type, name: StringName, value: Variant = null, semantic := GSLDefinition.Semantic.NONE) -> InputSocket:
+	var socket := InputSocket.new(type, name, semantic)
+	socket.value = value
+	return socket
 
 
-func set_node_name(name: String) -> void: 
-	node_name = name
+func output_(type: GSLDefinition.Type, name: StringName, semantic := GSLDefinition.Semantic.NONE) -> OutputSocket:
+	return OutputSocket.new(type, name, semantic)
+
+
+func set_node_name(name: String = "") -> void:
+	if name == "":
+		node_name = self.get_script().get_global_name()
+	else:
+		node_name = name
 
 
 func get_node_name() -> String:
 	return node_name
 
 
-func create_socket(socket: Socket) -> void:
-	if socket is InputSocket:
-		input_sockets.append(socket)
-	elif socket is OutputSocket:
-		output_sockets.append(socket)
-
-# На текущий момент заглушка
-func create_param(param_name: String = "") -> void: 
-	params.append(param_name)
-
-
-func get_input_sockets() -> Array[InputSocket]:
-	return input_sockets
-
-
-func get_output_sockets() -> Array[OutputSocket]:
-	return output_sockets
-
-# С очень маленькой вероятностью может создать коллизию
-# TODO: Перейти на более детерминированный подход
-func generate_uuid() -> String:
-	var rng = RandomNumberGenerator.new()
-	rng.randomize()
-	return "%08x" % rng.randi()
-
-
-func get_node_id() -> String:
-	return unique_id
-
-
-func is_root_node() -> bool:
-	return false
+func stamp(frag: GSLFragment) -> void:
+	if not frag.get_id().is_empty():
+		return
+	
+	frag.set_owner_node_id(get_id())
+	frag_counter += 1
+	frag.set_id("%s/%d" % [get_id(), frag_counter])
+	
+	for child in frag.get_children():
+		stamp(child)
 
 
 func need_rebuild() -> void:
 	request_rebuild.emit(self)
 
 
-func rebuild():
-	input_sockets.clear()
-	output_sockets.clear()
-	_is_setup_done = false
-	ensure_setup()
+func rebuild() -> void:
+	frag_counter = 0
+	node_interface = null
+	setup_interface()

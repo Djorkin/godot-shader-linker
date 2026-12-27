@@ -3,14 +3,18 @@ class_name OpAssign
 extends GSLOperation
 
 
-var rv: ModuleFragment
-var lv: ModuleFragment
+var rv: GSLFragment
+var lv: GSLFragment
 
 
-func _init(_lv: ModuleFragment, _rv: ModuleFragment) -> void:
+func _init(_lv: GSLFragment, _rv: GSLFragment) -> void:
 	lv = _lv
 	rv = _rv
 
 
-func get_children() -> Array[ModuleFragment]:
+func get_operands() -> Array[GSLFragment]:
 	return [lv, rv]
+
+
+func convert_into_evaluation(operands: PackedStringArray) -> String:
+	return "%s = %s" % [operands[0], operands[1]]

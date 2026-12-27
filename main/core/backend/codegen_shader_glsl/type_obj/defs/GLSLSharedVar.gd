@@ -3,26 +3,21 @@ class_name GLSLSharedVar
 extends GSLDefinition
 
 
-var glsl_name: String
-var type: Socket.Type
-var stage_code: String
-var needs_ctx: bool
 
-func _init( 
-	_glsl_name: String, 
-	_type: Socket.Type, 
-	_stage: GLSLStruct.STAGE, 
-	_stage_code: String = "", 
-	_needs_ctx: bool = false
-	) -> void:
-	
+
+func _init(_type: Type, _name: StringName) -> void:
 	type = _type
-	glsl_name = _glsl_name
-	stage = _stage 
-	stage_code = _stage_code
-	needs_ctx = _needs_ctx
+	name = _name
 
 
+func get_code_name() -> String:
+	var key := String(name)
+	return key if key.begins_with("sv_") else "sv_" + key.to_snake_case()
 
-func get_hash_key() -> Variant:
-	return [glsl_name]
+
+func convert_into_declaration() -> String:
+	return "varying %s %s;" % [get_type_name(), get_code_name()]
+
+
+func convert_into_evaluation(_operands: PackedStringArray) -> String:
+	return get_code_name()

@@ -5,9 +5,10 @@ class_name GLSLDefine
 
 var name: String
 
-func get_hash_key() -> Variant:
-	return name
-
 
 func _init(_name: String) -> void:
 	name = _name
+
+
+func convert_into_declaration() -> String:
+	return "#define %s" % name

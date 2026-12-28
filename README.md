@@ -4,11 +4,21 @@
 
 [About the project](docs/EN/ABOUT.md) · [Русский](docs/RU/README.md)
 
+
 ## Video demos
 
-- [Silver Frost in Blender and Godot](https://github.com/Djorkin/godot-shader-linker/releases/download/v1.0.0-alpha/Silver-Frost.gif) (10 s)
-- [Import a material and adjust frost in the Inspector](https://github.com/Djorkin/godot-shader-linker/releases/download/v1.0.0-alpha/GSL-Silver-Frost-Workflow.mp4) (48 s)
-- [Transfer five materials, including two separate ornament caps](https://github.com/Djorkin/godot-shader-linker/releases/download/v1.0.0-alpha/GSL-Five-Materials.mp4) (51 s)
+<p align="center">
+  <img src="https://github.com/Djorkin/godot-shader-linker/releases/download/v1.0.0-alpha/Silver-Frost.gif" alt="Silver Frost material in Blender and Godot" width="640">
+</p>
+
+### Importing Silver Frost and adjusting frost in the Inspector
+
+https://github.com/user-attachments/assets/d00a9552-81d0-4f57-a758-4144254443ac
+
+### Transferring five materials from Blender to Godot
+
+https://github.com/user-attachments/assets/219f5179-c590-4d13-9a27-2ef167ba9300
+
 
 ## How it works
 
